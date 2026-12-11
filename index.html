@@ -183,13 +183,15 @@ html, body, #root, .app-shell, .app-main-layout, .app-main-content,
 .app-menu, .service-btn-wrap, .menu-section-title { display: none !important; }
 #fs-demo-badge {
   position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%);
-  z-index: 2147483000; pointer-events: none;
+  z-index: 2147483000; pointer-events: auto;
   padding: 4px 10px; border: 1px solid #4a3b2a; border-radius: 999px;
   background: rgba(27,23,19,.88); color: #e6c589;
   font: 700 10px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
   letter-spacing: .04em; box-shadow: 0 6px 18px rgba(0,0,0,.25);
   -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  text-decoration: none; cursor: pointer;
 }
+#fs-demo-badge:hover { border-color: #8a6423; color: #f0e6d2; }
 #fs-demo-toast {
   position: fixed; left: 50%; bottom: 48px; transform: translate(-50%, 8px);
   z-index: 2147483001; max-width: min(90vw, 430px);
@@ -205,7 +207,7 @@ html, body, #root, .app-shell, .app-main-layout, .app-main-content,
 </head>
   <body>
     <div id="root"></div>
-  <div id="fs-demo-badge">Demo · simulated scan</div>
+  <a id="fs-demo-badge" href="./demo/" title="Back to demo start">Demo · back to start</a>
   <div id="fs-demo-toast" role="status" aria-live="polite"></div>
   <script id="fs-demo-actions">
   (function () {
@@ -224,6 +226,10 @@ html, body, #root, .app-shell, .app-main-layout, .app-main-content,
       if (!el || !el.closest) return;
       if (el.closest("button.brand, button.scan-home-btn")) {
         try { localStorage.removeItem(KEY); } catch (err) {}
+      }
+      if (el.closest("#fs-demo-badge")) {
+        try { localStorage.removeItem(KEY); } catch (err) {}
+        return;
       }
       var shop = el.closest('a[href^="/shop/"]');
       if (shop) {

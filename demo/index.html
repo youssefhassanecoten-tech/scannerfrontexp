@@ -393,6 +393,7 @@ function openScanner(e) {
     }
     return false;
   }
+  try { localStorage.removeItem("footscaner.scan.job.state.v1"); } catch (err) {}
   var open = document.getElementById("openBtn");
   if (open && open.getAttribute("href") === "../index.html?demo") {
     // Let the real link navigation proceed so the iOS captive-portal browser
