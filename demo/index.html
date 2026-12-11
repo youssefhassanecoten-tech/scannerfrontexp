@@ -166,6 +166,21 @@
   @media (prefers-reduced-motion: reduce) {
     .ctrl, .btn, input[type="checkbox"] { animation-duration: 7s !important; }
   }
+  .review-bar {
+    max-width: 480px; margin: 16px auto 0; padding: 0 18px;
+    display: flex; align-items: center; justify-content: center; gap: 7px; flex-wrap: wrap;
+    color: var(--dim); font-size: 11px;
+  }
+  .review-bar .review-label {
+    margin-right: 1px; font-size: 9.5px; font-weight: 800;
+    letter-spacing: .08em; text-transform: uppercase;
+  }
+  .review-bar a {
+    display: inline-flex; align-items: center; gap: 4px; text-decoration: none;
+    color: var(--text); background: var(--panel); border: 1px solid var(--border);
+    border-radius: 999px; padding: 7px 11px; font-size: 11px; font-weight: 700;
+  }
+  .review-bar a:hover { border-color: var(--accent); color: var(--accent); }
 </style>
 </head>
 <body>
@@ -272,6 +287,13 @@
     <button type="button" class="ctrl backlink" onclick="return showStep(1, event)"><span class="en">← Back</span><span class="ru">← Назад</span></button>
   </section>
 </main>
+
+<div class="review-bar" aria-label="Demo review feedback">
+  <span class="review-label">Demo review</span>
+  <a href="mailto:?subject=FootScaner%20demo%20review%20%E2%80%94%20Looks%20good&body=Demo%3A%20https%3A%2F%2Fyoussefhassanecoten-tech.github.io%2Fscannerfrontexp%2Fdemo%2F%0A%0AComments%3A%20">👍 Looks good</a>
+  <a href="mailto:?subject=FootScaner%20demo%20review%20%E2%80%94%20Needs%20changes&body=Demo%3A%20https%3A%2F%2Fyoussefhassanecoten-tech.github.io%2Fscannerfrontexp%2Fdemo%2F%0A%0AChanges%20needed%3A%20">👎 Needs changes</a>
+</div>
+
 
 
 <script>
