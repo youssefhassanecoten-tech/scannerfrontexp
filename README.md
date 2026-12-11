@@ -4,6 +4,12 @@ Warm-premium **FootScaner** frontend — the same React application that runs on
 
 This repository's root serves the built React app (`index.html` + `assets/`), so GitHub Pages shows the current production frontend. The previous static demo pages are kept, unchanged, in [`backup-static-demo/`](backup-static-demo/) as a rollback reference.
 
+## Live UI demo
+
+For stakeholders: **[demo/](demo/)** — starts with the two-step portal consent flow, then opens the React app in demo mode. The scan is simulated for 7 seconds and uses the bundled example result; no Pi or backend is required.
+
+Service-only settings are hidden in the demo. Product links are placeholders; the result and recommendation screens are shown.
+
 ## What is active
 
 - Warm-premium light theme and Espresso & Bronze dark theme

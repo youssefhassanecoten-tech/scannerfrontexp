@@ -3,13 +3,237 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="color-scheme" content="light dark" />
+    <script>
+      (function () {
+        var pref = null;
+        try { pref = localStorage.getItem("ecoten-theme"); } catch (e) {}
+        var dark = pref === "light" ? false
+          : pref === "system" ? (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches)
+          : true;
+        var root = document.documentElement;
+        root.setAttribute("data-wp-theme", dark ? "dark" : "light");
+        root.style.colorScheme = dark ? "dark" : "light";
+        root.style.backgroundColor = dark ? "#1b1713" : "#f7f2e7";
+      })();
+    </script>
     <link rel="icon" href="./favicon.ico" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <meta name="theme-color" content="#1d4ed8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>FootScaner</title>
-    <script type="module" crossorigin src="./assets/index-Be9NnhYd.js"></script>
+    <title>FootScaner — Demo</title>
+
+
+    <script id="fs-direct-save">
+(function () {
+  function filename() {
+    try {
+      var raw = localStorage.getItem("footscaner.scan.job.state.v1");
+      if (raw) {
+        var s = JSON.parse(raw);
+        if (s && s.result && s.result.download_filename) return s.result.download_filename;
+        if (s && s.jobId) return "scan_" + s.jobId + ".png";
+      }
+    } catch (e) {}
+    return "scan_result.png";
+  }
+  document.addEventListener("click", function (e) {
+    var btn = e.target && e.target.closest && e.target.closest(".scan-save-native-btn");
+    if (!btn) return;
+    var img = document.querySelector(".scan-result-image");
+    if (!img || !img.src) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+    var a = document.createElement("a");
+    a.href = img.src;
+    a.download = filename();
+    a.rel = "noopener";
+    a.style.display = "none";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }, true);
+})();
+</script>
+<script type="module" crossorigin src="./assets/index-ResultLayout14.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-QSYLt8tW.css">
-  </head>
-  <body><div id="root"></div></body>
+<style id="fs-app-glow">
+/* Calm, synchronized breathing glow for real controls.
+   No stagger: every control inhales and exhales together. */
+:root{--fs-glow:rgba(230,197,137,.55);--fs-bright:1.06}
+:root[data-wp-theme="light"]{--fs-glow:rgba(166,124,52,.45);--fs-bright:1.04}
+@keyframes fs-glow{
+  0%,100%{filter:drop-shadow(0 0 0 rgba(0,0,0,0)) brightness(1)}
+  50%{filter:drop-shadow(0 0 11px var(--fs-glow)) brightness(var(--fs-bright))}
+}
+:where(
+  button:not(:disabled):not([aria-disabled="true"]):not([class*="backdrop"]),
+  [role="button"]:not([aria-disabled="true"]):not([class*="backdrop"]),
+  [role="tab"]:not([aria-disabled="true"]),
+  [role="switch"]:not([aria-disabled="true"]),
+  [role="menuitem"]:not([aria-disabled="true"]):not(.ant-menu-item-disabled):not(.ant-menu-submenu-disabled),
+  .ant-btn:not(:disabled):not(.ant-btn-disabled),
+  .ant-switch:not(.ant-switch-disabled),
+  .ant-segmented-item:not(.ant-segmented-item-disabled),
+  .ant-radio-button-wrapper:not(.ant-radio-button-wrapper-disabled),
+  .ant-slider-handle,
+  a[href^="/shop/"]:not([aria-disabled="true"]),
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  input[type="range"]:not(:disabled)
+){animation:fs-glow 4.6s cubic-bezier(.37,0,.63,1) infinite}
+:where(.ant-checkbox-inner,.ant-radio-inner){animation:fs-glow 4.6s cubic-bezier(.37,0,.63,1) infinite}
+:where(.ant-checkbox-wrapper-disabled .ant-checkbox-inner,.ant-radio-wrapper-disabled .ant-radio-inner,.ant-radio-button-wrapper-disabled,.ant-menu-item-disabled,.ant-menu-submenu-disabled){animation:none!important}
+/* The full-screen menu backdrop is a button; it must never glow. */
+.app-sider-backdrop, [class*="backdrop"] { animation: none !important; filter: none !important; }
+@media (prefers-reduced-motion: reduce){
+  :where(button,[role="button"],[role="tab"],[role="switch"],[role="menuitem"],.ant-btn,.ant-switch,.ant-segmented-item,.ant-radio-button-wrapper,.ant-slider-handle,.ant-checkbox-inner,.ant-radio-inner,a[href^="/shop/"],input[type="checkbox"],input[type="radio"],input[type="range"]){animation-duration:7s!important}
+}
+</style>
+<style id="fs-result-layout">
+/* Result page: house back button on the left, completion text beside it,
+   and the final/pressure toggle centered above the image column.
+   #root out-ranks the app's mobile header rules. */
+#root .scan-result-header{
+  display:flex!important; flex-direction:row!important; flex-wrap:nowrap!important;
+  align-items:center!important; justify-content:flex-start!important;
+  gap:10px!important; height:auto!important; min-height:0!important;
+}
+#root .scan-result-header > .ant-space{
+  order:1!important; flex:1 1 auto!important; min-width:0!important; width:auto!important;
+}
+#root .scan-result-header > .ant-space .ant-typography{ white-space:normal; }
+#root .scan-result-header > .ant-btn.scan-home-btn{
+  order:0!important; flex:0 0 auto!important; margin:0!important;
+  width:44px!important; height:44px!important; min-width:44px!important;
+  padding:0!important; display:inline-flex!important;
+  align-items:center!important; justify-content:center!important;
+  border-radius:999px!important;
+  background:var(--wp-card,#fbf8f0)!important;
+  color:var(--wp-gold-deep,#8a6423)!important;
+  border:1px solid var(--wp-line,#e8ddc6)!important;
+  box-shadow:none!important;
+}
+#root .scan-result-header > .ant-btn.scan-home-btn:hover{
+  background:var(--wp-gold-soft,#f1e5c8)!important;
+  color:var(--wp-gold-deep,#8a6423)!important;
+  border-color:var(--wp-gold,#a67c34)!important;
+}
+:root[data-wp-theme="dark"] #root .scan-result-header > .ant-btn.scan-home-btn{
+  background:#241f19!important; color:#e6c589!important; border-color:#4a3b2a!important;
+}
+:root[data-wp-theme="dark"] #root .scan-result-header > .ant-btn.scan-home-btn:hover{
+  background:#3a3126!important; color:#e6c589!important; border-color:#8a6423!important;
+}
+#root .scan-home-btn .ant-btn-icon{ display:none!important; }
+#root .scan-home-btn::before{
+  content:""; width:22px; height:22px; background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M3%2010.5%2012%203l9%207.5'/%3E%3Cpath%20d='M5%209.5V21h14V9.5'/%3E%3Cpath%20d='M9%2021v-6h6v6'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M3%2010.5%2012%203l9%207.5'/%3E%3Cpath%20d='M5%209.5V21h14V9.5'/%3E%3Cpath%20d='M9%2021v-6h6v6'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+#root .scan-result-left > .scan-view-toggle-wrap{
+  display:flex!important; justify-content:center!important; align-items:center!important;
+  width:100%!important; min-width:0;
+}
+#root .scan-result-left > .scan-view-toggle-wrap .scan-view-toggle{ flex:0 0 auto!important; }
+</style>
+    <script>
+      // In-app recommendation view: the phone's back gesture must close the
+      // view (open-home) instead of exiting the PWA. The app dispatches
+      // "open-recommendations" to open it and "open-home" to close it.
+      (function () {
+        var recOpen = false;
+        var fromPop = false;
+
+        window.addEventListener("open-recommendations", function () {
+          if (!recOpen) {
+            recOpen = true;
+            try { history.pushState({ footscanerRec: true }, ""); } catch (e) {}
+          }
+        });
+
+        window.addEventListener("open-home", function () {
+          if (recOpen) {
+            recOpen = false;
+            if (!fromPop) {
+              try { history.back(); } catch (e) {}
+            }
+          }
+        });
+
+        window.addEventListener("popstate", function () {
+          if (recOpen) {
+            recOpen = false;
+            fromPop = true;
+            try { window.dispatchEvent(new CustomEvent("open-home")); } finally { fromPop = false; }
+          }
+        });
+      })();
+    </script>
+  <style id="fs-scroll-fix">
+/* Keep vertical overscroll inside the app shell so the browser cannot trigger
+   its native swipe-down refresh while the result page is being scrolled. */
+html, body, #root, .app-shell, .app-main-layout, .app-main-content,
+.scan-page, .scan-result-layout {
+  overscroll-behavior-y: none !important;
+}
+</style>
+<style id="fs-demo">
+/* Frontend-only demo: Pi service settings are not available here. */
+.app-menu, .service-btn-wrap, .menu-section-title { display: none !important; }
+#fs-demo-badge {
+  position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%);
+  z-index: 2147483000; pointer-events: none;
+  padding: 4px 10px; border: 1px solid #4a3b2a; border-radius: 999px;
+  background: rgba(27,23,19,.88); color: #e6c589;
+  font: 700 10px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
+  letter-spacing: .04em; box-shadow: 0 6px 18px rgba(0,0,0,.25);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+#fs-demo-toast {
+  position: fixed; left: 50%; bottom: 48px; transform: translate(-50%, 8px);
+  z-index: 2147483001; max-width: min(90vw, 430px);
+  padding: 10px 15px; border: 1px solid #4a3b2a; border-radius: 999px;
+  background: #241f19; color: #f0e6d2;
+  font: 600 12px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
+  text-align: center; box-shadow: 0 12px 30px rgba(0,0,0,.35);
+  opacity: 0; pointer-events: none;
+  transition: opacity .2s ease, transform .2s ease;
+}
+#fs-demo-toast.show { opacity: 1; transform: translate(-50%, 0); }
+</style>
+</head>
+  <body>
+    <div id="root"></div>
+  <div id="fs-demo-badge">Demo · simulated scan</div>
+  <div id="fs-demo-toast" role="status" aria-live="polite"></div>
+  <script id="fs-demo-actions">
+  (function () {
+    var KEY = "footscaner.scan.job.state.v1";
+    var timer = null;
+    function toast(message) {
+      var el = document.getElementById("fs-demo-toast");
+      if (!el) return;
+      el.textContent = message;
+      el.classList.add("show");
+      clearTimeout(timer);
+      timer = setTimeout(function () { el.classList.remove("show"); }, 2600);
+    }
+    document.addEventListener("click", function (e) {
+      var el = e.target;
+      if (!el || !el.closest) return;
+      if (el.closest("button.brand, button.scan-home-btn")) {
+        try { localStorage.removeItem(KEY); } catch (err) {}
+      }
+      var shop = el.closest('a[href^="/shop/"]');
+      if (shop) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+        toast("Product pages need the live scanner. This demo shows the result UI.");
+      }
+    }, true);
+  })();
+  </script>
+  </body>
 </html>

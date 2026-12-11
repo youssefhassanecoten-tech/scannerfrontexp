@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="ru" data-wp-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FootScaner — Demo</title>
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem("ecoten-theme");
+    var dark = t === "light" ? false : t === "system" ? (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) : true;
+    var r = document.documentElement;
+    r.setAttribute("data-wp-theme", dark ? "dark" : "light");
+    r.style.colorScheme = dark ? "dark" : "light";
+    var l = localStorage.getItem("ecoten-lang") === "en" ? "en" : "ru";
+    r.lang = l;
+  } catch (e) {}
+})();
+</script>
+<style>
+  :root, html[data-wp-theme="dark"] {
+    --bg:#1b1713; --text:#f0e6d2; --muted:#c4b49a; --dim:#8d7a4f;
+    --accent:#e6c589; --accent2:#d9b26a; --panel:#141110; --border:#3a3226;
+    --btnfg:#1b1713; --glow:rgba(230,197,137,.42); --focus:rgba(230,197,137,.28);
+    --breath:4.6s;
+    --err:#e07a5f;
+  }
+  html[data-wp-theme="light"] {
+    --bg:#f7f2e7; --text:#1d2b31; --muted:#5b5a52; --dim:#8a7a5a;
+    --accent:#a67c34; --accent2:#8a6423; --panel:#fffdf8; --border:#e8ddc6;
+    --btnfg:#fff; --glow:rgba(166,124,52,.38); --focus:rgba(166,124,52,.24);
+    --err:#b3402a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh; background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    padding-bottom: 26px;
+  }
+  html[lang="en"] .ru { display: none !important; }
+  html[lang="ru"] .en { display: none !important; }
+
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    max-width: 480px; margin: 0 auto; padding: 10px 18px 4px;
+    position: sticky; top: 0; z-index: 10; background: var(--bg);
+  }
+  .brand { font-size: 20px; font-weight: 800; color: var(--accent); letter-spacing: -.02em; }
+  .controls { display: flex; align-items: center; gap: 8px; }
+  .lang { display: flex; gap: 3px; }
+  .ctrl {
+    border: 1px solid var(--border); background: var(--panel); color: var(--text);
+    border-radius: 10px; padding: 7px 11px; font-size: 13px; font-weight: 700;
+    cursor: pointer; line-height: 1; transition: transform .12s, box-shadow .2s;
+    animation: breathe var(--breath) cubic-bezier(.37,0,.63,1) infinite;
+  }
+  .ctrl:hover { transform: translateY(-1px); }
+  .ctrl.active { background: var(--accent); color: var(--btnfg); border-color: var(--accent); }
+  .theme { font-size: 16px; min-width: 40px; }
+
+  .wrap { max-width: 480px; margin: 0 auto; padding: 6px 18px 0; text-align: center; }
+  .lead { color: var(--muted); line-height: 1.45; margin: 6px 0 14px; font-size: 15px; }
+  .demo-note {
+    margin: 0 0 8px; padding: 8px 10px; border: 1px solid var(--border);
+    border-radius: 10px; background: rgba(230,197,137,.06);
+    color: var(--dim); font-size: 10.5px; line-height: 1.4;
+  }
+
+  .step {
+    font-size: 11px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase;
+    color: var(--accent); margin: 2px 0 8px;
+  }
+  #step1 {
+    display: flex; flex-direction: column;
+    min-height: calc(100vh - 100px);
+  }
+  @supports (height: 100dvh) {
+    #step1 { min-height: calc(100dvh - 100px); }
+  }
+  #step1 .terms {
+    flex: 1 1 auto; min-height: 0;
+    max-height: calc(100vh - 270px);
+  }
+  @supports (height: 100dvh) {
+    #step1 .terms { max-height: calc(100dvh - 270px); }
+  }
+  #step1 .btn { flex: 0 0 auto; }
+  [hidden] { display: none !important; }
+
+  .terms {
+    max-height: 34vh; overflow: auto; -webkit-overflow-scrolling: touch;
+    text-align: left; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px; margin: 0 0 14px;
+    font-size: 12px; line-height: 1.45; color: var(--muted);
+  }
+  .terms-body h2 { font-size: 13px; color: var(--accent); margin: 0 0 8px; }
+  .terms-body p { margin: 0 0 8px; font-size: 12px; line-height: 1.45; color: var(--muted); }
+  .terms-body b { color: var(--accent); }
+
+  .conditions {
+    border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px 4px;
+    margin: 0 0 14px; text-align: left; background: var(--panel); min-width: 0;
+  }
+  .conditions legend { font-size: 13px; font-weight: 800; color: var(--accent); padding: 0 5px; }
+  .condnote { font-size: 11px; color: var(--dim); margin: 2px 0 8px; line-height: 1.4; }
+  .condrow {
+    display: flex; gap: 9px; align-items: flex-start; font-size: 13px; line-height: 1.35;
+    color: var(--muted); margin: 8px 0; cursor: pointer;
+  }
+  .condrow > span { min-width: 0; }
+  #otherWrap { margin: 4px 0 8px 29px; }
+  #otherText {
+    width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+    border-radius: 9px; padding: 9px 11px; font-size: 13px; font-family: inherit;
+  }
+
+  input[type="checkbox"] {
+    -webkit-appearance: none; appearance: none; width: 20px; height: 20px;
+    border: 2px solid var(--border); border-radius: 6px; background: var(--bg);
+    flex: 0 0 auto; margin: 1px 0 0; position: relative; cursor: pointer;
+    transition: background .15s, border-color .15s, box-shadow .15s;
+    animation: breatheSoft var(--breath) cubic-bezier(.37,0,.63,1) infinite;
+  }
+  input[type="checkbox"]:checked {
+    background: var(--accent); border-color: var(--accent);
+    box-shadow: 0 0 12px 2px var(--glow);
+    animation: breathe var(--breath) cubic-bezier(.37,0,.63,1) infinite;
+  }
+  input[type="checkbox"]:checked::after {
+    content: ""; position: absolute; left: 6px; top: 2px; width: 5px; height: 10px;
+    border: solid var(--btnfg); border-width: 0 2px 2px 0; transform: rotate(45deg);
+  }
+  input[type="checkbox"]:focus-visible { outline: 0; box-shadow: 0 0 0 3px var(--focus); }
+
+  .agree {
+    display: flex; gap: 9px; align-items: flex-start; text-align: left;
+    font-size: 13px; color: var(--text); margin: 0 0 10px; line-height: 1.4; cursor: pointer;
+  }
+  .agree > span { min-width: 0; }
+  .msg { display: none; color: var(--err); font-size: 12.5px; margin: 0 0 10px; text-align: left; }
+
+  .btn {
+    display: inline-block; background: linear-gradient(180deg, var(--accent), var(--accent2));
+    color: var(--btnfg); font-weight: 800; text-decoration: none;
+    padding: 16px 32px; border-radius: 999px; font-size: 18px; line-height: 1.25;
+    animation: breathe var(--breath) cubic-bezier(.37,0,.63,1) infinite;
+  }
+  button.btn { -webkit-appearance: none; appearance: none; border: 0; cursor: pointer; font-family: inherit; }
+  .btn:active { transform: translateY(1px); }
+  .btn.is-disabled { opacity: .5; animation: none; }
+  .backlink { margin-top: 12px; }
+
+  .small { margin-top: 14px; font-size: 11px; color: var(--dim); }
+  .small b { color: var(--accent); }
+
+  @keyframes breathe {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(0,0,0,0); }
+    50% { box-shadow: 0 0 12px 2px var(--glow); }
+  }
+  @keyframes breatheSoft {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(0,0,0,0); }
+    50% { box-shadow: 0 0 6px 1px var(--focus); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ctrl, .btn, input[type="checkbox"] { animation-duration: 7s !important; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">FootScaner</div>
+  <div class="controls">
+    <div class="lang" role="group" aria-label="Language / Язык">
+      <button type="button" id="langEn" class="ctrl" aria-pressed="false">EN</button>
+      <button type="button" id="langRu" class="ctrl" aria-pressed="true">RU</button>
+    </div>
+    <button type="button" id="themeBtn" class="ctrl theme" aria-label="Switch theme">☀</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="demo-note"><span class="en">Demo mode — the scan is simulated; no scanner or backend required.</span><span class="ru">Демо-режим — сканирование симулируется; сканер и сервер не нужны.</span></div>
+
+  <section id="step1">
+    <p class="step"><span class="en">Step 1 of 2 — Privacy policy</span><span class="ru">Шаг 1 из 2 — Политика конфиденциальности</span></p>
+    <p class="lead"><span class="en">Please review the privacy policy and terms before continuing.</span><span class="ru">Пожалуйста, ознакомьтесь с политикой конфиденциальности и условиями, прежде чем продолжить.</span></p>
+
+  <div class="terms">
+    <div class="terms-body en">
+      <h2>Privacy policy, scanner terms &amp; liability waiver — version 2026-12-11</h2>
+      <p><b>1. Service and consent.</b> The foot scan is provided by FootScaner (the "Company") for preliminary measurement and shoe-size recommendation only. By ticking the box and tapping "Open the scanner", you confirm that you are at least 18 years old (or have your parent/guardian's consent) and you consent to the scanning of your feet, the processing of the resulting images and measurements, and the processing of the health information you provide on the next step, for this purpose.</p>
+      <p><b>2. Not medical advice.</b> The scan is not a medical examination, diagnosis, or treatment and does not create a doctor–patient relationship. Measurements, size recommendations, and flat-foot visual comparisons are estimates only. Always consult a qualified healthcare professional for medical concerns.</p>
+      <p><b>3. No retention of scans.</b> The Company does not retain your scan images after the session. Temporary processing files are deleted automatically within 48 hours. Any copy of the scan you save is stored only on your own device and is your responsibility.</p>
+      <p><b>4. Your responsibility; no liability for use.</b> You are solely responsible for any use of the scan, measurements, recommendations, or copies outside the Company's service, including any purchase, medical decision, or other action. To the maximum extent permitted by law, the Company is not liable for any loss, injury, or damage arising from such use.</p>
+      <p><b>5. Estimates; no warranty.</b> The service is provided "as is" and "as available", without warranties of accuracy, fitness for a particular purpose, or non-infringement. The scan may be affected by lighting, foot position, movement, or device/browser limitations.</p>
+      <p><b>6. Limitation of liability.</b> To the maximum extent permitted by law, the Company's total liability for any claim relating to the service is limited to the amount you paid for the scan (if any), and the Company is not liable for indirect, incidental, special, or consequential damages.</p>
+      <p><b>7. Indemnity.</b> You agree to indemnify and hold the Company harmless from any claims, damages, or costs arising from your misuse of the scan/results or your breach of these terms.</p>
+      <p><b>8. Privacy and health data.</b> The Company uses the scan images and measurements only to provide the service and does not sell them. The health information you tick is used only on this page to confirm the scan is appropriate for you and is not stored or transmitted. Temporary scan files are deleted as described above. You may withdraw consent before the scan. For privacy requests, contact the Company via ecoten.ru.</p>
+      <p><b>9. Acceptance.</b> Ticking the box and tapping the button constitutes your acceptance of these terms. If you do not agree, do not use the scanner.</p>
+      <p><b>10. Governing law.</b> These terms are governed by the laws of the country in which the Company is registered, without prejudice to mandatory consumer-protection rights. The Company may update these terms; the version displayed at the time of your scan applies.</p>
+
+      <p><b>11. Safety and assumption of risk.</b> The scan requires you to stand on the scanning platform and follow instructions. You confirm that you are able to stand safely and unaided. You voluntarily assume the risk of any slip, trip, fall, or other injury during the scan, to the maximum extent permitted by law. Staff may refuse or stop the scan if conditions are unsafe.</p>
+
+      <p><b>12. Products and third-party links.</b> Size and product recommendations are informational only. Product pages and purchases are provided by third parties under their own terms. The Company is not the seller and does not control availability, pricing, quality, delivery, returns, or warranties, and is not liable for any product or purchase.</p>
+
+      <p><b>13. Severability and entire agreement.</b> If any provision is unenforceable, the remaining provisions remain in effect. These terms are the entire agreement about the scan and replace prior statements. Failure to enforce a provision is not a waiver.</p>
+    </div>
+    <div class="terms-body ru">
+      <h2>Политика конфиденциальности, условия и ограничение ответственности — версия 2026-12-11</h2>
+      <p><b>1. Услуга и согласие.</b> Сканирование стоп предоставляется FootScaner («Компания») исключительно для предварительного измерения и рекомендации размера обуви. Отмечая флажок и нажимая «Открыть сканер», вы подтверждаете, что вам исполнилось 18 лет (или у вас есть согласие родителя/опекуна), и даёте согласие на сканирование стоп, обработку полученных изображений и измерений, а также обработку указанных на следующем шаге сведений о состоянии здоровья для этой цели.</p>
+      <p><b>2. Не медицинская рекомендация.</b> Сканирование не является медицинским обследованием, диагностикой или лечением и не создаёт отношений «врач–пациент». Измерения, рекомендации по размеру и визуальное сравнение плоскостопия являются лишь оценкой. По медицинским вопросам обращайтесь к квалифицированному специалисту.</p>
+      <p><b>3. Отсутствие хранения сканов.</b> Компания не хранит изображения сканов после сеанса. Временные файлы обработки автоматически удаляются в течение 48 часов. Любая копия скана, которую вы сохраняете, хранится только на вашем устройстве, и вы несёте за неё ответственность.</p>
+      <p><b>4. Ваша ответственность; отсутствие ответственности за использование.</b> Вы несёте полную ответственность за любое использование скана, измерений, рекомендаций или их копий за пределами услуги Компании, включая любые покупки, медицинские решения или иные действия. В максимальной степени, разрешённой законом, Компания не несёт ответственности за любые убытки, травмы или ущерб, возникшие в результате такого использования.</p>
+      <p><b>5. Оценки; отсутствие гарантий.</b> Услуга предоставляется «как есть» и «по мере доступности», без гарантий точности, пригодности для конкретной цели или ненарушения прав. На скан могут влиять освещение, положение стоп, движение, ограничения устройства или браузера.</p>
+      <p><b>6. Ограничение ответственности.</b> В максимальной степени, разрешённой законом, общая ответственность Компании по любым требованиям, связанным с услугой, ограничивается суммой, уплаченной вами за скан (если таковая имеется); Компания не несёт ответственности за косвенные, случайные, специальные или последующие убытки.</p>
+      <p><b>7. Возмещение.</b> Вы соглашаетесь возместить Компании убытки и оградить её от любых претензий, убытков или расходов, возникших в результате неправомерного использования скана/результатов или нарушения настоящих условий.</p>
+      <p><b>8. Конфиденциальность и данные о здоровье.</b> Компания использует изображения и измерения только для предоставления услуги и не продаёт их. Сведения о состоянии здоровья, которые вы отмечаете, используются только на этой странице, чтобы убедиться, что сканирование вам подходит, и не сохраняются и не передаются. Временные файлы сканов удаляются, как указано выше. Вы можете отозвать согласие до сканирования. По вопросам конфиденциальности обращайтесь через ecoten.ru.</p>
+      <p><b>9. Принятие.</b> Отметка флажка и нажатие кнопки означают принятие настоящих условий. Если вы не согласны, не используйте сканер.</p>
+      <p><b>10. Применимое право.</b> Настоящие условия регулируются законодательством страны, в которой зарегистрирована Компания, без ущерба для обязательных прав потребителей. Компания может обновлять условия; применяется версия, отображаемая на момент сканирования.</p>
+
+      <p><b>11. Безопасность и принятие риска.</b> Для сканирования необходимо стоять на платформе сканера и следовать инструкциям. Вы подтверждаете, что способны безопасно стоять без посторонней помощи. Вы добровольно принимаете риск скольжения, спотыкания, падения или иной травмы во время сканирования в максимальной степени, разрешённой законом. Персонал может отказать в сканировании или прервать его, если условия небезопасны.</p>
+
+      <p><b>12. Товары и сторонние ссылки.</b> Рекомендации по размеру и товарам носят информационный характер. Страницы товаров и покупки предоставляются третьими сторонами на их условиях. Компания не является продавцом и не контролирует наличие, цены, качество, доставку, возврат или гарантии, и не несёт ответственности за товар или покупку.</p>
+
+      <p><b>13. Делимость и полное соглашение.</b> Если какое-либо положение не имеет силы, остальные положения продолжают действовать. Настоящие условия являются полным соглашением о сканировании и заменяют предыдущие заявления. Неисполнение какого-либо положения не является отказом от него.</p>
+    </div>
+  </div>
+
+    <button type="button" class="btn" onclick="return showStep(2, event)"><span class="en">Next →</span><span class="ru">Далее →</span></button>
+  </section>
+
+  <section id="step2" hidden>
+    <p class="step"><span class="en">Step 2 of 2 — Health information</span><span class="ru">Шаг 2 из 2 — Сведения о здоровье</span></p>
+    <p class="lead"><span class="en">Tick any conditions that may affect the scan, then confirm you have read the policy and open the scanner.</span><span class="ru">Отметьте состояния, которые могут повлиять на скан, затем подтвердите, что вы прочитали политику, и откройте сканер.</span></p>
+
+  <fieldset class="conditions" id="conditions">
+    <legend><span class="en">Health conditions that may affect the scan</span><span class="ru">Состояния здоровья, которые могут повлиять на скан</span></legend>
+    <p class="condnote"><span class="en">Tick all that apply. This information is used only on this page to confirm the scan is appropriate for you. It is not stored or transmitted. It does not replace medical advice.</span><span class="ru">Отметьте всё подходящее. Информация используется только на этой странице, чтобы убедиться, что сканирование вам подходит. Она не сохраняется и не передаётся. Она не заменяет медицинскую консультацию.</span></p>
+
+    <label class="condrow"><input type="checkbox" class="cond" value="none"> <span><span class="en">None of the above</span><span class="ru">Ничего из перечисленного</span></span></label>
+    <label class="condrow"><input type="checkbox" class="cond" value="flat"> <span><span class="en">Flat feet / fallen arches</span><span class="ru">Плоскостопие / опущенные своды</span></span></label>
+    <label class="condrow"><input type="checkbox" class="cond" value="high"> <span><span class="en">High arches</span><span class="ru">Высокие своды</span></span></label>
+    <label class="condrow"><input type="checkbox" class="cond" value="bunion"> <span><span class="en">Bunions / hallux valgus</span><span class="ru">Вальгусная деформация (косточка)</span></span></label>
+    <label class="condrow"><input type="checkbox" class="cond" value="toes"> <span><span class="en">Hammertoes / claw toes</span><span class="ru">Молоткообразные / когтевидные пальцы</span></span></label>
+    <label class="condrow"><input type="checkbox" class="cond" value="injury"> <span><span class="en">Recent or ongoing foot/ankle injury</span><span class="ru">Недавняя или текущая травма стопы/голеностопа</span></span></label>
+    <label class="condrow"><input type="checkbox" class="cond" value="surgery"> <span><span class="en">Foot or ankle surgery</span><span class="ru">Операция на стопе или голеностопе</span></span></label>
+    <label class="condrow"><input type="checkbox" class="cond" value="swelling"> <span><span class="en">Swelling / edema in the feet or legs</span><span class="ru">Отёки стоп или ног</span></span></label>
+    <label class="condrow"><input type="checkbox" class="cond" value="wounds"> <span><span class="en">Wounds, ulcers, or skin infection on the feet</span><span class="ru">Раны, язвы или кожные инфекции на стопах</span></span></label>
+    <label class="condrow"><input type="checkbox" class="cond" value="diabetes"> <span><span class="en">Diabetes or diabetic neuropathy</span><span class="ru">Диабет или диабетическая нейропатия</span></span></label>
+    <label class="condrow"><input type="checkbox" class="cond" value="circulation"> <span><span class="en">Poor circulation / vascular disease</span><span class="ru">Нарушение кровообращения / сосудистые заболевания</span></span></label>
+    <label class="condrow"><input type="checkbox" class="cond" value="arthritis"> <span><span class="en">Arthritis or gout</span><span class="ru">Артрит или подагра</span></span></label>
+    <label class="condrow"><input type="checkbox" class="cond" value="amputation"> <span><span class="en">Missing toes or partial foot amputation</span><span class="ru">Отсутствующие пальцы или частичная ампутация стопы</span></span></label>
+    <label class="condrow"><input type="checkbox" class="cond" value="orthotics"> <span><span class="en">Wearing orthotics, insoles, bandages, or a cast</span><span class="ru">Ношение ортопедических стелек, бандажей или гипса</span></span></label>
+    <label class="condrow"><input type="checkbox" class="cond" value="tremor"> <span><span class="en">Tremor, Parkinson's, or difficulty keeping the foot still</span><span class="ru">Тремор, болезнь Паркинсона или сложность удержать стопу неподвижно</span></span></label>
+    <label class="condrow"><input type="checkbox" class="cond" value="pregnancy"> <span><span class="en">Pregnancy</span><span class="ru">Беременность</span></span></label>
+    <label class="condrow"><input type="checkbox" class="cond" value="other"> <span><span class="en">Other condition (describe)</span><span class="ru">Другое состояние (опишите)</span></span></label>
+    <div id="otherWrap" style="display:none">
+      <input type="text" id="otherText" maxlength="200" placeholder="Describe / Опишите">
+    </div>
+  </fieldset>
+
+  <label class="agree"><input type="checkbox" id="agree"> <span><span class="en">I have read and agree to the Privacy Policy and Terms, and I consent to the processing of the health information I provided.</span><span class="ru">Я прочитал(а) и согласен(на) с Политикой конфиденциальности и Условиями, и даю согласие на обработку указанных сведений о здоровье.</span></span></label>
+  <div id="termsMsg" class="msg"><span class="en">Please accept the terms to continue.</span><span class="ru">Пожалуйста, примите условия, чтобы продолжить.</span></div>
+  <div id="condMsg" class="msg"><span class="en">Please tick at least one condition, or “None of the above”.</span><span class="ru">Пожалуйста, отметьте хотя бы одно состояние или «Ничего из перечисленного».</span></div>
+
+  <a class="btn is-disabled" id="openBtn" href="#" onclick="return openScanner(event)"><span class="en">Open the scanner</span><span class="ru">Открыть сканер</span></a>
+
+  <p class="small"><span class="en">Demo: the scanner opens in this browser tab.</span><span class="ru">Демо: сканер откроется в этой вкладке браузера.</span></p>
+
+    <button type="button" class="ctrl backlink" onclick="return showStep(1, event)"><span class="en">← Back</span><span class="ru">← Назад</span></button>
+  </section>
+</main>
+
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var langEn = document.getElementById("langEn");
+  var langRu = document.getElementById("langRu");
+  var themeBtn = document.getElementById("themeBtn");
+
+  function isDark() { return root.getAttribute("data-wp-theme") !== "light"; }
+
+  function setLang(lang) {
+    root.lang = lang;
+    try { localStorage.setItem("ecoten-lang", lang); } catch (e) {}
+    langEn.classList.toggle("active", lang === "en");
+    langRu.classList.toggle("active", lang === "ru");
+    langEn.setAttribute("aria-pressed", lang === "en" ? "true" : "false");
+    langRu.setAttribute("aria-pressed", lang === "ru" ? "true" : "false");
+  }
+
+  function setTheme(dark) {
+    root.setAttribute("data-wp-theme", dark ? "dark" : "light");
+    root.style.colorScheme = dark ? "dark" : "light";
+    try { localStorage.setItem("ecoten-theme", dark ? "dark" : "light"); } catch (e) {}
+    themeBtn.textContent = dark ? "☀" : "☾";
+    themeBtn.setAttribute("aria-label", dark ? "Switch to light theme / Светлая тема" : "Switch to dark theme / Тёмная тема");
+  }
+
+  langEn.addEventListener("click", function () { setLang("en"); });
+  langRu.addEventListener("click", function () { setLang("ru"); });
+  themeBtn.addEventListener("click", function () { setTheme(!isDark()); });
+  setLang(root.lang === "en" ? "en" : "ru");
+  setTheme(isDark());
+
+  var conds = Array.prototype.slice.call(document.querySelectorAll("input.cond"));
+  var noneCb = document.querySelector('input.cond[value="none"]');
+  var otherCb = document.querySelector('input.cond[value="other"]');
+  var otherWrap = document.getElementById("otherWrap");
+  var agree = document.getElementById("agree");
+  var btn = document.getElementById("openBtn");
+  var termsMsg = document.getElementById("termsMsg");
+  var condMsg = document.getElementById("condMsg");
+
+  function anyCond() { return conds.some(function (c) { return c.checked; }); }
+
+  function sync() {
+    var ok = agree.checked && anyCond();
+    if (ok) {
+      btn.setAttribute("href", "../index.html?demo");
+      btn.classList.remove("is-disabled");
+    } else {
+      btn.setAttribute("href", "#");
+      btn.classList.add("is-disabled");
+    }
+    otherWrap.style.display = (otherCb && otherCb.checked) ? "block" : "none";
+    if (agree.checked) termsMsg.style.display = "none";
+    if (anyCond()) condMsg.style.display = "none";
+  }
+
+  conds.forEach(function (c) {
+    c.addEventListener("change", function () {
+      if (c.value === "none" && c.checked) {
+        conds.forEach(function (o) { if (o !== c) o.checked = false; });
+      } else if (c.value !== "none" && c.checked && noneCb) {
+        noneCb.checked = false;
+      }
+      sync();
+    });
+  });
+  agree.addEventListener("change", sync);
+  if (otherCb) otherCb.addEventListener("change", sync);
+  sync();
+})();
+
+function showStep(n, e) {
+  if (e) e.preventDefault();
+  var s1 = document.getElementById("step1");
+  var s2 = document.getElementById("step2");
+  if (!s1 || !s2) return false;
+  s1.hidden = n !== 1;
+  s2.hidden = n !== 2;
+  try { window.scrollTo(0, 0); } catch (err) {}
+  return false;
+}
+
+function openScanner(e) {
+  var agree = document.getElementById("agree");
+  var conds = Array.prototype.slice.call(document.querySelectorAll("input.cond"));
+  var any = conds.some(function (c) { return c.checked; });
+  if (!agree.checked || !any) {
+    if (e) e.preventDefault();
+    document.getElementById("termsMsg").style.display = agree.checked ? "none" : "block";
+    document.getElementById("condMsg").style.display = any ? "none" : "block";
+    if (!any) {
+      var f = document.getElementById("conditions");
+      if (f) f.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    return false;
+  }
+  var open = document.getElementById("openBtn");
+  if (open && open.getAttribute("href") === "../index.html?demo") {
+    // Let the real link navigation proceed so the iOS captive-portal browser
+    // can hand it to Safari instead of a script-driven location change.
+    return true;
+  }
+  window.location.href = "../index.html?demo";
+  return false;
+}
+</script>
+</body>
+</html>
