@@ -235,6 +235,68 @@ html, body, #root, .app-shell, .app-main-layout, .app-main-content,
   .scan-compare-strip .ff-pill-cell-selected{padding:8px 7px 9px!important}
   .scan-compare-strip .ff-pill-cell-selected::before{inset:6px}
 }
+</style><style id="fs-scan-messages">
+.fs-scan-msg{
+  width:100%;
+  margin:14px 0 2px;
+  min-height:48px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  pointer-events:none;
+}
+.fs-scan-msg-line{
+  display:block;
+  max-width:38ch;
+  font-family:Georgia,"Times New Roman",serif;
+  font-size:16px;
+  line-height:1.38;
+  color:var(--wp-gold-deep,#8a6423);
+  will-change:opacity,transform,filter,clip-path;
+}
+:root[data-wp-theme="dark"] .fs-scan-msg-line{color:var(--wp-gold,#e6c589)}
+.fs-scan-msg-line.is-out,
+.fs-scan-msg-line.is-in{
+  animation-duration:1s;
+  animation-timing-function:ease;
+  animation-fill-mode:both;
+}
+.fx-fade .fs-scan-msg-line.is-out{animation-name:fsMsgFadeOut}
+.fx-fade .fs-scan-msg-line.is-in{animation-name:fsMsgFadeIn}
+.fx-rise .fs-scan-msg-line.is-out{animation-name:fsMsgRiseOut}
+.fx-rise .fs-scan-msg-line.is-in{animation-name:fsMsgRiseIn}
+.fx-blur .fs-scan-msg-line.is-out{animation-name:fsMsgBlurOut}
+.fx-blur .fs-scan-msg-line.is-in{animation-name:fsMsgBlurIn}
+.fx-scale .fs-scan-msg-line.is-out{animation-name:fsMsgScaleOut}
+.fx-scale .fs-scan-msg-line.is-in{animation-name:fsMsgScaleIn}
+.fx-wipe .fs-scan-msg-line.is-out{animation-name:fsMsgWipeOut}
+.fx-wipe .fs-scan-msg-line.is-in{animation-name:fsMsgWipeIn}
+.fx-flip .fs-scan-msg-line.is-out{animation-name:fsMsgFlipOut}
+.fx-flip .fs-scan-msg-line.is-in{animation-name:fsMsgFlipIn}
+.fx-slide .fs-scan-msg-line.is-out{animation-name:fsMsgSlideOut}
+.fx-slide .fs-scan-msg-line.is-in{animation-name:fsMsgSlideIn}
+.fx-mask .fs-scan-msg-line.is-out{animation-name:fsMsgMaskOut}
+.fx-mask .fs-scan-msg-line.is-in{animation-name:fsMsgMaskIn}
+@keyframes fsMsgFadeOut{to{opacity:0}}
+@keyframes fsMsgFadeIn{from{opacity:0}}
+@keyframes fsMsgRiseOut{to{opacity:0;transform:translateY(-8px)}}
+@keyframes fsMsgRiseIn{from{opacity:0;transform:translateY(9px)}}
+@keyframes fsMsgBlurOut{to{opacity:0;filter:blur(6px)}}
+@keyframes fsMsgBlurIn{from{opacity:0;filter:blur(6px)}}
+@keyframes fsMsgScaleOut{to{opacity:0;transform:scale(.94)}}
+@keyframes fsMsgScaleIn{from{opacity:0;transform:scale(.96)}}
+@keyframes fsMsgWipeOut{to{clip-path:inset(0 0 0 100%)}}
+@keyframes fsMsgWipeIn{from{clip-path:inset(0 100% 0 0)}}
+@keyframes fsMsgFlipOut{to{opacity:0;transform:perspective(420px) rotateX(90deg)}}
+@keyframes fsMsgFlipIn{from{opacity:0;transform:perspective(420px) rotateX(-90deg)}}
+@keyframes fsMsgSlideOut{to{opacity:0;transform:translateX(-28px)}}
+@keyframes fsMsgSlideIn{from{opacity:0;transform:translateX(28px)}}
+@keyframes fsMsgMaskOut{to{clip-path:inset(0 0 100% 0)}}
+@keyframes fsMsgMaskIn{from{clip-path:inset(100% 0 0 0)}}
+@media (prefers-reduced-motion:reduce){
+  .fs-scan-msg-line.is-out,.fs-scan-msg-line.is-in{animation-duration:.01s}
+}
 </style></head>
   <body>
     <div id="root"></div>
@@ -273,5 +335,192 @@ html, body, #root, .app-shell, .app-main-layout, .app-main-content,
   })();
   </script>
   
-</body>
+<script id="fs-scan-messages-js">
+(function () {
+  "use strict";
+  var EFFECT = "fx-rise";
+  var HOLD = 3000, OUT = 1000, IN = 1000;
+  var M = {
+    capture: {
+      en: [
+        "Hold still — your feet are doing the hard part.",
+        "Left foot, right foot — both are getting their portrait taken.",
+        "The camera is counting your toes. It promises not to judge.",
+        "Breathe in, breathe out — your arches are listening.",
+        "The blue light is just saying hello to your feet.",
+        "Keep your feet still; let the camera do the walking.",
+        "Your feet are the main characters today.",
+        "Toes north, heels south — perfect weather for a scan.",
+        "Your soles are sharing their secrets with the light.",
+        "A few more seconds of stillness — your feet deserve it.",
+        "The camera loves a calm pair of feet.",
+        "The scan is a little photoshoot for your feet — no posing needed.",
+        "Your heels are here, your toes are there, and the camera is happy."
+      ],
+      ru: [
+        "Стоим смирно — стопы взяли всю работу на себя.",
+        "Левая и правая — обе в кадре, обе красотки.",
+        "Камера считает пальцы на ногах. Клянётся не осуждать.",
+        "Вдох-выдох — своды стоп уже на низком старте.",
+        "Синий свет шлёт вашим стопам пламенный привет.",
+        "Стопы на месте — пусть камера побегает.",
+        "Сегодня ваши стопы — главные звёзды. Камера уже волнуется.",
+        "Пальцы на север, пятки на юг — держим курс на идеальный скан.",
+        "Стопы делятся секретами со светом. Свет обещал не проболтаться.",
+        "Ещё пару секунд покоя — стопы это заслужили, честное слово.",
+        "Камера в восторге от спокойных стоп.",
+        "У ваших стоп фотосессия — позировать не надо, они и так хороши.",
+        "Пятки на месте, пальцы на месте — камера мурлычет от удовольствия."
+      ]
+    },
+    finish: {
+      en: [
+        "Almost there — your soles are about to become famous.",
+        "Patience is a virtue; soles are a bonus.",
+        "One small step for you, one big scan for your soles.",
+        "No rush — even the heels are on holiday.",
+        "The scanner is painting a tiny map of your steps.",
+        "Think of something nice — like comfortable shoes.",
+        "Your left and right are becoming best friends.",
+        "Almost done — the soles are putting on their finishing touches.",
+        "Good things come to those who hold still.",
+        "A quiet moment for your feet, a busy moment for the light.",
+        "The finish line is close — and it looks very comfortable.",
+        "Ta-da is coming — your soles are nearly ready for their close-up."
+      ],
+      ru: [
+        "Ещё чуть-чуть — и ваши стопы станут звёздами.",
+        "Потерпите — стопы того стоят, честное слово.",
+        "Маленький шаг для вас — большой скан для ваших стоп.",
+        "Не спешим — у пяток сегодня законный выходной.",
+        "Сканер рисует карту ваших следов — почти пиратскую.",
+        "Подумайте о приятном — например, об обуви, которая не жмёт.",
+        "Левая и правая уже почти лучшие друзья — осталось только чаю налить.",
+        "Почти готово — стопы наводят лоск.",
+        "Кто стоит смирно — тот получает самый красивый скан.",
+        "Стопы отдыхают — свет пашет.",
+        "Финиш уже близко — и он обещает быть удобным, как любимый диван.",
+        "Скоро «та-дам!» — стопы уже репетируют выход к камере."
+      ]
+    }
+  };
+  var bags = {}, last = {};
+  var box = null, el = null, line = null, key = "", mode = "idle", t0 = 0;
+
+  function now() { return Date.now(); }
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+  }
+  function pick(p, l) {
+    var k = p + ":" + l;
+    var b = bags[k];
+    if (!b) { b = []; bags[k] = b; }
+    if (!b.length) {
+      b = M[p][l].slice();
+      shuffle(b);
+      if (b.length > 1 && b[b.length - 1] === last[k]) {
+        var t = b[0]; b[0] = b[b.length - 1]; b[b.length - 1] = t;
+      }
+    }
+    var m = b.pop();
+    last[k] = m;
+    return m;
+  }
+  function getLang() {
+    try {
+      var l = localStorage.getItem("ecoten-lang");
+      if (l === "en" || l === "ru") return l;
+    } catch (e) {}
+    var h = (document.documentElement.lang || "").toLowerCase();
+    return h.indexOf("en") === 0 ? "en" : "ru";
+  }
+  function getStage() {
+    try {
+      var raw = localStorage.getItem("footscaner.scan.job.state.v1");
+      if (!raw) return null;
+      var s = JSON.parse(raw);
+      if (!s) return null;
+      if (s.status === "done" || s.result) return "done";
+      return s.stage || null;
+    } catch (e) { return null; }
+  }
+  function getPhase(st) {
+    if (st === "stitching" || st === "finalizing") return "finish";
+    if (st === "capture" || st === "queued" || st === "starting") return "capture";
+    return null;
+  }
+  function makeEl(b) {
+    var e = document.createElement("div");
+    e.className = "fs-scan-msg " + EFFECT;
+    e.setAttribute("aria-live", "polite");
+    var l = document.createElement("span");
+    l.className = "fs-scan-msg-line";
+    e.appendChild(l);
+    var p = b.querySelector(".ant-progress");
+    if (p && p.parentNode === b) b.insertBefore(e, p.nextSibling);
+    else b.appendChild(e);
+    return e;
+  }
+  function reset() {
+    if (el && el.parentNode) el.parentNode.removeChild(el);
+    box = null; el = null; line = null; key = ""; mode = "idle"; t0 = 0;
+  }
+  function ensure() {
+    var b = document.querySelector(".scan-progress-box");
+    if (!b) { if (box || el) reset(); return false; }
+    if (!el || !el.isConnected || box !== b) {
+      if (el && el.parentNode) el.parentNode.removeChild(el);
+      box = b;
+      el = makeEl(b);
+      line = el.querySelector(".fs-scan-msg-line");
+      key = ""; mode = "idle"; t0 = 0;
+    }
+    return true;
+  }
+  function startOut() {
+    if (!line) return;
+    line.classList.remove("is-in");
+    line.classList.add("is-out");
+    mode = "out"; t0 = now();
+  }
+  function startIn() {
+    if (!line) return;
+    line.classList.remove("is-out");
+    line.classList.add("is-in");
+    mode = "in"; t0 = now();
+  }
+  function showNew(p, l) { line.textContent = pick(p, l); }
+  function tick() {
+    if (!ensure()) return;
+    var st = getStage();
+    var p = getPhase(st);
+    if (!p) { el.style.display = "none"; return; }
+    el.style.display = "";
+    var l = getLang();
+    var k = p + ":" + l;
+    if (!line.textContent) {
+      showNew(p, l);
+      key = k;
+      startIn();
+      return;
+    }
+    if (k !== key) {
+      key = k;
+      if (mode === "hold") startOut();
+      return;
+    }
+    var d = now() - t0;
+    if (mode === "hold" && d >= HOLD) { startOut(); return; }
+    if (mode === "out" && d >= OUT) { showNew(p, l); startIn(); return; }
+    if (mode === "in" && d >= IN) { line.classList.remove("is-in"); mode = "hold"; t0 = now(); return; }
+  }
+
+  var obs = new MutationObserver(function () { ensure(); });
+  obs.observe(document.body, { childList: true, subtree: true });
+  setInterval(tick, 100);
+})();
+</script></body>
 </html>
