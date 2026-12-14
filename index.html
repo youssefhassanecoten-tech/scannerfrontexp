@@ -205,7 +205,12 @@ html, body, #root, .app-shell, .app-main-layout, .app-main-content,
 #fs-demo-toast.show { opacity: 1; transform: translate(-50%, 0); }
 </style>
 <style id="fs-champagne-flatfoot">
-/* Champagne Bevel — only around the chosen flatfoot example inside the existing enlarged scan view. */
+/* Champagne Bevel + Royal Series III blue-black compare chips. */
+.scan-compare-strip .ff-result .ff-pill-row .ff-pill-foot{
+  background:radial-gradient(circle at 50% 35%,#17253a,#070b12 72%)!important;
+  border-radius:9px!important;
+  box-shadow:inset 0 0 0 1px rgba(120,170,220,.08);
+}
 .scan-compare-strip .ff-pill-cell-selected{
   position:relative!important;
   padding:10px 9px 11px!important;
@@ -218,9 +223,12 @@ html, body, #root, .app-shell, .app-main-layout, .app-main-content,
 .scan-compare-strip .ff-pill-cell-selected::before{
   content:"";position:absolute;inset:7px;border-radius:3px;
   border:1px solid rgba(42,31,18,.55);
-  background:var(--wp-card,#fbf8f0)!important;
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);
+  background:radial-gradient(circle at 50% 35%,#17253a,#070b12 72%)!important;
+  box-shadow:inset 0 0 0 1px rgba(120,170,220,.10);
   z-index:0;
+}
+.scan-compare-strip .ff-result .ff-pill-cell-selected .ff-pill-foot{
+  background:transparent!important;box-shadow:none!important;border-radius:0!important;
 }
 .scan-compare-strip .ff-pill-cell-selected > *{position:relative;z-index:1}
 .scan-compare-strip .ff-pill-cell-selected .ff-pill-badge{
