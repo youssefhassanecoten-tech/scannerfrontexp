@@ -155,6 +155,26 @@
   .small { margin-top: 14px; font-size: 11px; color: var(--dim); }
   .small b { color: var(--accent); }
 
+  .tutorial-btn {
+    display: flex; align-items: center; justify-content: center; gap: 9px;
+    width: 100%; margin: 0 0 16px; padding: 13px 18px;
+    border: 1px solid var(--accent); border-radius: 999px;
+    background: var(--panel); color: var(--accent);
+    font: 800 15px/1.25 system-ui, -apple-system, 'Segoe UI', sans-serif;
+    text-decoration: none; text-align: center;
+    animation: breatheSoft var(--breath) cubic-bezier(.37,0,.63,1) infinite;
+  }
+  .tutorial-btn:hover { transform: translateY(-1px); }
+  .tutorial-btn .play {
+    width: 26px; height: 26px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--accent); color: var(--btnfg); font-size: 12px; line-height: 1;
+  }
+  .tutorial-btn small {
+    display: block; margin-top: 2px; color: var(--muted);
+    font-size: 11px; font-weight: 600;
+  }
+
   @keyframes breathe {
     0%, 100% { box-shadow: 0 0 0 0 rgba(0,0,0,0); }
     50% { box-shadow: 0 0 12px 2px var(--glow); }
@@ -197,6 +217,14 @@
 
 <main class="wrap">
   <div class="demo-note"><span class="en">Demo mode — the scan is simulated; no scanner or backend required.</span><span class="ru">Демо-режим — сканирование симулируется; сканер и сервер не нужны.</span></div>
+
+  <a class="tutorial-btn" href="../index.html?tutorial=1&demo=1">
+    <span class="play" aria-hidden="true">▶</span>
+    <span>
+      <span class="en">Launch the guided tutorial</span><span class="ru">Запустить обучение</span>
+      <small><span class="en">9 short steps · no camera</span><span class="ru">9 коротких шагов · без камеры</span></small>
+    </span>
+  </a>
 
   <section id="step1">
     <p class="step"><span class="en">Step 1 of 2 — Privacy policy</span><span class="ru">Шаг 1 из 2 — Политика конфиденциальности</span></p>

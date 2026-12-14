@@ -44,6 +44,19 @@
     e.preventDefault();
     e.stopPropagation();
     if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+    if (new URLSearchParams(location.search).get("tutorial") === "1") {
+      var lang = localStorage.getItem("ecoten-lang") === "en" ? "en" : "ru";
+      var theme = localStorage.getItem("ecoten-theme") === "light" ? "light" : "dark";
+      var z = document.createElement("a");
+      z.href = "./tutorial/report_" + lang + "_" + theme + ".zip";
+      z.download = "FootScanner_demo_report.zip";
+      z.rel = "noopener";
+      z.style.display = "none";
+      document.body.appendChild(z);
+      z.click();
+      z.remove();
+      return;
+    }
     var a = document.createElement("a");
     a.href = img.src;
     a.download = filename();
@@ -534,5 +547,574 @@ html, body, #root, .app-shell, .app-main-layout, .app-main-content,
   obs.observe(document.body, { childList: true, subtree: true });
   setInterval(tick, 100);
 })();
-</script></body>
+</script><style id="fs-demo-tutorial-layout">
+@media (max-width:640px){
+  #root .scan-result-preview-wrap:has(.scan-info-table){
+    padding-top:64px!important;
+    background:linear-gradient(180deg,#fff 0 64px,transparent 64px)!important;
+  }
+}
+</style>
+<style id="fs-tutorial-style">
+#fs-tutorial-shield{
+  position:fixed; inset:0; z-index:2147482000; background:transparent;
+  touch-action:none;
+}
+html.fs-tutorial .scan-start-btn.fs-tutorial-target{
+  position:relative!important;
+  outline:3px solid var(--wp-gold,#e6c589)!important;
+  outline-offset:7px!important;
+  box-shadow:0 0 0 6px rgba(230,197,137,.18),0 0 30px 8px rgba(230,197,137,.42)!important;
+  animation:fsTutorialPulse 1.8s ease-in-out infinite!important;
+}
+html.fs-tutorial .fs-tutorial-target:not(.scan-start-btn){
+  outline:2px solid var(--wp-gold,#e6c589)!important;
+  outline-offset:5px!important;
+  border-radius:9px!important;
+  box-shadow:0 0 20px 3px rgba(230,197,137,.35)!important;
+}
+@keyframes fsTutorialPulse{
+  0%,100%{filter:brightness(1)}
+  50%{filter:brightness(1.12)}
+}
+#fs-tutorial-banner{
+  position:fixed; left:50%; bottom:14px; transform:translateX(-50%);
+  z-index:2147483000; width:min(680px,calc(100vw - 20px));
+  display:flex; align-items:flex-start; gap:12px;
+  padding:13px 15px; border-radius:16px;
+  background:linear-gradient(155deg,#2a241c,#141110);
+  border:1px solid rgba(230,197,137,.62);
+  box-shadow:0 18px 44px rgba(0,0,0,.52),0 0 0 1px rgba(255,255,255,.04) inset;
+  color:#f3e8d3; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:13px; line-height:1.4; text-align:left;
+  animation:fsTutorialIn .28s ease both;
+  pointer-events:auto;
+  max-height:52vh; overflow:auto;
+}
+:root[data-wp-theme="light"] #fs-tutorial-banner{
+  background:linear-gradient(155deg,#fffdf8,#f7f0e2);
+  border-color:#c9a45d; color:#201a14;
+  box-shadow:0 16px 38px rgba(80,55,20,.22);
+}
+@keyframes fsTutorialIn{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+.fs-tutorial-copy{flex:1 1 auto; min-width:0}
+.fs-tutorial-badge{
+  font-size:9px; font-weight:800; letter-spacing:.14em; text-transform:uppercase;
+  color:#e6c589; margin-bottom:3px;
+}
+:root[data-wp-theme="light"] .fs-tutorial-badge{color:#8a6423}
+.fs-tutorial-title{
+  display:block; font-family:Georgia,"Times New Roman",serif; font-weight:400;
+  font-size:16px; line-height:1.2; margin-bottom:3px;
+}
+.fs-tutorial-text{display:block; font-size:12px; line-height:1.4; color:#c4b49a}
+:root[data-wp-theme="light"] .fs-tutorial-text{color:#5b5a52}
+.fs-tutorial-actions{flex:0 0 auto; display:flex; flex-direction:column; gap:6px; align-items:flex-end}
+.fs-tutorial-go{
+  border:0; cursor:pointer; border-radius:999px; padding:9px 13px;
+  background:linear-gradient(180deg,#f6e3ad,#d9b26a 58%,#a67c34);
+  color:#1b1713; font:800 12px/1.2 inherit; white-space:nowrap;
+  box-shadow:0 4px 12px rgba(0,0,0,.2);
+}
+.fs-tutorial-go:disabled,.fs-tutorial-go.is-disabled{opacity:.55;cursor:default}
+.fs-tutorial-exit{
+  border:0; background:none; cursor:pointer; color:#e6c589;
+  font:700 11px/1.2 inherit; text-decoration:underline; text-underline-offset:2px;
+  padding:0; white-space:nowrap;
+}
+:root[data-wp-theme="light"] .fs-tutorial-exit{color:#8a6423}
+@media (max-width:640px){
+  #fs-tutorial-banner{bottom:10px; padding:11px 12px; gap:9px; border-radius:14px; flex-wrap:wrap}
+  .fs-tutorial-actions{flex-direction:row; align-items:center; justify-content:space-between; width:100%}
+  .fs-tutorial-title{font-size:15px}
+  .fs-tutorial-text{font-size:11.5px}
+}
+</style>
+<script id="fs-tutorial-js">
+(function () {
+  "use strict";
+  try {
+    if (new URLSearchParams(window.location.search).get("tutorial") !== "1") return;
+  } catch (e) { return; }
+
+  var TUTORIAL_KEY = "footscaner.tutorial.done.v1";
+  var STATE_KEY = "footscaner.scan.job.state.v1";
+  var TOTAL = 9;
+  var step = 1;
+  var lastStep = 0;
+  var lastLang = "";
+  var lastModal = null;
+  var lastRec = null;
+  var lastSider = null;
+  var banner = null;
+  var goBtn = null;
+  var exitBtn = null;
+  var badgeEl = null;
+  var titleEl = null;
+  var textEl = null;
+
+  var T = {
+    en: {
+      badge: "GUIDED TOUR",
+      exit: "Skip tour",
+      openMenu: "Open menu",
+      steps: {
+        1: {
+          title: "Start the demo scan",
+          text: "This is a practice tour. It uses a sample scan and does not take photos. Stand with both feet on the glass, toes toward the top, then press the glowing Start button.",
+          go: "Start the demo"
+        },
+        2: {
+          title: "Stopping a scan",
+          text: "The red Stop button cancels the scan and discards its result. In a real scan you can use it if you feel unsteady or need to leave. This demo will finish on its own.",
+          go: "Scanning..."
+        },
+        3: {
+          title: "The result page",
+          text: "Normal shows the sole photo; Pressure map shows the load colours. The measurement table sits in the white space above the toes; the recommended size card is below the photo. Farther down are the report download and recommendations.",
+          go: "Next: enlarge"
+        },
+        4: {
+          title: "Enlarge the scan",
+          text: "Tap the scan photo to open it full size. The large image shows the selected view. The strip below compares the arch with four references: Normal and flatfoot grades I–III.",
+          go: "Open the photo",
+          modalTitle: "What the comparison means",
+          modalText: "The framed reference is the closest visual match. Scroll the enlarged view to see all four references. This is a preliminary estimate, not a diagnosis. Close the view to continue.",
+          modalGo: "Close and continue"
+        },
+        5: {
+          title: "Download the report",
+          text: "One tap downloads a ZIP with the report and both result images. The report follows the selected language and theme. Try the sample download.",
+          go: "Download sample"
+        },
+        6: {
+          title: "Recommendations",
+          text: "This page shows demo product suggestions grouped by category. Tap a product to open the shop; the back arrow returns to the result.",
+          go: "Back to result",
+          openGo: "Open recommendations"
+        },
+        7: {
+          title: "Menu, language and theme",
+          text: "This is the menu. The flags switch language, the moon/sun switches theme, and the screen icon changes the interface size. The report follows language and theme.",
+          go: "Next: service menu"
+        },
+        8: {
+          title: "Service menu",
+          text: "Exposure adjusts capture brightness. Wi-Fi & Hotspot manages the network. Service mode (password-protected, staff only) adds camera bindings, camera setup, ROI, focus, indicator, FRP and diagnostics.",
+          go: "Finish the tour"
+        },
+        9: {
+          title: "Tour complete",
+          text: "This is the end of the public demo. The live scanner would continue to the privacy policy and health questions, then start the real scan.",
+          go: "Back to demo start"
+        }
+      }
+    },
+    ru: {
+      badge: "ОБУЧЕНИЕ",
+      exit: "Пропустить обучение",
+      openMenu: "Открыть меню",
+      steps: {
+        1: {
+          title: "Начните демо-скан",
+          text: "Это учебная экскурсия. Используется пример скана, камера не снимает. Поставьте обе стопы на стекло, пальцами вверх, и нажмите светящуюся кнопку «Старт».",
+          go: "Начать демо"
+        },
+        2: {
+          title: "Остановка скана",
+          text: "Красная кнопка «Прервать» отменяет скан и удаляет результат. В настоящем скане её можно нажать, если вы почувствовали неустойчивость или нужно уйти. Демо завершится само.",
+          go: "Идёт скан..."
+        },
+        3: {
+          title: "Страница результата",
+          text: "«Обычный» показывает фото подошв, «Карта давления» — цвета нагрузки. Таблица измерений стоит в белом поле над пальцами; карточка рекомендуемого размера — ниже фото. Ещё ниже — скачивание отчёта и рекомендации.",
+          go: "Далее: увеличить"
+        },
+        4: {
+          title: "Увеличьте скан",
+          text: "Нажмите на фото скана, чтобы открыть его целиком. Большое изображение показывает выбранный вид. Полоса ниже сравнивает свод с четырьмя эталонами: норма и плоскостопие I–III степени.",
+          go: "Открыть фото",
+          modalTitle: "Что означает сравнение",
+          modalText: "Выделенный эталон — ближайшее визуальное совпадение. Прокрутите увеличенный вид, чтобы увидеть все четыре эталона. Это предварительная оценка, не диагноз. Закройте вид, чтобы продолжить.",
+          modalGo: "Закрыть и продолжить"
+        },
+        5: {
+          title: "Скачайте отчёт",
+          text: "Одно нажатие скачивает ZIP с отчётом и обоими изображениями. Отчёт следует выбранному языку и теме. Попробуйте скачать пример.",
+          go: "Скачать пример"
+        },
+        6: {
+          title: "Рекомендации",
+          text: "Здесь показаны демо-рекомендации товаров по категориям. Нажмите на товар, чтобы открыть магазин; стрелка назад вернёт к результату.",
+          go: "Назад к результату",
+          openGo: "Открыть рекомендации"
+        },
+        7: {
+          title: "Меню, язык и тема",
+          text: "Это меню. Флаги переключают язык, луна/солнце — тему, экран — размер интерфейса. Отчёт следует языку и теме.",
+          go: "Далее: сервисное меню"
+        },
+        8: {
+          title: "Сервисное меню",
+          text: "«Экспозиция» регулирует яркость снимка. «WiFi & Hotspot» управляет сетью. «Сервисный режим» (по паролю, только персонал) добавляет привязку камер, настройку камер, ROI, фокусировку, индикатор, FRP и диагностику.",
+          go: "Завершить обучение"
+        },
+        9: {
+          title: "Обучение завершено",
+          text: "Это конец публичного демо. В настоящем сканере дальше — политика конфиденциальности и вопросы о здоровье, затем настоящий скан.",
+          go: "Вернуться к демо"
+        }
+      }
+    }
+  };
+
+  function lang() {
+    try {
+      var l = localStorage.getItem("ecoten-lang");
+      if (l === "en" || l === "ru") return l;
+    } catch (e) {}
+    var h = (document.documentElement.lang || "").toLowerCase();
+    return h.indexOf("en") === 0 ? "en" : "ru";
+  }
+
+  function readState() {
+    try {
+      var raw = localStorage.getItem(STATE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+
+  function visible(el) {
+    if (!el) return false;
+    var r = el.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) return false;
+    var cs = window.getComputedStyle(el);
+    return cs.visibility !== "hidden" && cs.display !== "none";
+  }
+
+  function modalOpen() {
+    return visible(document.querySelector(".scan-compare-modal"));
+  }
+
+  function recOpen() {
+    return visible(document.querySelector(".rec-back"));
+  }
+
+  function siderOpen() {
+    var el = document.querySelector(".app-sider");
+    return !!el && el.getBoundingClientRect().width > 80;
+  }
+
+  function click(selector) {
+    var el = document.querySelector(selector);
+    if (!el) return false;
+    el.click();
+    return true;
+  }
+
+  function openModal() {
+    if (!modalOpen()) click(".scan-result-image");
+  }
+
+  function closeModal() {
+    if (modalOpen()) click(".ant-modal-close");
+  }
+
+  function openRec() {
+    if (!recOpen()) click(".scan-rec-btn");
+  }
+
+  function closeRec() {
+    if (recOpen()) click(".rec-back");
+  }
+
+  function openSider() {
+    if (!siderOpen()) click(".app-sider-toggle");
+  }
+
+  function closeSider() {
+    if (siderOpen()) click(".app-sider-toggle");
+  }
+
+  function findStopButton() {
+    var box = document.querySelector(".scan-progress-box");
+    if (!box) return null;
+    var buttons = Array.prototype.slice.call(box.querySelectorAll("button"));
+    for (var i = 0; i < buttons.length; i++) {
+      var text = (buttons[i].innerText || "").toLowerCase();
+      if (text.indexOf("прервать") >= 0 || text.indexOf("abort") >= 0 ||
+          text.indexOf("stop") >= 0 || text.indexOf("останов") >= 0) {
+        return buttons[i];
+      }
+    }
+    return null;
+  }
+
+  function content() {
+    var t = T[lang()] || T.en;
+    var st = t.steps[step] || t.steps[1];
+    var c = {
+      badge: t.badge + " · " + step + " / " + TOTAL,
+      title: st.title,
+      text: st.text,
+      go: st.go,
+      disabled: false
+    };
+    if (step === 2) {
+      var s = readState();
+      if (!s || !s.result) c.disabled = true;
+    }
+    if (step === 4) {
+      if (modalOpen()) {
+        c.title = st.modalTitle;
+        c.text = st.modalText;
+        c.go = st.modalGo;
+      }
+    }
+    if (step === 6) {
+      c.go = recOpen() ? st.go : st.openGo;
+    }
+    if ((step === 7 || step === 8) && !siderOpen()) {
+      c.go = t.openMenu;
+    }
+    return c;
+  }
+
+  function clearMarks() {
+    var marked = document.querySelectorAll(".fs-tutorial-target");
+    for (var i = 0; i < marked.length; i++) marked[i].classList.remove("fs-tutorial-target");
+  }
+
+  function mark(selector) {
+    var els = document.querySelectorAll(selector);
+    for (var i = 0; i < els.length; i++) els[i].classList.add("fs-tutorial-target");
+  }
+
+  function applyHighlights(clear) {
+    if (clear) clearMarks();
+    if (step === 1) {
+      mark(".scan-start-btn");
+    } else if (step === 2) {
+      var stop = findStopButton();
+      if (stop) stop.classList.add("fs-tutorial-target");
+    } else if (step === 3) {
+      mark(".scan-view-toggle");
+      mark(".scan-info-table");
+    } else if (step === 4 && !modalOpen()) {
+      mark(".scan-result-image");
+    } else if (step === 4 && modalOpen()) {
+      mark(".scan-compare-strip");
+    } else if (step === 5) {
+      mark(".scan-save-native-btn");
+    } else if (step === 6) {
+      mark(recOpen() ? ".rec-back" : ".scan-rec-btn");
+    } else if (step === 7) {
+      mark(".lang-flag-btn");
+      mark(".theme-toggle-btn");
+      mark(".ui-mode-toggle-btn");
+    } else if (step === 8) {
+      mark(".app-sider .ant-menu-item");
+      mark(".app-sider button.ant-btn");
+    }
+  }
+
+  function render() {
+    if (!banner) return;
+    var t = T[lang()] || T.en;
+    var c = content();
+    badgeEl.textContent = c.badge;
+    titleEl.textContent = c.title;
+    textEl.textContent = c.text;
+    goBtn.textContent = c.go;
+    goBtn.disabled = !!c.disabled;
+    goBtn.classList.toggle("is-disabled", !!c.disabled);
+    exitBtn.textContent = t.exit;
+    lastStep = step;
+    lastLang = lang();
+    lastModal = modalOpen();
+    lastRec = recOpen();
+    lastSider = siderOpen();
+    applyHighlights(true);
+  }
+
+  function focusStep(n) {
+    if (n === 3) {
+      var header = document.querySelector(".scan-result-header");
+      if (header) {
+        try { header.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
+      }
+      return;
+    }
+    if (n === 6) {
+      var tries = 0;
+      var timer = window.setInterval(function () {
+        var back = document.querySelector(".rec-back");
+        if (back) {
+          try { back.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
+          window.clearInterval(timer);
+        } else if (++tries > 12) {
+          window.clearInterval(timer);
+        }
+      }, 120);
+      return;
+    }
+    if (n === 9) {
+      try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { window.scrollTo(0, 0); }
+      return;
+    }
+    var selector = n === 4 ? ".scan-result-image" : n === 5 ? ".scan-save-native-btn" : "";
+    if (!selector) return;
+    var el = document.querySelector(selector);
+    if (el) {
+      try { el.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
+    }
+  }
+
+  function setStep(n) {
+    if (n < 1) n = 1;
+    if (n > TOTAL) n = TOTAL;
+    if (n === step) { render(); return; }
+    var prev = step;
+    step = n;
+    if (prev === 4 && n !== 4) closeModal();
+    if (prev === 6 && n !== 6) closeRec();
+    if ((prev === 7 || prev === 8) && n !== 7 && n !== 8) closeSider();
+    if (n === 6) openRec();
+    if (n === 7 || n === 8) openSider();
+    if (n === 9) closeSider();
+    render();
+    focusStep(n);
+  }
+
+  function finish() {
+    try {
+      localStorage.setItem(TUTORIAL_KEY, "1");
+      var raw = localStorage.getItem(STATE_KEY);
+      if (raw && raw.indexOf("demo-scan-7s") >= 0) {
+        localStorage.removeItem(STATE_KEY);
+      }
+    } catch (e) {}
+    window.location.href = "./demo/";
+  }
+
+  function next() {
+    if (step === 1) {
+      var start = document.querySelector(".scan-start-btn");
+      if (start) start.click();
+      setStep(2);
+      return;
+    }
+    if (step === 2) return;
+    if (step === 3) { setStep(4); return; }
+    if (step === 4) {
+      if (modalOpen()) { closeModal(); setStep(5); }
+      else openModal();
+      return;
+    }
+    if (step === 5) {
+      var download = document.querySelector(".scan-save-native-btn");
+      if (download) download.click();
+      window.setTimeout(function () { setStep(6); }, 900);
+      return;
+    }
+    if (step === 6) {
+      if (recOpen()) { closeRec(); setStep(7); }
+      else openRec();
+      return;
+    }
+    if (step === 7) {
+      if (siderOpen()) setStep(8);
+      else openSider();
+      return;
+    }
+    if (step === 8) {
+      if (siderOpen()) { closeSider(); setStep(9); }
+      else openSider();
+      return;
+    }
+    if (step === 9) finish();
+  }
+
+  function sync() {
+    var s = readState();
+    var hasJob = !!(s && s.jobId);
+    var hasResult = !!(s && s.result);
+    if (step === 1 && hasJob) { setStep(hasResult ? 3 : 2); return; }
+    if (step === 2) {
+      if (hasResult) { setStep(3); return; }
+      if (!hasJob) { setStep(1); return; }
+    }
+    if (step >= 3 && step <= 8 && !hasJob) { setStep(1); return; }
+    if (step === 3 && modalOpen()) { setStep(4); return; }
+    if (step === 3 && recOpen()) { setStep(6); return; }
+  }
+
+  function update() {
+    sync();
+    var m = modalOpen();
+    var r = recOpen();
+    var sd = siderOpen();
+    var l = lang();
+    if (step !== lastStep || l !== lastLang || m !== lastModal ||
+        r !== lastRec || sd !== lastSider || !banner) {
+      render();
+    } else {
+      applyHighlights(false);
+    }
+  }
+
+  function build() {
+    banner = document.createElement("div");
+    banner.id = "fs-tutorial-banner";
+    banner.setAttribute("role", "status");
+    banner.setAttribute("aria-live", "polite");
+    banner.innerHTML =
+      '<div class="fs-tutorial-copy">' +
+        '<div class="fs-tutorial-badge"></div>' +
+        '<b class="fs-tutorial-title"></b>' +
+        '<span class="fs-tutorial-text"></span>' +
+      '</div>' +
+      '<div class="fs-tutorial-actions">' +
+        '<button type="button" class="fs-tutorial-go"></button>' +
+        '<button type="button" class="fs-tutorial-exit"></button>' +
+      '</div>';
+    document.body.appendChild(banner);
+    badgeEl = banner.querySelector(".fs-tutorial-badge");
+    titleEl = banner.querySelector(".fs-tutorial-title");
+    textEl = banner.querySelector(".fs-tutorial-text");
+    goBtn = banner.querySelector(".fs-tutorial-go");
+    exitBtn = banner.querySelector(".fs-tutorial-exit");
+    goBtn.addEventListener("click", next);
+    exitBtn.addEventListener("click", finish);
+  }
+
+  function start() {
+    var shield = document.createElement("div");
+    shield.id = "fs-tutorial-shield";
+    document.body.appendChild(shield);
+    window.setTimeout(function () {
+      if (shield.parentNode) shield.parentNode.removeChild(shield);
+    }, 1400);
+
+    build();
+    render();
+    update();
+    window.setInterval(update, 350);
+
+    document.addEventListener("click", function (e) {
+      var btn = e.target && e.target.closest && e.target.closest(".scan-save-native-btn");
+      if (btn && step === 5) {
+        window.setTimeout(function () { setStep(6); }, 900);
+      }
+    }, true);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start);
+  } else {
+    start();
+  }
+})();
+</script>
+</body>
 </html>
