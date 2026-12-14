@@ -89,7 +89,7 @@
   }, true);
 })();
 </script>
-<script type="module" crossorigin src="./assets/index-ResultLayout14.js?v=modal-frame2"></script>
+<script type="module" crossorigin src="./assets/index-ResultLayout14.js?v=spotlight21"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-QSYLt8tW.css">
 <style id="fs-app-glow">
 /* Calm, synchronized breathing glow for real controls.
@@ -581,6 +581,7 @@ html, body, #root, .app-shell, .app-main-layout, .app-main-content,
   position:fixed; inset:0; z-index:2147483000; pointer-events:none;
   font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 }
+#fs-tour-root [hidden]{display:none!important}
 .fs-tour-panel{
   position:fixed; display:block; pointer-events:auto;
   background:rgba(9,7,5,.60);
@@ -653,12 +654,55 @@ html, body, #root, .app-shell, .app-main-layout, .app-main-content,
   box-shadow:0 4px 12px rgba(0,0,0,.2);
 }
 .fs-tour-next:disabled{opacity:.5;cursor:default}
+.fs-tour-skip-step{
+  border:1px solid rgba(230,197,137,.42); background:transparent;
+  cursor:pointer; color:#e6c589; border-radius:999px;
+  font:700 11.5px/1.2 inherit; padding:8px 12px;
+}
+:root[data-wp-theme="light"] .fs-tour-skip-step{color:#8a6423;border-color:rgba(138,100,35,.35)}
 .fs-tour-skip{
   border:0; background:none; cursor:pointer; color:#e6c589;
   font:700 11.5px/1.2 inherit; text-decoration:underline; text-underline-offset:2px;
   padding:0;
 }
 :root[data-wp-theme="light"] .fs-tour-skip{color:#8a6423}
+.fs-tour-pause-chip{
+  display:flex; align-items:center; gap:7px;
+  margin:0 0 9px; padding:7px 9px; border-radius:8px;
+  border:1px solid rgba(240,179,91,.55);
+  background:rgba(240,179,91,.12);
+  color:#f0c06a; font:800 10.5px/1.3 inherit; letter-spacing:.01em;
+}
+.fs-tour-pause-chip::before{
+  content:""; flex:0 0 auto; width:7px; height:7px; border-radius:50%;
+  background:#f0b35b; animation:fsTourPauseDot 1.1s ease-in-out infinite;
+}
+:root[data-wp-theme="light"] .fs-tour-pause-chip{color:#8a5a16;background:#f6e7ce;border-color:#c99a4e}
+:root[data-wp-theme="light"] .fs-tour-pause-chip::before{background:#b9791f}
+@keyframes fsTourPauseDot{0%,100%{opacity:.45;transform:scale(.8)}50%{opacity:1;transform:scale(1.2)}}
+#fs-tour-card.is-paused{
+  border-color:#e0a84a;
+  box-shadow:0 0 0 1px rgba(224,168,74,.35),0 22px 55px rgba(0,0,0,.58),0 0 38px rgba(224,168,74,.22);
+}
+#fs-tour-card.is-paused .fs-tour-kicker{color:#f0b35b}
+#fs-tour-hole.is-paused,.fs-tour-box.is-paused{
+  border-color:#f0b35b;
+  animation:fsTourPauseBox 1.8s ease-in-out infinite;
+}
+@keyframes fsTourPauseBox{
+  0%,100%{box-shadow:0 0 0 1px rgba(240,179,91,.25),0 0 18px rgba(240,179,91,.35)}
+  50%{box-shadow:0 0 0 6px rgba(240,179,91,.12),0 0 38px rgba(240,179,91,.65)}
+}
+.fs-tour-note{
+  display:none; margin:0 0 9px; padding:7px 9px; border-radius:8px;
+  border:1px solid rgba(224,120,95,.5); background:rgba(224,120,95,.13);
+  color:#f0a58f; font-size:11px; line-height:1.4;
+}
+.fs-tour-note.show{display:block; animation:fsTourNote .22s ease both}
+:root[data-wp-theme="light"] .fs-tour-note{
+  background:#fde9e3; border-color:#d58a74; color:#7a2d1c;
+}
+@keyframes fsTourNote{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
 @media (max-width:640px){
   #fs-tour-card{max-height:38vh; padding:11px 12px; border-radius:14px}
   #fs-tour-card.is-top{top:8px}
@@ -689,12 +733,12 @@ html, body, #root, .app-shell, .app-main-layout, .app-main-content,
       focus: ".app-sider-toggle",
       en: {
         title: "Open the menu",
-        text: "This arrow opens the side menu. The menu contains language, theme, interface size and the staff service settings. You can change language and theme before scanning.",
+        text: "This arrow opens the side menu. The menu contains language, theme and the staff service settings. You can change language and theme before scanning.",
         go: "Open the menu"
       },
       ru: {
         title: "Откройте меню",
-        text: "Эта стрелка открывает боковое меню. В нём язык, тема, размер интерфейса и сервисные настройки для персонала. Язык и тему можно изменить до сканирования.",
+        text: "Эта стрелка открывает боковое меню. В нём язык, тема и сервисные настройки для персонала. Язык и тему можно изменить до сканирования.",
         go: "Открыть меню"
       }
     },
@@ -1011,13 +1055,18 @@ html, body, #root, .app-shell, .app-main-layout, .app-main-content,
   var textEl = null;
   var progressEl = null;
   var nextBtn = null;
+  var skipStepBtn = null;
   var skipBtn = null;
+  var pauseChip = null;
+  var abortNote = null;
   var boxEls = [];
   var current = 0;
   var lastLang = "";
   var lastPlacement = "";
   var seenModal = false;
   var seenRec = false;
+  var pausedForAbort = false;
+  var abortTimer = null;
 
   function lang() {
     try {
@@ -1071,6 +1120,29 @@ html, body, #root, .app-shell, .app-main-layout, .app-main-content,
   function closeRec() { if (recOpen()) click(".rec-back"); }
 
   function step() { return STEPS[current]; }
+
+  function clearPause() {
+    if (window.__fsTutorialPause || pausedForAbort) {
+      window.__fsTutorialPause = false;
+      pausedForAbort = false;
+    }
+  }
+
+  function showAbortNote() {
+    if (!abortNote) return;
+    abortNote.textContent = lang() === "en"
+      ? "Preview only — in a real scan this would cancel the scan. The tutorial does not abort."
+      : "Только пример — в настоящем скане это отменило бы скан. Обучение не прерывается.";
+    abortNote.hidden = false;
+    abortNote.classList.remove("show");
+    void abortNote.offsetWidth;
+    abortNote.classList.add("show");
+    clearTimeout(abortTimer);
+    abortTimer = window.setTimeout(function () {
+      abortNote.hidden = true;
+      abortNote.classList.remove("show");
+    }, 6000);
+  }
 
   function stepIndex(action) {
     for (var i = 0; i < STEPS.length; i++) {
@@ -1186,18 +1258,38 @@ html, body, #root, .app-shell, .app-main-layout, .app-main-content,
       box.style.width = Math.max(0, r.width + 8) + "px";
       box.style.height = Math.max(0, r.height + 8) + "px";
     }
-    for (var k = els.length; k < boxEls.length; k++) boxEls[k].style.display = "none";
+    for (var k = els.length; k < boxEls.length; k++) {
+      boxEls[k].style.display = "none";
+      boxEls[k].classList.remove("is-paused");
+    }
+    var pauseOn = s.action === "progress" && pausedForAbort;
+    hole.classList.toggle("is-paused", pauseOn);
+    for (var b = 0; b < els.length; b++) boxEls[b].classList.toggle("is-paused", pauseOn);
     placeCard({ top: top, bottom: bottom });
   }
 
   function render() {
     var s = step();
     var t = s[lang()] || s.en;
+    var pauseOn = s.action === "progress" && pausedForAbort;
     kicker.textContent = (lang() === "en" ? "STEP" : "ШАГ") + " " + (current + 1) + " / " + STEPS.length;
     titleEl.textContent = t.title;
     textEl.textContent = t.text;
     nextBtn.textContent = t.go;
     nextBtn.disabled = s.action === "progress" && !(readState() && readState().result);
+    if (pauseOn) {
+      nextBtn.textContent = lang() === "en" ? "Continue scan" : "Продолжить скан";
+      nextBtn.disabled = false;
+    }
+    pauseChip.hidden = !pauseOn;
+    if (pauseOn) {
+      pauseChip.textContent = lang() === "en"
+        ? "PAUSED — scan frozen for the Abort explanation"
+        : "ПАУЗА — скан заморожен для объяснения «Прервать»";
+    }
+    card.classList.toggle("is-paused", pauseOn);
+    skipStepBtn.textContent = lang() === "en" ? "Skip step" : "Пропустить шаг";
+    skipStepBtn.hidden = s.action === "progress" || s.action === "finish";
     progressEl.style.width = ((current + 1) / STEPS.length * 100) + "%";
     skipBtn.textContent = lang() === "en" ? "Skip tour" : "Пропустить обучение";
     lastLang = lang();
@@ -1215,12 +1307,17 @@ html, body, #root, .app-shell, .app-main-layout, .app-main-content,
   }
 
   function cleanup(nextAction) {
+    if (nextAction !== "progress") clearPause();
     if (nextAction !== "settings" && nextAction !== "service") closeSider();
     if (nextAction !== "modalOverview" && nextAction !== "modalMatch" && nextAction !== "modalStrip") closeModal();
     if (nextAction !== "recBack" && nextAction !== "recGrid") closeRec();
   }
 
   function enterStep(s) {
+    if (s.action === "progress") {
+      window.__fsTutorialPause = true;
+      pausedForAbort = true;
+    }
     if (s.action === "settings" || s.action === "service") openSider();
     if (s.action === "modalOverview" || s.action === "modalMatch" || s.action === "modalStrip") {
       if (s.action === "modalOverview") seenModal = false;
@@ -1244,6 +1341,11 @@ html, body, #root, .app-shell, .app-main-layout, .app-main-content,
     if (index === current) { render(); return; }
     current = index;
     var s = step();
+    if (abortNote) {
+      abortNote.hidden = true;
+      abortNote.classList.remove("show");
+    }
+    clearTimeout(abortTimer);
     cleanup(s.action);
     enterStep(s);
     render();
@@ -1267,7 +1369,16 @@ html, body, #root, .app-shell, .app-main-layout, .app-main-content,
         click(".scan-start-btn");
         go("progress");
         break;
-      case "progress": break;
+      case "progress":
+        if (pausedForAbort) {
+          clearPause();
+          if (abortNote) {
+            abortNote.hidden = true;
+            abortNote.classList.remove("show");
+          }
+          render();
+        }
+        break;
       case "resultHeader": go("fullscreen"); break;
       case "fullscreen": go("table"); break;
       case "table": go("sizeCard"); break;
@@ -1288,7 +1399,15 @@ html, body, #root, .app-shell, .app-main-layout, .app-main-content,
     }
   }
 
+  function skipStep() {
+    var s = step();
+    if (s.action === "progress" || s.action === "finish") return;
+    if (s.action === "download") { go("resultFlatfoot"); return; }
+    next();
+  }
+
   function finish() {
+    clearPause();
     try {
       localStorage.setItem(TUTORIAL_KEY, "1");
       var raw = localStorage.getItem(STATE_KEY);
@@ -1338,9 +1457,17 @@ html, body, #root, .app-shell, .app-main-layout, .app-main-content,
     positionTour();
     var s = step();
     if (s.action === "progress") {
-      var st = readState();
-      var disabled = !(st && st.result);
-      if (nextBtn.disabled !== disabled) nextBtn.disabled = disabled;
+      if (pausedForAbort) {
+        var cont = lang() === "en" ? "Continue scan" : "Продолжить скан";
+        if (nextBtn.textContent !== cont) nextBtn.textContent = cont;
+        if (nextBtn.disabled) nextBtn.disabled = false;
+      } else {
+        var st = readState();
+        var disabled = !(st && st.result);
+        var scanning = lang() === "en" ? "Scanning..." : "Идёт скан...";
+        if (nextBtn.textContent !== scanning) nextBtn.textContent = scanning;
+        if (nextBtn.disabled !== disabled) nextBtn.disabled = disabled;
+      }
     }
   }
 
@@ -1359,10 +1486,13 @@ html, body, #root, .app-shell, .app-main-layout, .app-main-content,
       '<div id="fs-tour-card">' +
         '<div class="fs-tour-kicker"></div>' +
         '<div class="fs-tour-progress"><i></i></div>' +
+        '<div class="fs-tour-pause-chip" hidden></div>' +
         '<div class="fs-tour-title"></div>' +
         '<div class="fs-tour-text"></div>' +
+        '<div class="fs-tour-note" hidden></div>' +
         '<div class="fs-tour-actions">' +
           '<button type="button" class="fs-tour-next"></button>' +
+          '<button type="button" class="fs-tour-skip-step" hidden></button>' +
           '<button type="button" class="fs-tour-skip"></button>' +
         '</div>' +
       '</div>';
@@ -1379,10 +1509,14 @@ html, body, #root, .app-shell, .app-main-layout, .app-main-content,
     progressEl = root.querySelector(".fs-tour-progress i");
     titleEl = root.querySelector(".fs-tour-title");
     textEl = root.querySelector(".fs-tour-text");
+    pauseChip = root.querySelector(".fs-tour-pause-chip");
+    abortNote = root.querySelector(".fs-tour-note");
     nextBtn = root.querySelector(".fs-tour-next");
+    skipStepBtn = root.querySelector(".fs-tour-skip-step");
     skipBtn = root.querySelector(".fs-tour-skip");
 
     nextBtn.addEventListener("click", next);
+    skipStepBtn.addEventListener("click", skipStep);
     skipBtn.addEventListener("click", finish);
 
     render();
@@ -1390,12 +1524,31 @@ html, body, #root, .app-shell, .app-main-layout, .app-main-content,
   }
 
   function start() {
+    window.__fsTutorialPause = false;
+    pausedForAbort = false;
     build();
     var s = step();
     cleanup(s.action);
     enterStep(s);
     render();
     window.setTimeout(focusStep, 120);
+
+    document.addEventListener("click", function (e) {
+      if (step().action !== "progress") return;
+      var btn = e.target && e.target.closest && e.target.closest("button");
+      if (!btn) return;
+      var box = document.querySelector(".scan-progress-box");
+      if (!box || !box.contains(btn)) return;
+      var text = (btn.innerText || "").toLowerCase();
+      if (text.indexOf("abort") < 0 && text.indexOf("прервать") < 0 &&
+          text.indexOf("stop") < 0 && text.indexOf("останов") < 0) {
+        return;
+      }
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+      showAbortNote();
+    }, true);
   }
 
   if (document.readyState === "loading") {
