@@ -55,7 +55,7 @@
   }, true);
 })();
 </script>
-<script type="module" crossorigin src="./assets/index-ResultLayout14.js?v=champagne"></script>
+<script type="module" crossorigin src="./assets/index-ResultLayout14.js?v=modal-frame2"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-QSYLt8tW.css">
 <style id="fs-app-glow">
 /* Calm, synchronized breathing glow for real controls.
@@ -205,54 +205,24 @@ html, body, #root, .app-shell, .app-main-layout, .app-main-content,
 #fs-demo-toast.show { opacity: 1; transform: translate(-50%, 0); }
 </style>
 <style id="fs-champagne-flatfoot">
-/* Nothing on the small row. The champagne frame exists only in the enlarged view. */
-.ff-pill-row .ff-pill-cell-selected{
-  border:0!important;
-  background:transparent!important;
-  box-shadow:none!important;
-  padding:6px!important;
-  cursor:zoom-in;
-}
-.ff-pill-row .ff-pill-cell-selected .ff-pill-badge{
-  color:#6b5625!important;
-  font-weight:600!important;
-  border-color:#e8ddc6!important;
-}
-:root[data-wp-theme="dark"] .ff-pill-row .ff-pill-cell-selected .ff-pill-badge{
-  color:#e6c589!important;
-  border-color:#4a3b2a!important;
+/* Champagne Bevel — only in the enlarged scan view of the scanned foot. */
+.scan-compare-modal .scan-compare-main{
+  box-sizing:border-box;
+  background:linear-gradient(135deg,#f6e3ad 0%,#d9b26a 30%,#a67c34 56%,#f0d78e 78%,#8a6423 100%);
+  padding:12px;
+  border:1px solid rgba(42,31,18,.65);
+  border-radius:14px;
+  outline:1px solid rgba(42,31,18,.55);
+  outline-offset:-13px;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),0 20px 50px rgba(0,0,0,.55);
+  animation:fs-ff-breathe 4.6s ease-in-out infinite;
 }
 @keyframes fs-ff-breathe{
   0%,100%{filter:drop-shadow(0 0 0 rgba(230,197,137,0)) brightness(1)}
   50%{filter:drop-shadow(0 0 12px rgba(230,197,137,.5)) brightness(1.03)}
 }
-#fs-ff-lightbox{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:18px}
-#fs-ff-lightbox[hidden]{display:none!important}
-#fs-ff-lightbox .fs-ff-backdrop{position:absolute;inset:0;background:rgba(6,4,3,.84);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
-#fs-ff-lightbox .fs-ff-dialog{position:relative;z-index:1;width:min(88vw,410px);display:flex;flex-direction:column;align-items:center;gap:12px}
-#fs-ff-lightbox .fs-ff-frame{
-  position:relative;width:100%;height:min(72vh,620px);border-radius:5px;padding:12px;
-  background:linear-gradient(135deg,#f6e3ad 0%,#d9b26a 30%,#a67c34 56%,#f0d78e 78%,#8a6423 100%);
-  box-shadow:inset 0 0 0 1px rgba(42,31,18,.65),inset 0 0 0 3px rgba(255,255,255,.22),0 20px 50px rgba(0,0,0,.55);
-  animation:fs-ff-breathe 4.6s ease-in-out infinite;
-}
-#fs-ff-lightbox .fs-ff-panel{
-  position:relative;width:100%;height:100%;border-radius:2px;
-  border:1px solid rgba(42,31,18,.55);
-  background:radial-gradient(circle at 50% 36%,#14110e,#060504 74%);
-  display:flex;align-items:center;justify-content:center;overflow:hidden;
-}
-#fs-ff-lightbox .fs-ff-panel img{max-width:92%;max-height:92%;object-fit:contain;display:block;filter:drop-shadow(0 12px 20px rgba(0,0,0,.6))}
-#fs-ff-lightbox .fs-ff-close{
-  position:absolute;top:-12px;right:-8px;z-index:3;width:36px;height:36px;border-radius:50%;
-  border:1px solid #8a6423;background:#1a1410;color:#e6c589;font:400 22px/1 system-ui,sans-serif;cursor:pointer;
-}
-#fs-ff-lightbox .fs-ff-close:hover{border-color:#e6c589;color:#f6e3ad}
-#fs-ff-lightbox .fs-ff-caption{
-  font:800 10px/1.4 system-ui,sans-serif;color:#e6c589;letter-spacing:.14em;text-transform:uppercase;text-align:center;
-}
 @media (max-width:640px){
-  #fs-ff-lightbox .fs-ff-frame{height:min(68vh,560px);padding:10px}
+  .scan-compare-modal .scan-compare-main{padding:9px;outline-offset:-10px}
 }
 </style></head>
   <body>
@@ -292,48 +262,5 @@ html, body, #root, .app-shell, .app-main-layout, .app-main-content,
   })();
   </script>
   
-<div id="fs-ff-lightbox" hidden>
-  <div class="fs-ff-backdrop"></div>
-  <div class="fs-ff-dialog" role="dialog" aria-modal="true" aria-label="Flatfoot example">
-    <button type="button" class="fs-ff-close" aria-label="Close">&#215;</button>
-    <div class="fs-ff-frame"><div class="fs-ff-panel"><img id="fs-ff-img" alt="Flatfoot example"></div></div>
-    <div class="fs-ff-caption" id="fs-ff-caption"></div>
-  </div>
-</div>
-<script id="fs-ff-lightbox-js">
-(function () {
-  var lb = document.getElementById("fs-ff-lightbox");
-  if (!lb) return;
-  var img = document.getElementById("fs-ff-img");
-  var cap = document.getElementById("fs-ff-caption");
-  function close() {
-    lb.hidden = true;
-    document.documentElement.style.overflow = "";
-  }
-  function open(cell) {
-    var foot = cell.querySelector("img.ff-pill-foot");
-    var badge = cell.querySelector(".ff-pill-badge");
-    if (!foot) return;
-    img.src = foot.currentSrc || foot.src;
-    img.alt = foot.alt || "Flatfoot example";
-    cap.textContent = (badge ? badge.textContent : "Flatfoot example") + " \u00b7 suggested";
-    lb.hidden = false;
-    document.documentElement.style.overflow = "hidden";
-  }
-  document.addEventListener("click", function (e) {
-    var cell = e.target && e.target.closest && e.target.closest(".ff-pill-cell-selected");
-    if (!cell) return;
-    e.preventDefault();
-    e.stopPropagation();
-    open(cell);
-  }, true);
-  lb.addEventListener("click", function (e) {
-    if (e.target === lb || e.target.classList.contains("fs-ff-backdrop") || e.target.closest(".fs-ff-close")) close();
-  });
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && !lb.hidden) close();
-  });
-})();
-</script>
 </body>
 </html>
