@@ -556,78 +556,99 @@ html, body, #root, .app-shell, .app-main-layout, .app-main-content,
 }
 </style>
 <style id="fs-tutorial-style">
-#fs-tutorial-shield{
-  position:fixed; inset:0; z-index:2147482000; background:transparent;
-  touch-action:none;
+#fs-tour-root{
+  position:fixed; inset:0; z-index:2147483000; pointer-events:none;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 }
-html.fs-tutorial .scan-start-btn.fs-tutorial-target{
-  position:relative!important;
-  outline:3px solid var(--wp-gold,#e6c589)!important;
-  outline-offset:7px!important;
-  box-shadow:0 0 0 6px rgba(230,197,137,.18),0 0 30px 8px rgba(230,197,137,.42)!important;
-  animation:fsTutorialPulse 1.8s ease-in-out infinite!important;
+.fs-tour-panel{
+  position:fixed; display:block; pointer-events:auto;
+  background:rgba(9,7,5,.60);
+  -webkit-backdrop-filter:blur(3px) saturate(.82);
+  backdrop-filter:blur(3px) saturate(.82);
+  transition:left .12s ease,top .12s ease,width .12s ease,height .12s ease;
+  z-index:2147482000;
 }
-html.fs-tutorial .fs-tutorial-target:not(.scan-start-btn){
-  outline:2px solid var(--wp-gold,#e6c589)!important;
-  outline-offset:5px!important;
-  border-radius:9px!important;
-  box-shadow:0 0 20px 3px rgba(230,197,137,.35)!important;
+#fs-tour-hole{
+  position:fixed; display:none; pointer-events:none;
+  border:2px solid #e6c589; border-radius:12px;
+  box-shadow:0 0 0 1px rgba(42,31,18,.7),0 0 34px rgba(230,197,137,.45);
+  transition:left .12s ease,top .12s ease,width .12s ease,height .12s ease;
+  z-index:2147482150;
 }
-@keyframes fsTutorialPulse{
-  0%,100%{filter:brightness(1)}
-  50%{filter:brightness(1.12)}
+#fs-tour-boxes{position:fixed; inset:0; pointer-events:none; z-index:2147482200}
+.fs-tour-box{
+  position:fixed; display:none; pointer-events:none;
+  border:1.5px solid #e6c589; border-radius:9px;
+  box-shadow:0 0 0 1px rgba(255,255,255,.12),0 0 16px rgba(230,197,137,.55);
 }
-#fs-tutorial-banner{
-  position:fixed; left:50%; bottom:14px; transform:translateX(-50%);
+#fs-tour-card{
+  position:fixed; left:50%; transform:translateX(-50%);
   z-index:2147483000; width:min(680px,calc(100vw - 20px));
-  display:flex; align-items:flex-start; gap:12px;
-  padding:13px 15px; border-radius:16px;
+  max-height:46vh; overflow:auto; pointer-events:auto; text-align:left;
   background:linear-gradient(155deg,#2a241c,#141110);
-  border:1px solid rgba(230,197,137,.62);
-  box-shadow:0 18px 44px rgba(0,0,0,.52),0 0 0 1px rgba(255,255,255,.04) inset;
-  color:#f3e8d3; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  font-size:13px; line-height:1.4; text-align:left;
-  animation:fsTutorialIn .28s ease both;
-  pointer-events:auto;
-  max-height:52vh; overflow:auto;
+  border:1px solid rgba(230,197,137,.62); border-radius:16px;
+  padding:14px 16px; color:#f3e8d3;
+  box-shadow:0 20px 55px rgba(0,0,0,.58),0 0 0 1px rgba(255,255,255,.04) inset;
+  animation:fsTourCard .24s ease both;
 }
-:root[data-wp-theme="light"] #fs-tutorial-banner{
+:root[data-wp-theme="light"] #fs-tour-card{
   background:linear-gradient(155deg,#fffdf8,#f7f0e2);
   border-color:#c9a45d; color:#201a14;
-  box-shadow:0 16px 38px rgba(80,55,20,.22);
+  box-shadow:0 20px 50px rgba(80,55,20,.25);
 }
-@keyframes fsTutorialIn{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
-.fs-tutorial-copy{flex:1 1 auto; min-width:0}
-.fs-tutorial-badge{
-  font-size:9px; font-weight:800; letter-spacing:.14em; text-transform:uppercase;
-  color:#e6c589; margin-bottom:3px;
+#fs-tour-card.is-top{top:14px; bottom:auto}
+#fs-tour-card.is-bottom{bottom:14px; top:auto}
+#fs-tour-card.is-center{top:50%; bottom:auto; transform:translate(-50%,-50%)}
+@keyframes fsTourCard{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+#fs-tour-card.is-center{animation:none}
+.fs-tour-kicker{
+  font-size:9px; font-weight:800; letter-spacing:.16em; text-transform:uppercase;
+  color:#e6c589; margin-bottom:5px;
 }
-:root[data-wp-theme="light"] .fs-tutorial-badge{color:#8a6423}
-.fs-tutorial-title{
-  display:block; font-family:Georgia,"Times New Roman",serif; font-weight:400;
-  font-size:16px; line-height:1.2; margin-bottom:3px;
+:root[data-wp-theme="light"] .fs-tour-kicker{color:#8a6423}
+.fs-tour-progress{
+  height:3px; border-radius:999px; background:rgba(230,197,137,.18);
+  margin:0 0 9px; overflow:hidden;
 }
-.fs-tutorial-text{display:block; font-size:12px; line-height:1.4; color:#c4b49a}
-:root[data-wp-theme="light"] .fs-tutorial-text{color:#5b5a52}
-.fs-tutorial-actions{flex:0 0 auto; display:flex; flex-direction:column; gap:6px; align-items:flex-end}
-.fs-tutorial-go{
-  border:0; cursor:pointer; border-radius:999px; padding:9px 13px;
+.fs-tour-progress i{
+  display:block; height:100%; width:0%; border-radius:999px;
+  background:linear-gradient(90deg,#f6e3ad,#d9b26a,#a67c34);
+  transition:width .25s ease;
+}
+.fs-tour-title{
+  font-family:Georgia,"Times New Roman",serif; font-weight:400;
+  font-size:18px; line-height:1.18; margin:0 0 5px;
+}
+.fs-tour-text{
+  font-size:12.5px; line-height:1.48; color:#c4b49a;
+  margin:0 0 11px;
+}
+:root[data-wp-theme="light"] .fs-tour-text{color:#5b5a52}
+.fs-tour-actions{display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+.fs-tour-next{
+  border:0; cursor:pointer; border-radius:999px; padding:10px 16px;
   background:linear-gradient(180deg,#f6e3ad,#d9b26a 58%,#a67c34);
-  color:#1b1713; font:800 12px/1.2 inherit; white-space:nowrap;
+  color:#1b1713; font:800 12.5px/1.2 inherit; white-space:nowrap;
   box-shadow:0 4px 12px rgba(0,0,0,.2);
 }
-.fs-tutorial-go:disabled,.fs-tutorial-go.is-disabled{opacity:.55;cursor:default}
-.fs-tutorial-exit{
+.fs-tour-next:disabled{opacity:.5;cursor:default}
+.fs-tour-skip{
   border:0; background:none; cursor:pointer; color:#e6c589;
-  font:700 11px/1.2 inherit; text-decoration:underline; text-underline-offset:2px;
-  padding:0; white-space:nowrap;
+  font:700 11.5px/1.2 inherit; text-decoration:underline; text-underline-offset:2px;
+  padding:0;
 }
-:root[data-wp-theme="light"] .fs-tutorial-exit{color:#8a6423}
+:root[data-wp-theme="light"] .fs-tour-skip{color:#8a6423}
 @media (max-width:640px){
-  #fs-tutorial-banner{bottom:10px; padding:11px 12px; gap:9px; border-radius:14px; flex-wrap:wrap}
-  .fs-tutorial-actions{flex-direction:row; align-items:center; justify-content:space-between; width:100%}
-  .fs-tutorial-title{font-size:15px}
-  .fs-tutorial-text{font-size:11.5px}
+  #fs-tour-card{max-height:38vh; padding:11px 12px; border-radius:14px}
+  #fs-tour-card.is-top{top:8px}
+  #fs-tour-card.is-bottom{bottom:8px}
+  .fs-tour-title{font-size:16px}
+  .fs-tour-text{font-size:11.5px; line-height:1.42; margin-bottom:9px}
+  .fs-tour-next{padding:9px 13px; font-size:12px}
+  .fs-tour-actions{gap:9px}
+}
+@media (prefers-reduced-motion:reduce){
+  .fs-tour-panel,#fs-tour-hole{transition:none}
 }
 </style>
 <script id="fs-tutorial-js">
@@ -637,136 +658,345 @@ html.fs-tutorial .fs-tutorial-target:not(.scan-start-btn){
     if (new URLSearchParams(window.location.search).get("tutorial") !== "1") return;
   } catch (e) { return; }
 
-  var TUTORIAL_KEY = "footscaner.tutorial.done.v1";
   var STATE_KEY = "footscaner.scan.job.state.v1";
-  var TOTAL = 9;
-  var step = 1;
-  var lastStep = 0;
-  var lastLang = "";
-  var lastModal = null;
-  var lastRec = null;
-  var lastSider = null;
-  var banner = null;
-  var goBtn = null;
-  var exitBtn = null;
-  var badgeEl = null;
-  var titleEl = null;
-  var textEl = null;
+  var TUTORIAL_KEY = "footscaner.tutorial.done.v1";
 
-  var T = {
-    en: {
-      badge: "GUIDED TOUR",
-      exit: "Skip tour",
-      openMenu: "Open menu",
-      steps: {
-        1: {
-          title: "Start the demo scan",
-          text: "This is a practice tour. It uses a sample scan and does not take photos. Stand with both feet on the glass, toes toward the top, then press the glowing Start button.",
-          go: "Start the demo"
-        },
-        2: {
-          title: "Stopping a scan",
-          text: "The red Stop button cancels the scan and discards its result. In a real scan you can use it if you feel unsteady or need to leave. This demo will finish on its own.",
-          go: "Scanning..."
-        },
-        3: {
-          title: "The result page",
-          text: "Normal shows the sole photo; Pressure map shows the load colours. The measurement table sits in the white space above the toes; the recommended size card is below the photo. Farther down are the report download and recommendations.",
-          go: "Next: enlarge"
-        },
-        4: {
-          title: "Enlarge the scan",
-          text: "Tap the scan photo to open it full size. The large image shows the selected view. The strip below compares the arch with four references: Normal and flatfoot grades I–III.",
-          go: "Open the photo",
-          modalTitle: "What the comparison means",
-          modalText: "The framed reference is the closest visual match. Scroll the enlarged view to see all four references. This is a preliminary estimate, not a diagnosis. Close the view to continue.",
-          modalGo: "Close and continue"
-        },
-        5: {
-          title: "Download the report",
-          text: "One tap downloads a ZIP with the report and both result images. The report follows the selected language and theme. Try the sample download.",
-          go: "Download sample"
-        },
-        6: {
-          title: "Recommendations",
-          text: "This page shows demo product suggestions grouped by category. Tap a product to open the shop; the back arrow returns to the result.",
-          go: "Back to result",
-          openGo: "Open recommendations"
-        },
-        7: {
-          title: "Menu, language and theme",
-          text: "This is the menu. The flags switch language, the moon/sun switches theme, and the screen icon changes the interface size. The report follows language and theme.",
-          go: "Next: service menu"
-        },
-        8: {
-          title: "Service menu",
-          text: "Exposure adjusts capture brightness. Wi-Fi & Hotspot manages the network. Service mode (password-protected, staff only) adds camera bindings, camera setup, ROI, focus, indicator, FRP and diagnostics.",
-          go: "Finish the tour"
-        },
-        9: {
-          title: "Tour complete",
-          text: "This is the end of the public demo. The live scanner would continue to the privacy policy and health questions, then start the real scan.",
-          go: "Back to demo start"
-        }
+  var STEPS = [
+    {
+      action: "menu",
+      sel: [".app-sider-toggle"],
+      focus: ".app-sider-toggle",
+      en: {
+        title: "Open the menu",
+        text: "This arrow opens the side menu. The menu contains language, theme, interface size and the staff service settings. You can change language and theme before scanning.",
+        go: "Open the menu"
+      },
+      ru: {
+        title: "Откройте меню",
+        text: "Эта стрелка открывает боковое меню. В нём язык, тема, размер интерфейса и сервисные настройки для персонала. Язык и тему можно изменить до сканирования.",
+        go: "Открыть меню"
       }
     },
-    ru: {
-      badge: "ОБУЧЕНИЕ",
-      exit: "Пропустить обучение",
-      openMenu: "Открыть меню",
-      steps: {
-        1: {
-          title: "Начните демо-скан",
-          text: "Это учебная экскурсия. Используется пример скана, камера не снимает. Поставьте обе стопы на стекло, пальцами вверх, и нажмите светящуюся кнопку «Старт».",
-          go: "Начать демо"
-        },
-        2: {
-          title: "Остановка скана",
-          text: "Красная кнопка «Прервать» отменяет скан и удаляет результат. В настоящем скане её можно нажать, если вы почувствовали неустойчивость или нужно уйти. Демо завершится само.",
-          go: "Идёт скан..."
-        },
-        3: {
-          title: "Страница результата",
-          text: "«Обычный» показывает фото подошв, «Карта давления» — цвета нагрузки. Таблица измерений стоит в белом поле над пальцами; карточка рекомендуемого размера — ниже фото. Ещё ниже — скачивание отчёта и рекомендации.",
-          go: "Далее: увеличить"
-        },
-        4: {
-          title: "Увеличьте скан",
-          text: "Нажмите на фото скана, чтобы открыть его целиком. Большое изображение показывает выбранный вид. Полоса ниже сравнивает свод с четырьмя эталонами: норма и плоскостопие I–III степени.",
-          go: "Открыть фото",
-          modalTitle: "Что означает сравнение",
-          modalText: "Выделенный эталон — ближайшее визуальное совпадение. Прокрутите увеличенный вид, чтобы увидеть все четыре эталона. Это предварительная оценка, не диагноз. Закройте вид, чтобы продолжить.",
-          modalGo: "Закрыть и продолжить"
-        },
-        5: {
-          title: "Скачайте отчёт",
-          text: "Одно нажатие скачивает ZIP с отчётом и обоими изображениями. Отчёт следует выбранному языку и теме. Попробуйте скачать пример.",
-          go: "Скачать пример"
-        },
-        6: {
-          title: "Рекомендации",
-          text: "Здесь показаны демо-рекомендации товаров по категориям. Нажмите на товар, чтобы открыть магазин; стрелка назад вернёт к результату.",
-          go: "Назад к результату",
-          openGo: "Открыть рекомендации"
-        },
-        7: {
-          title: "Меню, язык и тема",
-          text: "Это меню. Флаги переключают язык, луна/солнце — тему, экран — размер интерфейса. Отчёт следует языку и теме.",
-          go: "Далее: сервисное меню"
-        },
-        8: {
-          title: "Сервисное меню",
-          text: "«Экспозиция» регулирует яркость снимка. «WiFi & Hotspot» управляет сетью. «Сервисный режим» (по паролю, только персонал) добавляет привязку камер, настройку камер, ROI, фокусировку, индикатор, FRP и диагностику.",
-          go: "Завершить обучение"
-        },
-        9: {
-          title: "Обучение завершено",
-          text: "Это конец публичного демо. В настоящем сканере дальше — политика конфиденциальности и вопросы о здоровье, затем настоящий скан.",
-          go: "Вернуться к демо"
-        }
+    {
+      action: "settings",
+      sel: [".lang-flag-btn", ".theme-toggle-btn", ".ui-mode-toggle-btn"],
+      en: {
+        title: "Language, theme and interface size",
+        text: "The Russian and English flags switch the whole interface, the tutorial and the report language. The moon/sun button switches dark and light themes. The screen button switches between the PC and mobile interface size. The choice is remembered on this device.",
+        go: "Next: service settings"
+      },
+      ru: {
+        title: "Язык, тема и размер интерфейса",
+        text: "Флаги России и Англии переключают язык интерфейса, обучения и отчёта. Кнопка луны/солнца переключает тёмную и светлую тему. Кнопка экрана переключает размер интерфейса для ПК и телефона. Выбор запоминается на этом устройстве.",
+        go: "Далее: сервисные настройки"
+      }
+    },
+    {
+      action: "service",
+      sel: [".app-sider .ant-menu-item", ".app-sider button.ant-btn"],
+      en: {
+        title: "Service settings — staff only",
+        text: "Exposure adjusts how bright the scan photos are. Wi-Fi & Hotspot manages the scanner network. Service mode is password-protected and opens camera bindings, camera setup, ROI, focus, indicator, FRP and diagnostic logs. Customers should not change these settings.",
+        go: "Next: scan rules"
+      },
+      ru: {
+        title: "Сервисные настройки — только персонал",
+        text: "«Экспозиция» регулирует яркость снимков. «WiFi & Hotspot» управляет сетью сканера. «Сервисный режим» защищён паролем и открывает привязку камер, настройку камер, ROI, фокусировку, индикатор, FRP и журналы диагностики. Клиентам менять эти настройки нельзя.",
+        go: "Далее: правила скана"
+      }
+    },
+    {
+      action: "instructions",
+      sel: [".scan-info-box"],
+      focus: ".scan-info-box",
+      en: {
+        title: "Read the five scan rules",
+        text: "These five rules are the whole scan: place both feet on the scanning area, keep them symmetrical, do not move, press Start, and wait for processing. Toes point toward the top; heels toward the bottom.",
+        go: "Next: flatfoot reference"
+      },
+      ru: {
+        title: "Прочитайте пять правил скана",
+        text: "Эти пять правил — весь скан: поставьте обе стопы на область сканирования, расположите их симметрично, не двигайтесь, нажмите «Старт» и дождитесь обработки. Пальцы направлены вверх, пятки вниз.",
+        go: "Далее: эталоны плоскостопия"
+      }
+    },
+    {
+      action: "reference",
+      sel: [".flatfoot-reference"],
+      focus: ".flatfoot-reference",
+      en: {
+        title: "Flatfoot reference",
+        text: "The four silhouettes show Normal and flatfoot grades I, II and III. The source note cites the Russian Ministry of Health clinical guidelines. This is a visual comparison, not a diagnosis.",
+        go: "Next: start the scan"
+      },
+      ru: {
+        title: "Эталоны плоскостопия",
+        text: "Четыре силуэта показывают норму и плоскостопие I, II и III степени. В источнике указаны клинические рекомендации Минздрава РФ. Это визуальное сравнение, а не диагноз.",
+        go: "Далее: начать скан"
+      }
+    },
+    {
+      action: "start",
+      sel: [".scan-start-btn"],
+      focus: ".scan-start-btn",
+      en: {
+        title: "Start the scan",
+        text: "This is the Start button. In this tutorial it runs a 7-second simulated scan. On the real kiosk it captures four photos, stitches them, measures both feet and prepares the result.",
+        go: "Start the demo"
+      },
+      ru: {
+        title: "Начните скан",
+        text: "Это кнопка «Старт». В обучении она запускает 7-секундный демо-скан. В настоящем киоске она делает четыре снимка, сшивает их, измеряет обе стопы и готовит результат.",
+        go: "Начать демо"
+      }
+    },
+    {
+      action: "progress",
+      sel: [".scan-progress-box"],
+      focus: ".scan-progress-box",
+      en: {
+        title: "During the scan — and how to stop",
+        text: "This box shows the progress bar, the current stage (capturing frames, stitching, finalizing), the status and a rotating waiting message. The red Abort button cancels immediately: the result is discarded and you return to the start. Use it if you feel unsteady or need to leave.",
+        go: "Scanning..."
+      },
+      ru: {
+        title: "Во время скана — и как остановить",
+        text: "В этом блоке шкала прогресса, текущий этап (съёмка кадров, сшивка, финализация), статус и меняющееся сообщение ожидания. Красная кнопка «Прервать» сразу отменяет скан: результат удаляется, и вы возвращаетесь к началу. Используйте её, если почувствовали неустойчивость или нужно уйти.",
+        go: "Идёт скан..."
+      }
+    },
+    {
+      action: "resultHeader",
+      sel: [".scan-result-header", ".scan-view-toggle"],
+      focus: ".scan-result-header",
+      block: "start",
+      en: {
+        title: "Result header and view switch",
+        text: "The green check means the scan is complete. The house button returns to the start. Normal shows the sole photo; Pressure map shows the load colours. Both views use the same scan.",
+        go: "Next: measurements"
+      },
+      ru: {
+        title: "Заголовок результата и переключатель вида",
+        text: "Зелёная галочка означает, что скан завершён. Кнопка с домом возвращает к началу. «Обычный» показывает фото подошв, «Карта давления» — цвета нагрузки. Оба вида используют один и тот же скан.",
+        go: "Далее: измерения"
+      }
+    },
+    {
+      action: "fullscreen",
+      sel: [".app-fullscreen-btn"],
+      focus: ".app-fullscreen-btn",
+      en: {
+        title: "Fullscreen",
+        text: "The square icon enters fullscreen and hides the browser bars for a cleaner kiosk view. Use it on a tablet or kiosk; the X or Escape exits. It only changes the display, not the scan.",
+        go: "Next: measurements"
+      },
+      ru: {
+        title: "Полный экран",
+        text: "Квадратный значок включает полноэкранный режим и скрывает панели браузера для чистого вида киоска. Используйте его на планшете или киоске; выход — крестик или Escape. Он меняет только отображение, не скан.",
+        go: "Далее: измерения"
+      }
+    },
+    {
+      action: "table",
+      sel: [".scan-info-table"],
+      focus: ".scan-info-table",
+      en: {
+        title: "Measurement table",
+        text: "The title is Foot measurement results. The columns are Measurement, Left foot and Right foot. Length, ball width and heel width are in millimetres. The table sits in the white band above the toes so it never covers them.",
+        go: "Next: recommended size"
+      },
+      ru: {
+        title: "Таблица измерений",
+        text: "Заголовок — «Результаты измерения стоп». Колонки: показатель, левая стопа, правая стопа. Длина, ширина по пучкам и ширина пятки указаны в миллиметрах. Таблица стоит в белом поле над пальцами и не закрывает их.",
+        go: "Далее: рекомендуемый размер"
+      }
+    },
+    {
+      action: "sizeCard",
+      sel: [".scan-info-box-compact"],
+      focus: ".scan-info-box-compact",
+      en: {
+        title: "Recommended shoe size",
+        text: "This card is the sizing summary. It shows the recommended RU and EU sizes, then the UK and US equivalents. The recommendation is based on the mean length and width of both feet; always check the fit.",
+        go: "Next: the scan image"
+      },
+      ru: {
+        title: "Рекомендуемый размер обуви",
+        text: "Эта карточка — итог по размеру. Она показывает рекомендуемый размер RU и EU, затем соответствия UK и US. Рекомендация основана на средней длине и ширине обеих стоп; всегда проверяйте посадку.",
+        go: "Далее: изображение скана"
+      }
+    },
+    {
+      action: "image",
+      sel: [".scan-result-image"],
+      focus: ".scan-result-image",
+      block: "start",
+      en: {
+        title: "The scan image",
+        text: "This is the scan itself, with toes at the top. Tap it to enlarge. Press and hold, or right-click, to save the image using the device's own save dialog. The image is a visual record; the numbers are in the measurement table.",
+        go: "Open the enlarged scan"
+      },
+      ru: {
+        title: "Изображение скана",
+        text: "Это сам скан, пальцы направлены вверх. Нажмите на него, чтобы увеличить. Нажмите и удерживайте или щёлкните правой кнопкой, чтобы сохранить изображение системным способом. Изображение — визуальная запись; числа находятся в таблице измерений.",
+        go: "Открыть увеличенный скан"
+      }
+    },
+    {
+      action: "modalOverview",
+      sel: [".scan-compare-main", ".ant-modal-close"],
+      noFocus: true,
+      en: {
+        title: "Enlarged scan and close button",
+        text: "The large image is the current view: the normal sole photo or the pressure map. The X closes it. Use the enlarged view to inspect the sole and the pressure colours closely.",
+        go: "Next: match result"
+      },
+      ru: {
+        title: "Увеличенный скан и закрытие",
+        text: "Большое изображение — текущий вид: обычный снимок подошв или карта давления. Крестик закрывает его. В увеличенном виде удобно рассмотреть подошвы и цвета нагрузки.",
+        go: "Далее: итог сравнения"
+      }
+    },
+    {
+      action: "modalMatch",
+      sel: [".scan-flat-match"],
+      noFocus: true,
+      en: {
+        title: "Closest flatfoot match",
+        text: "This band names the closest flatfoot reference and repeats that it is a preliminary visual estimate, not a diagnosis. It is the app's automated comparison, not a doctor's conclusion.",
+        go: "Next: the four references"
+      },
+      ru: {
+        title: "Ближайший эталон плоскостопия",
+        text: "Эта полоса называет ближайший эталон плоскостопия и напоминает, что это предварительная визуальная оценка, а не диагноз. Это автоматическое сравнение приложения, а не заключение врача.",
+        go: "Далее: четыре эталона"
+      }
+    },
+    {
+      action: "modalStrip",
+      sel: [".scan-compare-strip"],
+      noFocus: true,
+      en: {
+        title: "The four flatfoot references",
+        text: "These are Normal and flatfoot grades I, II and III. The gold champagne frame marks the closest match. The magenta outline compares the scanned foot with each reference. On a phone, scroll the enlarged view to see all four. The source is the Russian clinical guidelines.",
+        go: "Close and continue"
+      },
+      ru: {
+        title: "Четыре эталона плоскостопия",
+        text: "Это норма и плоскостопие I, II и III степени. Золотая шампанская рамка отмечает ближайшее совпадение. Пурпурный контур сравнивает отсканированную стопу с каждым эталоном. На телефоне прокрутите увеличенный вид, чтобы увидеть все четыре. Источник — клинические рекомендации Минздрава РФ.",
+        go: "Закрыть и продолжить"
+      }
+    },
+    {
+      action: "download",
+      sel: [".scan-save-native-btn"],
+      focus: ".scan-save-native-btn",
+      en: {
+        title: "Download the report",
+        text: "This button downloads one ZIP with the report and both result images. The report follows the language and theme selected in the menu. It contains both scans, the size table, the flatfoot result, the conditions from the portal, and the demo product suggestions. Open the HTML report and use Print / Save PDF for a paper copy. Try the sample download.",
+        go: "Download sample"
+      },
+      ru: {
+        title: "Скачайте отчёт",
+        text: "Эта кнопка скачивает один ZIP с отчётом и обоими изображениями результата. Отчёт следует языку и теме, выбранным в меню. В нём оба скана, таблица размеров, результат плоскостопия, состояния из портала и демо-рекомендации товаров. Откройте HTML-отчёт и нажмите «Печать / Сохранить PDF» для бумажной копии. Попробуйте скачать пример.",
+        go: "Скачать пример"
+      }
+    },
+    {
+      action: "resultFlatfoot",
+      sel: [".scan-result-right .flatfoot-reference"],
+      focus: ".scan-result-right .flatfoot-reference",
+      en: {
+        title: "Result-page flatfoot strip",
+        text: "The result page also shows the four reference types and the source note. The selected grade is not highlighted in this small strip; it is highlighted in the enlarged view. Use it to compare the arch shape.",
+        go: "Next: recommendations"
+      },
+      ru: {
+        title: "Эталоны на странице результата",
+        text: "Страница результата также показывает четыре эталона и источник. Выбранная степень не выделена в этой маленькой полосе; она выделена в увеличенном виде. Используйте полосу для сравнения формы свода.",
+        go: "Далее: рекомендации"
+      }
+    },
+    {
+      action: "recButton",
+      sel: [".scan-rec-btn"],
+      focus: ".scan-rec-btn",
+      en: {
+        title: "Recommendations",
+        text: "This button opens the product suggestions. In the live scanner the products come from the shop; in this demo they are examples. The recommendation algorithm is still demo, so treat the list as a preview.",
+        go: "Open recommendations"
+      },
+      ru: {
+        title: "Рекомендации",
+        text: "Эта кнопка открывает рекомендации товаров. В настоящем сканере товары берутся из магазина; в этом демо они являются примерами. Алгоритм подбора пока демонстрационный, поэтому список — предварительный.",
+        go: "Открыть рекомендации"
+      }
+    },
+    {
+      action: "recBack",
+      sel: [".rec-back"],
+      focus: ".rec-back",
+      block: "center",
+      en: {
+        title: "Back to the result",
+        text: "This arrow returns from Recommendations to the result page. The result is kept; you can download it or open the enlarged scan again.",
+        go: "Next: product cards"
+      },
+      ru: {
+        title: "Назад к результату",
+        text: "Эта стрелка возвращает из рекомендаций на страницу результата. Результат сохраняется; его можно скачать или снова открыть увеличенный скан.",
+        go: "Далее: карточки товаров"
+      }
+    },
+    {
+      action: "recGrid",
+      sel: [".rec-grid .rec-row:nth-child(-n+3)"],
+      focus: ".rec-grid .rec-row:nth-child(1)",
+      block: "center",
+      en: {
+        title: "Product cards",
+        text: "The first row shows the card structure: number, category, product name, short description and a View product link. The grid repeats it for all eight categories: compression, posture, braces, ankle supports, insoles, orthopedic shoes, figure correction and pillows. In the live app the link opens the shop; in this demo it shows a notice.",
+        go: "Finish the tour"
+      },
+      ru: {
+        title: "Карточки товаров",
+        text: "Первый ряд показывает структуру карточки: номер, категория, название товара, краткое описание и ссылка «Смотреть товар». Сетка повторяет её для восьми категорий: компрессия, осанка, бандажи, голеностоп, стельки, ортопедическая обувь, коррекция фигуры и подушки. В настоящем приложении ссылка открывает магазин; в демо показывается уведомление.",
+        go: "Завершить обучение"
+      }
+    },
+    {
+      action: "finish",
+      sel: [],
+      en: {
+        title: "Tour complete",
+        text: "You have seen the menu, language, theme, interface size, service settings, scan rules, start, progress and Abort, result header, fullscreen, view switch, measurement table, size card, scan image, enlarged view, match result, flatfoot references, download and recommendations. This is the end of the public demo; the live scanner continues to the privacy policy and health questions.",
+        go: "Back to demo start"
+      },
+      ru: {
+        title: "Обучение завершено",
+        text: "Вы увидели меню, язык, тему, размер интерфейса, сервисные настройки, правила скана, старт, прогресс и «Прервать», заголовок результата, полный экран, переключатель вида, таблицу измерений, карточку размера, изображение скана, увеличенный вид, итог сравнения, эталоны плоскостопия, скачивание отчёта и рекомендации. Это конец публичного демо; в настоящем сканере дальше — политика конфиденциальности и вопросы о здоровье.",
+        go: "Вернуться к демо"
       }
     }
-  };
+  ];
+
+  var root = null;
+  var panels = {};
+  var hole = null;
+  var boxLayer = null;
+  var card = null;
+  var kicker = null;
+  var titleEl = null;
+  var textEl = null;
+  var progressEl = null;
+  var nextBtn = null;
+  var skipBtn = null;
+  var boxEls = [];
+  var current = 0;
+  var lastLang = "";
+  var lastPlacement = "";
+  var seenModal = false;
+  var seenRec = false;
 
   function lang() {
     try {
@@ -787,7 +1017,7 @@ html.fs-tutorial .fs-tutorial-target:not(.scan-start-btn){
   function visible(el) {
     if (!el) return false;
     var r = el.getBoundingClientRect();
-    if (r.width < 2 || r.height < 2) return false;
+    if (r.width < 3 || r.height < 3) return false;
     var cs = window.getComputedStyle(el);
     return cs.visibility !== "hidden" && cs.display !== "none";
   }
@@ -812,178 +1042,229 @@ html.fs-tutorial .fs-tutorial-target:not(.scan-start-btn){
     return true;
   }
 
-  function openModal() {
-    if (!modalOpen()) click(".scan-result-image");
-  }
+  function openSider() { if (!siderOpen()) click(".app-sider-toggle"); }
+  function closeSider() { if (siderOpen()) click(".app-sider-toggle"); }
+  function openModal() { if (!modalOpen()) click(".scan-result-image"); }
+  function closeModal() { if (modalOpen()) click(".ant-modal-close"); }
+  function openRec() { if (!recOpen()) click(".scan-rec-btn"); }
+  function closeRec() { if (recOpen()) click(".rec-back"); }
 
-  function closeModal() {
-    if (modalOpen()) click(".ant-modal-close");
-  }
+  function step() { return STEPS[current]; }
 
-  function openRec() {
-    if (!recOpen()) click(".scan-rec-btn");
-  }
-
-  function closeRec() {
-    if (recOpen()) click(".rec-back");
-  }
-
-  function openSider() {
-    if (!siderOpen()) click(".app-sider-toggle");
-  }
-
-  function closeSider() {
-    if (siderOpen()) click(".app-sider-toggle");
-  }
-
-  function findStopButton() {
-    var box = document.querySelector(".scan-progress-box");
-    if (!box) return null;
-    var buttons = Array.prototype.slice.call(box.querySelectorAll("button"));
-    for (var i = 0; i < buttons.length; i++) {
-      var text = (buttons[i].innerText || "").toLowerCase();
-      if (text.indexOf("прервать") >= 0 || text.indexOf("abort") >= 0 ||
-          text.indexOf("stop") >= 0 || text.indexOf("останов") >= 0) {
-        return buttons[i];
-      }
+  function stepIndex(action) {
+    for (var i = 0; i < STEPS.length; i++) {
+      if (STEPS[i].action === action) return i;
     }
-    return null;
+    return current;
   }
 
-  function content() {
-    var t = T[lang()] || T.en;
-    var st = t.steps[step] || t.steps[1];
-    var c = {
-      badge: t.badge + " · " + step + " / " + TOTAL,
-      title: st.title,
-      text: st.text,
-      go: st.go,
-      disabled: false
-    };
-    if (step === 2) {
-      var s = readState();
-      if (!s || !s.result) c.disabled = true;
-    }
-    if (step === 4) {
-      if (modalOpen()) {
-        c.title = st.modalTitle;
-        c.text = st.modalText;
-        c.go = st.modalGo;
-      }
-    }
-    if (step === 6) {
-      c.go = recOpen() ? st.go : st.openGo;
-    }
-    if ((step === 7 || step === 8) && !siderOpen()) {
-      c.go = t.openMenu;
-    }
-    return c;
+  function go(action) { setStep(stepIndex(action)); }
+
+  function targetsFor(s) {
+    var out = [];
+    (s.sel || []).forEach(function (selector) {
+      document.querySelectorAll(selector).forEach(function (el) {
+        if (visible(el)) out.push(el);
+      });
+    });
+    return out;
   }
 
-  function clearMarks() {
-    var marked = document.querySelectorAll(".fs-tutorial-target");
-    for (var i = 0; i < marked.length; i++) marked[i].classList.remove("fs-tutorial-target");
+  function unionRect(els) {
+    var left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
+    els.forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      if (r.width < 3 || r.height < 3) return;
+      left = Math.min(left, r.left);
+      top = Math.min(top, r.top);
+      right = Math.max(right, r.right);
+      bottom = Math.max(bottom, r.bottom);
+    });
+    if (!isFinite(left)) return null;
+    return { left: left, top: top, right: right, bottom: bottom };
   }
 
-  function mark(selector) {
-    var els = document.querySelectorAll(selector);
-    for (var i = 0; i < els.length; i++) els[i].classList.add("fs-tutorial-target");
+  function setPanel(el, left, top, width, height) {
+    el.style.display = "block";
+    el.style.left = Math.max(0, left) + "px";
+    el.style.top = Math.max(0, top) + "px";
+    el.style.width = Math.max(0, width) + "px";
+    el.style.height = Math.max(0, height) + "px";
   }
 
-  function applyHighlights(clear) {
-    if (clear) clearMarks();
-    if (step === 1) {
-      mark(".scan-start-btn");
-    } else if (step === 2) {
-      var stop = findStopButton();
-      if (stop) stop.classList.add("fs-tutorial-target");
-    } else if (step === 3) {
-      mark(".scan-view-toggle");
-      mark(".scan-info-table");
-    } else if (step === 4 && !modalOpen()) {
-      mark(".scan-result-image");
-    } else if (step === 4 && modalOpen()) {
-      mark(".scan-compare-strip");
-    } else if (step === 5) {
-      mark(".scan-save-native-btn");
-    } else if (step === 6) {
-      mark(recOpen() ? ".rec-back" : ".scan-rec-btn");
-    } else if (step === 7) {
-      mark(".lang-flag-btn");
-      mark(".theme-toggle-btn");
-      mark(".ui-mode-toggle-btn");
-    } else if (step === 8) {
-      mark(".app-sider .ant-menu-item");
-      mark(".app-sider button.ant-btn");
+  function ensureBox(index) {
+    while (boxEls.length <= index) {
+      var d = document.createElement("div");
+      d.className = "fs-tour-box";
+      boxLayer.appendChild(d);
+      boxEls.push(d);
     }
+    return boxEls[index];
+  }
+
+  function placeCard(rect) {
+    var vh = window.innerHeight;
+    var placement = "bottom";
+    if (rect) {
+      var center = rect.top + (rect.bottom - rect.top) / 2;
+      placement = center > vh * 0.52 ? "top" : "bottom";
+    } else {
+      placement = "center";
+    }
+    if (placement !== lastPlacement) {
+      card.classList.remove("is-top", "is-bottom", "is-center");
+      card.classList.add("is-" + placement);
+      lastPlacement = placement;
+    }
+  }
+
+  function positionTour() {
+    if (!root) return;
+    var vw = window.innerWidth;
+    var vh = window.innerHeight;
+    var s = step();
+    var els = targetsFor(s);
+    var rect = unionRect(els);
+
+    if (!rect) {
+      setPanel(panels.top, 0, 0, vw, vh);
+      panels.bottom.style.display = "none";
+      panels.left.style.display = "none";
+      panels.right.style.display = "none";
+      hole.style.display = "none";
+      for (var i = 0; i < boxEls.length; i++) boxEls[i].style.display = "none";
+      placeCard(null);
+      return;
+    }
+
+    var pad = 7;
+    var left = Math.max(0, rect.left - pad);
+    var top = Math.max(0, rect.top - pad);
+    var right = Math.min(vw, rect.right + pad);
+    var bottom = Math.min(vh, rect.bottom + pad);
+    var width = Math.max(0, right - left);
+    var height = Math.max(0, bottom - top);
+
+    setPanel(panels.top, 0, 0, vw, top);
+    setPanel(panels.bottom, 0, bottom, vw, vh - bottom);
+    setPanel(panels.left, 0, top, left, height);
+    setPanel(panels.right, right, top, vw - right, height);
+
+    hole.style.display = "block";
+    hole.style.left = left + "px";
+    hole.style.top = top + "px";
+    hole.style.width = width + "px";
+    hole.style.height = height + "px";
+
+    for (var j = 0; j < els.length; j++) {
+      var r = els[j].getBoundingClientRect();
+      var box = ensureBox(j);
+      box.style.display = "block";
+      box.style.left = (r.left - 4) + "px";
+      box.style.top = (r.top - 4) + "px";
+      box.style.width = Math.max(0, r.width + 8) + "px";
+      box.style.height = Math.max(0, r.height + 8) + "px";
+    }
+    for (var k = els.length; k < boxEls.length; k++) boxEls[k].style.display = "none";
+    placeCard({ top: top, bottom: bottom });
   }
 
   function render() {
-    if (!banner) return;
-    var t = T[lang()] || T.en;
-    var c = content();
-    badgeEl.textContent = c.badge;
-    titleEl.textContent = c.title;
-    textEl.textContent = c.text;
-    goBtn.textContent = c.go;
-    goBtn.disabled = !!c.disabled;
-    goBtn.classList.toggle("is-disabled", !!c.disabled);
-    exitBtn.textContent = t.exit;
-    lastStep = step;
+    var s = step();
+    var t = s[lang()] || s.en;
+    kicker.textContent = (lang() === "en" ? "STEP" : "ШАГ") + " " + (current + 1) + " / " + STEPS.length;
+    titleEl.textContent = t.title;
+    textEl.textContent = t.text;
+    nextBtn.textContent = t.go;
+    nextBtn.disabled = s.action === "progress" && !(readState() && readState().result);
+    progressEl.style.width = ((current + 1) / STEPS.length * 100) + "%";
+    skipBtn.textContent = lang() === "en" ? "Skip tour" : "Пропустить обучение";
     lastLang = lang();
-    lastModal = modalOpen();
-    lastRec = recOpen();
-    lastSider = siderOpen();
-    applyHighlights(true);
+    positionTour();
   }
 
-  function focusStep(n) {
-    if (n === 3) {
-      var header = document.querySelector(".scan-result-header");
-      if (header) {
-        try { header.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
-      }
-      return;
+  function focusStep() {
+    var s = step();
+    if (s.noFocus || !s.focus) return;
+    var el = document.querySelector(s.focus);
+    if (!el) return;
+    try {
+      el.scrollIntoView({ behavior: "auto", block: s.block || "center" });
+    } catch (e) {}
+  }
+
+  function cleanup(nextAction) {
+    if (nextAction !== "settings" && nextAction !== "service") closeSider();
+    if (nextAction !== "modalOverview" && nextAction !== "modalMatch" && nextAction !== "modalStrip") closeModal();
+    if (nextAction !== "recBack" && nextAction !== "recGrid") closeRec();
+  }
+
+  function enterStep(s) {
+    if (s.action === "settings" || s.action === "service") openSider();
+    if (s.action === "modalOverview" || s.action === "modalMatch" || s.action === "modalStrip") {
+      if (s.action === "modalOverview") seenModal = false;
+      openModal();
     }
-    if (n === 6) {
-      var tries = 0;
-      var timer = window.setInterval(function () {
-        var back = document.querySelector(".rec-back");
-        if (back) {
-          try { back.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
-          window.clearInterval(timer);
-        } else if (++tries > 12) {
-          window.clearInterval(timer);
-        }
-      }, 120);
-      return;
+    if (s.action === "recBack") {
+      seenRec = false;
+      openRec();
     }
-    if (n === 9) {
-      try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { window.scrollTo(0, 0); }
-      return;
-    }
-    var selector = n === 4 ? ".scan-result-image" : n === 5 ? ".scan-save-native-btn" : "";
-    if (!selector) return;
-    var el = document.querySelector(selector);
-    if (el) {
-      try { el.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
+    if (s.action === "recGrid") openRec();
+    if (s.action === "finish") {
+      closeSider();
+      closeModal();
+      closeRec();
     }
   }
 
-  function setStep(n) {
-    if (n < 1) n = 1;
-    if (n > TOTAL) n = TOTAL;
-    if (n === step) { render(); return; }
-    var prev = step;
-    step = n;
-    if (prev === 4 && n !== 4) closeModal();
-    if (prev === 6 && n !== 6) closeRec();
-    if ((prev === 7 || prev === 8) && n !== 7 && n !== 8) closeSider();
-    if (n === 6) openRec();
-    if (n === 7 || n === 8) openSider();
-    if (n === 9) closeSider();
+  function setStep(index) {
+    if (index < 0) index = 0;
+    if (index >= STEPS.length) index = STEPS.length - 1;
+    if (index === current) { render(); return; }
+    current = index;
+    var s = step();
+    cleanup(s.action);
+    enterStep(s);
     render();
-    focusStep(n);
+    if (s.action !== "modalOverview" && s.action !== "modalMatch" && s.action !== "modalStrip" &&
+        s.action !== "settings" && s.action !== "service" && s.action !== "menu") {
+      window.setTimeout(focusStep, 80);
+    } else if (s.action === "recBack" || s.action === "recGrid") {
+      window.setTimeout(focusStep, 120);
+    }
+  }
+
+  function next() {
+    var s = step();
+    switch (s.action) {
+      case "menu": go("settings"); break;
+      case "settings": go("service"); break;
+      case "service": go("instructions"); break;
+      case "instructions": go("reference"); break;
+      case "reference": go("start"); break;
+      case "start":
+        click(".scan-start-btn");
+        go("progress");
+        break;
+      case "progress": break;
+      case "resultHeader": go("fullscreen"); break;
+      case "fullscreen": go("table"); break;
+      case "table": go("sizeCard"); break;
+      case "sizeCard": go("image"); break;
+      case "image": openModal(); go("modalOverview"); break;
+      case "modalOverview": go("modalMatch"); break;
+      case "modalMatch": go("modalStrip"); break;
+      case "modalStrip": closeModal(); go("download"); break;
+      case "download":
+        click(".scan-save-native-btn");
+        window.setTimeout(function () { go("resultFlatfoot"); }, 900);
+        break;
+      case "resultFlatfoot": go("recButton"); break;
+      case "recButton": openRec(); go("recBack"); break;
+      case "recBack": go("recGrid"); break;
+      case "recGrid": go("finish"); break;
+      case "finish": finish(); break;
+    }
   }
 
   function finish() {
@@ -997,116 +1278,103 @@ html.fs-tutorial .fs-tutorial-target:not(.scan-start-btn){
     window.location.href = "./demo/";
   }
 
-  function next() {
-    if (step === 1) {
-      var start = document.querySelector(".scan-start-btn");
-      if (start) start.click();
-      setStep(2);
-      return;
-    }
-    if (step === 2) return;
-    if (step === 3) { setStep(4); return; }
-    if (step === 4) {
-      if (modalOpen()) { closeModal(); setStep(5); }
-      else openModal();
-      return;
-    }
-    if (step === 5) {
-      var download = document.querySelector(".scan-save-native-btn");
-      if (download) download.click();
-      window.setTimeout(function () { setStep(6); }, 900);
-      return;
-    }
-    if (step === 6) {
-      if (recOpen()) { closeRec(); setStep(7); }
-      else openRec();
-      return;
-    }
-    if (step === 7) {
-      if (siderOpen()) setStep(8);
-      else openSider();
-      return;
-    }
-    if (step === 8) {
-      if (siderOpen()) { closeSider(); setStep(9); }
-      else openSider();
-      return;
-    }
-    if (step === 9) finish();
-  }
-
   function sync() {
     var s = readState();
-    var hasJob = !!(s && s.jobId);
-    var hasResult = !!(s && s.result);
-    if (step === 1 && hasJob) { setStep(hasResult ? 3 : 2); return; }
-    if (step === 2) {
-      if (hasResult) { setStep(3); return; }
-      if (!hasJob) { setStep(1); return; }
+    var has = !!(s && s.jobId);
+    var result = !!(s && s.result);
+    var action = step().action;
+
+    if (current <= stepIndex("start") && has) {
+      go(result ? "resultHeader" : "progress");
+      return;
     }
-    if (step >= 3 && step <= 8 && !hasJob) { setStep(1); return; }
-    if (step === 3 && modalOpen()) { setStep(4); return; }
-    if (step === 3 && recOpen()) { setStep(6); return; }
+    if (action === "progress") {
+      if (result) { go("resultHeader"); return; }
+      if (!has) { go("start"); return; }
+    }
+    if (current >= stepIndex("resultHeader") && current < stepIndex("finish") && !has) {
+      go("start");
+      return;
+    }
+
+    if (action === "image" && modalOpen()) { go("modalOverview"); return; }
+    if (modalOpen()) seenModal = true;
+    if ((action === "modalOverview" || action === "modalMatch" || action === "modalStrip") && seenModal && !modalOpen()) {
+      go("download");
+      return;
+    }
+    if (action === "recButton" && recOpen()) { go("recBack"); return; }
+    if (recOpen()) seenRec = true;
+    if ((action === "recBack" || action === "recGrid") && seenRec && !recOpen()) {
+      go("recButton");
+      return;
+    }
   }
 
   function update() {
     sync();
-    var m = modalOpen();
-    var r = recOpen();
-    var sd = siderOpen();
-    var l = lang();
-    if (step !== lastStep || l !== lastLang || m !== lastModal ||
-        r !== lastRec || sd !== lastSider || !banner) {
-      render();
-    } else {
-      applyHighlights(false);
+    if (lang() !== lastLang) render();
+    positionTour();
+    var s = step();
+    if (s.action === "progress") {
+      var st = readState();
+      var disabled = !(st && st.result);
+      if (nextBtn.disabled !== disabled) nextBtn.disabled = disabled;
     }
   }
 
   function build() {
-    banner = document.createElement("div");
-    banner.id = "fs-tutorial-banner";
-    banner.setAttribute("role", "status");
-    banner.setAttribute("aria-live", "polite");
-    banner.innerHTML =
-      '<div class="fs-tutorial-copy">' +
-        '<div class="fs-tutorial-badge"></div>' +
-        '<b class="fs-tutorial-title"></b>' +
-        '<span class="fs-tutorial-text"></span>' +
-      '</div>' +
-      '<div class="fs-tutorial-actions">' +
-        '<button type="button" class="fs-tutorial-go"></button>' +
-        '<button type="button" class="fs-tutorial-exit"></button>' +
+    root = document.createElement("div");
+    root.id = "fs-tour-root";
+    root.setAttribute("role", "dialog");
+    root.setAttribute("aria-modal", "true");
+    root.innerHTML =
+      '<div class="fs-tour-panel" data-p="top"></div>' +
+      '<div class="fs-tour-panel" data-p="bottom"></div>' +
+      '<div class="fs-tour-panel" data-p="left"></div>' +
+      '<div class="fs-tour-panel" data-p="right"></div>' +
+      '<div id="fs-tour-hole"></div>' +
+      '<div id="fs-tour-boxes"></div>' +
+      '<div id="fs-tour-card">' +
+        '<div class="fs-tour-kicker"></div>' +
+        '<div class="fs-tour-progress"><i></i></div>' +
+        '<div class="fs-tour-title"></div>' +
+        '<div class="fs-tour-text"></div>' +
+        '<div class="fs-tour-actions">' +
+          '<button type="button" class="fs-tour-next"></button>' +
+          '<button type="button" class="fs-tour-skip"></button>' +
+        '</div>' +
       '</div>';
-    document.body.appendChild(banner);
-    badgeEl = banner.querySelector(".fs-tutorial-badge");
-    titleEl = banner.querySelector(".fs-tutorial-title");
-    textEl = banner.querySelector(".fs-tutorial-text");
-    goBtn = banner.querySelector(".fs-tutorial-go");
-    exitBtn = banner.querySelector(".fs-tutorial-exit");
-    goBtn.addEventListener("click", next);
-    exitBtn.addEventListener("click", finish);
+    document.body.appendChild(root);
+
+    panels.top = root.querySelector('[data-p="top"]');
+    panels.bottom = root.querySelector('[data-p="bottom"]');
+    panels.left = root.querySelector('[data-p="left"]');
+    panels.right = root.querySelector('[data-p="right"]');
+    hole = root.querySelector("#fs-tour-hole");
+    boxLayer = root.querySelector("#fs-tour-boxes");
+    card = root.querySelector("#fs-tour-card");
+    kicker = root.querySelector(".fs-tour-kicker");
+    progressEl = root.querySelector(".fs-tour-progress i");
+    titleEl = root.querySelector(".fs-tour-title");
+    textEl = root.querySelector(".fs-tour-text");
+    nextBtn = root.querySelector(".fs-tour-next");
+    skipBtn = root.querySelector(".fs-tour-skip");
+
+    nextBtn.addEventListener("click", next);
+    skipBtn.addEventListener("click", finish);
+
+    render();
+    setInterval(update, 120);
   }
 
   function start() {
-    var shield = document.createElement("div");
-    shield.id = "fs-tutorial-shield";
-    document.body.appendChild(shield);
-    window.setTimeout(function () {
-      if (shield.parentNode) shield.parentNode.removeChild(shield);
-    }, 1400);
-
     build();
+    var s = step();
+    cleanup(s.action);
+    enterStep(s);
     render();
-    update();
-    window.setInterval(update, 350);
-
-    document.addEventListener("click", function (e) {
-      var btn = e.target && e.target.closest && e.target.closest(".scan-save-native-btn");
-      if (btn && step === 5) {
-        window.setTimeout(function () { setStep(6); }, 900);
-      }
-    }, true);
+    window.setTimeout(focusStep, 120);
   }
 
   if (document.readyState === "loading") {
