@@ -1464,11 +1464,22 @@ html, body, #root, .app-shell, .app-main-layout, .app-main-content,
 
   function finish() {
     clearPause();
+    var device = "";
     try {
+      device = new URLSearchParams(location.search).get("device") || "";
       localStorage.setItem(TUTORIAL_KEY, "1");
       var raw = localStorage.getItem(STATE_KEY);
       if (raw && raw.indexOf("demo-scan-7s") >= 0) {
         localStorage.removeItem(STATE_KEY);
+      }
+      if (!/github\.io$/i.test(location.hostname)) {
+        fetch("/api/v1/scan/tutorial", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ device_id: device, done: true }),
+          cache: "no-store",
+          keepalive: true
+        }).catch(function () {});
       }
     } catch (e) {}
     window.location.href = "./demo/";
