@@ -338,7 +338,18 @@ html, body, #root, .app-shell, .app-main-layout, .app-main-content,
 <script id="fs-scan-messages-js">
 (function () {
   "use strict";
-  var EFFECT = "fx-rise";
+  var EFFECTS = ["fx-rise", "fx-scale", "fx-slide"];
+  var lastEffect = null;
+  function nextEffect() {
+    var list = EFFECTS.filter(function (e) { return e !== lastEffect; });
+    var fx = list[Math.floor(Math.random() * list.length)];
+    lastEffect = fx;
+    return fx;
+  }
+  function setEffect() {
+    if (!el) return;
+    el.className = "fs-scan-msg " + nextEffect();
+  }
   var HOLD = 3000, OUT = 1000, IN = 1000;
   var M = {
     capture: {
@@ -454,7 +465,7 @@ html, body, #root, .app-shell, .app-main-layout, .app-main-content,
   }
   function makeEl(b) {
     var e = document.createElement("div");
-    e.className = "fs-scan-msg " + EFFECT;
+    e.className = "fs-scan-msg " + nextEffect();
     e.setAttribute("aria-live", "polite");
     var l = document.createElement("span");
     l.className = "fs-scan-msg-line";
@@ -482,6 +493,7 @@ html, body, #root, .app-shell, .app-main-layout, .app-main-content,
   }
   function startOut() {
     if (!line) return;
+    setEffect();
     line.classList.remove("is-in");
     line.classList.add("is-out");
     mode = "out"; t0 = now();
