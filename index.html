@@ -1,6 +1,77 @@
 <!doctype html>
 <html lang="en">
   <head>
+<script src="./demo/recs-demo.js?v=github-rec3"></script>
+<script id="fs-gh-pages-demo-shim">
+(function () {
+  var origFetch = window.fetch ? window.fetch.bind(window) : null;
+  function jsonResponse(data) {
+    return new Response(JSON.stringify(data), { status: 200, headers: { "Content-Type": "application/json" } });
+  }
+  function readIntake() {
+    try { return JSON.parse(localStorage.getItem("fs-demo-intake") || "null"); } catch (e) { return null; }
+  }
+  function has(list, arr) {
+    return arr.some(function (x) { return list.indexOf(x) >= 0; });
+  }
+  function pickProfile(intake) {
+    if (!intake) return "default_sample";
+    var c = Array.isArray(intake.conditions) ? intake.conditions : [];
+    var f = Array.isArray(intake.safety_flags) ? intake.safety_flags : [];
+    var p = Array.isArray(intake.pain_locations) ? intake.pain_locations : [];
+    if (has(c, ["wounds", "diabetes", "circulation", "amputation"]) || has(f, ["numbness", "prior_ulcer", "cold_pale"])) return "red";
+    if (has(c, ["surgery"])) return "surgery";
+    if (has(c, ["injury"])) return "injury";
+    if (intake.age && Number(intake.age) < 18) return "minor";
+    if (has(c, ["pregnancy"])) return "pregnancy";
+    if (has(c, ["orthotics"]) || (intake.orthotic_type && intake.orthotic_type !== "none")) return "orthotic";
+    if (has(c, ["flat", "high"]) && has(c, ["swelling"])) return "default_sample";
+    if (has(c, ["bunion"]) && has(c, ["swelling"])) return "default_sample";
+    if (has(c, ["flat", "high"])) return "flat";
+    if (has(c, ["swelling"])) return "swelling";
+    if (has(c, ["bunion"])) return "bunion";
+    if (has(p, ["heel", "forefoot", "arch", "toes", "ankle", "legs"])) return "pain";
+    return "plain";
+  }
+  window.fetch = function (input, init) {
+    var url = typeof input === "string" ? input : (input && input.url) || "";
+    if (/\/api\/v1\/scan\/jobs\/[^/]+\/recommendations/.test(url)) {
+      var m = url.match(/[?&]lang=(en|ru)/);
+      var lang = m ? m[1] : "en";
+      var key = pickProfile(readIntake());
+      var all = (window.FS_DEMO_RECS && window.FS_DEMO_RECS.profiles) || {};
+      var data = (all[key] && (all[key][lang] || all[key].en)) || (all.default_sample && (all.default_sample[lang] || all.default_sample.en)) || {};
+      return Promise.resolve(jsonResponse(JSON.parse(JSON.stringify(data))));
+    }
+    if (/\/api\/v1\/scan\/jobs\/[^/]+\/result/.test(url)) {
+      return Promise.resolve(jsonResponse({}));
+    }
+    if (/\/api\/v1\/scan\/jobs\/[^/]+/.test(url)) {
+      return Promise.resolve(jsonResponse({}));
+    }
+    if (/\/api\/v1\/scan\/(tutorial|authorize|forget|intake)/.test(url)) {
+      return Promise.resolve(jsonResponse({ done: true, saved: true, authorized: true, ok: true }));
+    }
+    if (origFetch) return origFetch(input, init);
+    return Promise.reject(new Error("offline demo"));
+  };
+  var origOpen = XMLHttpRequest.prototype.open, origSend = XMLHttpRequest.prototype.send;
+  XMLHttpRequest.prototype.open = function (method, url) { this.__fsDemoUrl = url; return origOpen.apply(this, arguments); };
+  XMLHttpRequest.prototype.send = function (body) {
+    if (this.__fsDemoUrl && /\/api\/v1\/scan\/last/.test(String(this.__fsDemoUrl))) {
+      try {
+        Object.defineProperty(this, "readyState", { value: 4, configurable: true });
+        Object.defineProperty(this, "status", { value: 204, configurable: true });
+        Object.defineProperty(this, "responseText", { value: "", configurable: true });
+        if (this.onreadystatechange) this.onreadystatechange();
+      } catch (e) {}
+      return;
+    }
+    return origSend.apply(this, arguments);
+  };
+})();
+</script>
+
     <meta charset="UTF-8" />
     <meta name="color-scheme" content="light dark" />
     <script>
@@ -20,77 +91,262 @@
     <link rel="manifest" href="./manifest.webmanifest" />
     <meta name="theme-color" content="#1d4ed8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>FootScaner — Demo</title>
-<script id="fs-tutorial-bootstrap">
+    <title>FootScaner</title>
+    <script>
+      // Tutorial mode is always a simulated scan. Force ?demo=1 before the
+      // app bundle reads the query, and start from a clean state so a previous
+      // real result cannot masquerade as the tutorial result.
+      (function () {
+        try {
+          var params = new URLSearchParams(window.location.search);
+          if (params.get("tutorial") !== "1") {
+            // The simulated tutorial result must never appear on the real app.
+            var old = localStorage.getItem("footscaner.scan.job.state.v1");
+            if (old && old.indexOf("demo-scan-7s") >= 0) {
+              localStorage.removeItem("footscaner.scan.job.state.v1");
+            }
+            return;
+          }
+          document.documentElement.classList.add("fs-tutorial");
+          if (!params.has("demo")) {
+            params.set("demo", "1");
+            window.location.replace(
+              window.location.pathname + "?" + params.toString() + window.location.hash
+            );
+            return;
+          }
+          localStorage.removeItem("footscaner.scan.job.state.v1");
+        } catch (e) {}
+      })();
+    </script>
+    <script>
+      // The CNA webview wipes localStorage between opens, so restore the
+      // last scan for this client from the Pi before the app boots.
+      (function () {
+        try {
+          if (new URLSearchParams(window.location.search).get("tutorial") === "1") return;
+          var key = "footscaner.scan.job.state.v1";
+          if (localStorage.getItem(key)) return;
+          var xhr = new XMLHttpRequest();
+          xhr.open("GET", "/api/v1/scan/last", false);
+          try { xhr.send(null); } catch (e) { return; }
+          if (xhr.status !== 200) return;
+          var data = JSON.parse(xhr.responseText);
+          if (!data || !data.job_id) return;
+          var state = {
+            jobId: data.job_id,
+            createdAt: data.created_at || null,
+            status: data.status || "done",
+            stage: data.stage || "finalizing",
+            progress: typeof data.progress === "number" ? data.progress : (data.status === "done" ? 100 : 0),
+            error: data.error || null,
+            result: data.result || null,
+            isStarting: false
+          };
+          if (state.status === "done" && !state.result) return;
+          localStorage.setItem(key, JSON.stringify(state));
+        } catch (e) {}
+      })();
+    </script>
+    <script id="fs-timeout-recovery">
+      // A scan can finish on the Pi after the browser's polling window closes.
+      // Re-check a timed-out job in place (and on every load): restore a late
+      // result, or resume polling if it is still running.
+      (function () {
+        try {
+          if (/github\.io$/i.test(location.hostname)) return;
+          var key = "footscaner.scan.job.state.v1";
+          var busy = false;
+
+          function recover() {
+            if (busy) return;
+            var state = null;
+            try {
+              var raw = localStorage.getItem(key);
+              state = raw ? JSON.parse(raw) : null;
+            } catch (e) { return; }
+            if (!state || !state.jobId || !state.error ||
+                state.error.code !== "SCAN_TIMEOUT") return;
+
+            busy = true;
+            fetch("/api/v1/scan/jobs/" + encodeURIComponent(state.jobId), {
+              cache: "no-store"
+            }).then(function (r) { return r.json(); }).then(function (job) {
+              if (!job || !job.status) return;
+              if (job.status === "done") {
+                return fetch(
+                  "/api/v1/scan/jobs/" + encodeURIComponent(state.jobId) + "/result",
+                  { cache: "no-store" }
+                ).then(function (r) { return r.json(); }).then(function (res) {
+                  if (!res || !res.result) return;
+                  state.status = "done";
+                  state.stage = "finalizing";
+                  state.progress = 100;
+                  state.error = null;
+                  state.result = res.result;
+                  state.isStarting = false;
+                  localStorage.setItem(key, JSON.stringify(state));
+                  location.reload();
+                });
+              }
+              if (job.status === "queued" || job.status === "running") {
+                state.status = job.status;
+                state.stage = job.stage || state.stage;
+                state.progress = job.progress || 0;
+                state.error = null;
+                state.result = null;
+                state.isStarting = false;
+                localStorage.setItem(key, JSON.stringify(state));
+                location.reload();
+              }
+            }).catch(function () {}).then(function () { busy = false; });
+          }
+
+          recover();
+          window.setInterval(recover, 4000);
+        } catch (e) {}
+      })();
+    </script>
+    <script id="fs-result-refresh">
+      // Pull a corrected result payload once on load (e.g. a flatfoot grade
+      // fixed on the server) without asking the client to rescan.
+      (function () {
+        try {
+          if (/github\\.io$/i.test(location.hostname)) return;
+          var key = "footscaner.scan.job.state.v1";
+          var raw = localStorage.getItem(key);
+          if (!raw) return;
+          var state = JSON.parse(raw);
+          if (!state || !state.jobId || state.status !== "done" || !state.result) return;
+          fetch("/api/v1/scan/jobs/" + encodeURIComponent(state.jobId) + "/result", {
+            cache: "no-store"
+          }).then(function (r) { return r.json(); }).then(function (res) {
+            if (!res || !res.result) return;
+            var oldMatch = (state.result.measurements || {}).flatfoot_match || {};
+            var newMatch = (res.result.measurements || {}).flatfoot_match || {};
+            if (JSON.stringify(oldMatch) === JSON.stringify(newMatch)) return;
+            state.result = res.result;
+            state.status = "done";
+            state.error = null;
+            state.progress = 100;
+            localStorage.setItem(key, JSON.stringify(state));
+            location.reload();
+          }).catch(function () {});
+        } catch (e) {}
+      })();
+    </script>
+    <script>(function(){try{fetch("/api/v1/scan/authorize",{cache:"no-store",keepalive:true}).catch(function(){})}catch(e){}})();</script>
+<script id="fs-forget-last">
 (function () {
+  var KEY = "footscaner.scan.job.state.v1";
+  var lastForget = 0;
+  function forgetLastScan() {
+    var now = Date.now();
+    if (now - lastForget < 1500) return;
+    lastForget = now;
+    try {
+      if (navigator.sendBeacon && navigator.sendBeacon("/api/v1/scan/forget")) return;
+    } catch (e) {}
+    try {
+      var x = new XMLHttpRequest();
+      x.open("POST", "/api/v1/scan/forget", true);
+      x.send(null);
+    } catch (e) {}
+  }
   try {
-    var p = new URLSearchParams(location.search);
-    if (p.get("tutorial") !== "1") {
-      var old = localStorage.getItem("footscaner.scan.job.state.v1");
-      if (old && old.indexOf("demo-scan-7s") >= 0) {
-        localStorage.removeItem("footscaner.scan.job.state.v1");
-      }
-      return;
-    }
-    document.documentElement.classList.add("fs-tutorial");
-    if (!p.has("demo")) {
-      p.set("demo", "1");
-      location.replace(location.pathname + "?" + p.toString() + location.hash);
-      return;
-    }
-    localStorage.removeItem("footscaner.scan.job.state.v1");
+    var nativeRemove = Storage.prototype.removeItem;
+    Storage.prototype.removeItem = function (key) {
+      var result = nativeRemove.apply(this, arguments);
+      if (key === KEY) forgetLastScan();
+      return result;
+    };
   } catch (e) {}
+  document.addEventListener("click", function (e) {
+    var el = e.target;
+    if (el && el.closest && el.closest("button.brand, button.scan-home-btn")) forgetLastScan();
+  }, true);
 })();
 </script>
-
-
     <script id="fs-direct-save">
 (function () {
-  function filename() {
+  function state() {
     try {
       var raw = localStorage.getItem("footscaner.scan.job.state.v1");
-      if (raw) {
-        var s = JSON.parse(raw);
-        if (s && s.result && s.result.download_filename) return s.result.download_filename;
-        if (s && s.jobId) return "scan_" + s.jobId + ".png";
-      }
-    } catch (e) {}
-    return "scan_result.png";
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
   }
-  document.addEventListener("click", function (e) {
-    var btn = e.target && e.target.closest && e.target.closest(".scan-save-native-btn");
-    if (!btn) return;
-    var img = document.querySelector(".scan-result-image");
-    if (!img || !img.src) return;
-    e.preventDefault();
-    e.stopPropagation();
-    if (e.stopImmediatePropagation) e.stopImmediatePropagation();
-    if (new URLSearchParams(location.search).get("tutorial") === "1") {
-      var lang = localStorage.getItem("ecoten-lang") === "en" ? "en" : "ru";
-      var theme = localStorage.getItem("ecoten-theme") === "light" ? "light" : "dark";
-      var z = document.createElement("a");
-      z.href = "./tutorial/report_" + lang + "_" + theme + ".zip";
-      z.download = "FootScanner_demo_report.zip";
-      z.rel = "noopener";
-      z.style.display = "none";
-      document.body.appendChild(z);
-      z.click();
-      z.remove();
-      return;
-    }
+  function baseName() {
+    var s = state();
+    var name = s && s.result && s.result.download_filename;
+    if (!name && s && s.jobId) name = "scan_" + s.jobId + ".png";
+    if (!name) name = "scan_result.png";
+    return String(name).replace(/\.png$/i, "");
+  }
+  function pref(key, fallback) {
+    try { return localStorage.getItem(key) || fallback; } catch (e) { return fallback; }
+  }
+  function lang() {
+    return pref("ecoten-lang", "ru") === "en" ? "en" : "ru";
+  }
+  function theme() {
+    return pref("ecoten-theme", "dark") === "light" ? "light" : "dark";
+  }
+  function targets() {
+    var s = state();
+    var f = s && s.result && s.result.files;
+    if (!f) return [];
+    var normal = f.measured_image_url || f.final_image_url || "";
+    var pressure = f.pressure_image_url || f.measured_image_url || "";
+    var out = [];
+    if (normal) out.push({ url: normal, suffix: "_normal" });
+    if (pressure && pressure !== normal) out.push({ url: pressure, suffix: "_pressure" });
+    return out;
+  }
+  function save(url, name) {
     var a = document.createElement("a");
-    a.href = img.src;
-    a.download = filename();
+    a.href = url;
+    a.download = name;
     a.rel = "noopener";
     a.style.display = "none";
     document.body.appendChild(a);
     a.click();
     a.remove();
+  }
+  document.addEventListener("click", function (e) {
+    var btn = e.target && e.target.closest && e.target.closest(".scan-save-native-btn");
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+    var s = state();
+    var base = baseName();
+    if (new URLSearchParams(location.search).get("tutorial") === "1") {
+      // The demo has no backend job. Download a real sample archive so the
+      // tutorial can show exactly what the button produces.
+      save("./tutorial/report_" + lang() + "_" + theme() + ".zip",
+           "FootScanner_demo_report.zip");
+      return;
+    }
+    if (s && s.jobId) {
+      // Static GitHub Pages demo: open the generated HTML report.
+      window.open("./report_" + lang() + ".html", "_blank", "noopener");
+      return;
+    }
+    var list = targets();
+    if (list.length) {
+      list.forEach(function (item, i) {
+        window.setTimeout(function () { save(item.url, base + item.suffix + ".png"); }, i * 400);
+      });
+      return;
+    }
+    var img = document.querySelector(".scan-result-image");
+    if (!img || !img.src) return;
+    save(img.src, base + ".png");
   }, true);
 })();
 </script>
-<script type="module" crossorigin src="./assets/index-ResultLayout14.js?v=irregular1"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-QSYLt8tW.css">
+<script type="module" crossorigin src="./assets/index-ResultLayout15.js?v=github-rec3"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-QSYLt8tW.css?v=github-rec3">
 <style id="fs-app-glow">
 /* Calm, synchronized breathing glow for real controls.
    No stagger: every control inhales and exhales together. */
@@ -170,6 +426,14 @@
   width:100%!important; min-width:0;
 }
 #root .scan-result-left > .scan-view-toggle-wrap .scan-view-toggle{ flex:0 0 auto!important; }
+@media (max-width:640px){
+  /* The compact size card is taller relative to the phone-sized preview.
+     Reserve a white strip above the image so it cannot sit on the toes. */
+  #root .scan-result-preview-wrap:has(.scan-info-table){
+    padding-top:64px!important;
+    background:linear-gradient(180deg,#fff 0 64px,transparent 64px)!important;
+  }
+}
 </style>
     <script>
       // In-app recommendation view: the phone's back gesture must close the
@@ -204,6 +468,29 @@
         });
       })();
     </script>
+    <script id="fs-rec-open-from-hash">
+(function () {
+  function openFromHash() {
+    if (location.hash !== "#recommendations") return;
+    var tries = 0;
+    var timer = window.setInterval(function () {
+      var btn = document.querySelector(".scan-rec-btn");
+      if (btn) {
+        window.clearInterval(timer);
+        try { window.dispatchEvent(new CustomEvent("open-recommendations")); } catch (e) {}
+        try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+      } else if (++tries > 40) {
+        window.clearInterval(timer);
+      }
+    }, 250);
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", openFromHash);
+  } else {
+    openFromHash();
+  }
+})();
+    </script>
   <style id="fs-scroll-fix">
 /* Keep vertical overscroll inside the app shell so the browser cannot trigger
    its native swipe-down refresh while the result page is being scrolled. */
@@ -211,32 +498,6 @@ html, body, #root, .app-shell, .app-main-layout, .app-main-content,
 .scan-page, .scan-result-layout {
   overscroll-behavior-y: none !important;
 }
-</style>
-<style id="fs-demo">
-/* Frontend-only demo: Pi service settings are not available here. */
-.app-menu, .service-btn-wrap, .menu-section-title { display: none !important; }
-#fs-demo-badge {
-  position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%);
-  z-index: 2147483000; pointer-events: auto;
-  padding: 4px 10px; border: 1px solid #4a3b2a; border-radius: 999px;
-  background: rgba(27,23,19,.88); color: #e6c589;
-  font: 700 10px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
-  letter-spacing: .04em; box-shadow: 0 6px 18px rgba(0,0,0,.25);
-  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-  text-decoration: none; cursor: pointer;
-}
-#fs-demo-badge:hover { border-color: #8a6423; color: #f0e6d2; }
-#fs-demo-toast {
-  position: fixed; left: 50%; bottom: 48px; transform: translate(-50%, 8px);
-  z-index: 2147483001; max-width: min(90vw, 430px);
-  padding: 10px 15px; border: 1px solid #4a3b2a; border-radius: 999px;
-  background: #241f19; color: #f0e6d2;
-  font: 600 12px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
-  text-align: center; box-shadow: 0 12px 30px rgba(0,0,0,.35);
-  opacity: 0; pointer-events: none;
-  transition: opacity .2s ease, transform .2s ease;
-}
-#fs-demo-toast.show { opacity: 1; transform: translate(-50%, 0); }
 </style>
 <style id="fs-champagne-flatfoot">
 /* Champagne Bevel — only around the chosen flatfoot example inside the existing enlarged scan view. */
@@ -269,7 +530,8 @@ html, body, #root, .app-shell, .app-main-layout, .app-main-content,
   .scan-compare-strip .ff-pill-cell-selected{padding:8px 7px 9px!important}
   .scan-compare-strip .ff-pill-cell-selected::before{inset:6px}
 }
-</style><style id="fs-scan-messages">
+</style>
+<style id="fs-scan-messages">
 .fs-scan-msg{
   width:100%;
   margin:14px 0 2px;
@@ -331,43 +593,133 @@ html, body, #root, .app-shell, .app-main-layout, .app-main-content,
 @media (prefers-reduced-motion:reduce){
   .fs-scan-msg-line.is-out,.fs-scan-msg-line.is-in{animation-duration:.01s}
 }
-</style></head>
+</style><style id="fs-indicator-adv-empty">
+.fs-ind-adv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:12px}
+.fs-ind-adv-case .ant-card-head{min-height:38px;padding:0 12px}
+.fs-ind-adv-case .ant-card-body{padding:10px 12px}
+.fs-ind-adv-case .ant-form-item{margin-bottom:10px}
+.fs-ind-adv-preview{margin-top:4px}
+.scan-size-block.scan-size-empty{border:1px solid rgba(230,197,137,.55);background:linear-gradient(135deg,rgba(230,197,137,.12),rgba(230,197,137,.03));border-radius:14px;padding:16px 18px}
+.scan-size-block.scan-size-empty .scan-size-title{color:var(--wp-gold-deep,#8a6423);margin-bottom:6px}
+.scan-size-block.scan-size-empty .scan-empty-note{font-size:15px;line-height:1.45;font-weight:600;color:var(--wp-ink,#2b241a)}
+:root[data-wp-theme="dark"] .scan-size-block.scan-size-empty .scan-size-title{color:#e6c589}
+:root[data-wp-theme="dark"] .scan-size-block.scan-size-empty .scan-empty-note{color:#f1e5c8}
+</style>
+
+<style id="fs-rec-layout">
+/* Recommendation page: routine picks + clinician-guided section */
+.rec-page{max-width:1240px;margin:0 auto;padding:20px 24px 48px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.rec-head{display:flex;align-items:center;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+.rec-head h2{font:700 27px/1.15 Georgia,"Times New Roman",serif;color:var(--wp-gold-deep,#8a6423);margin:0}
+:root[data-wp-theme="dark"] .rec-head h2{color:#e6c589}
+.rec-back{border:1px solid var(--wp-line,#e4d5b2);background:var(--wp-card,#fff);color:var(--wp-gold-deep,#8a6423);border-radius:999px;padding:8px 16px;cursor:pointer;font:700 13px/1.2 system-ui,-apple-system,sans-serif;transition:transform .12s,box-shadow .15s}
+.rec-back:hover{transform:translateY(-1px);box-shadow:0 3px 10px rgba(0,0,0,.08)}
+:root[data-wp-theme="dark"] .rec-back{background:#241f19;border-color:#4a3b2a;color:#e6c589}
+.rec-lead{font-size:13px;line-height:1.45;color:#7a6a55;margin:0 0 16px}
+:root[data-wp-theme="dark"] .rec-lead{color:#b3a084}
+.rec-content{display:flex;flex-direction:column;gap:0}
+.rec-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:14px}
+.rec-row{background:var(--wp-card,#fff);border:1px solid var(--wp-line,#e4d5b2);border-radius:18px;padding:14px 14px 13px;display:flex;flex-direction:column;gap:10px;position:relative;min-width:0;break-inside:avoid}
+.rec-num{position:absolute;top:12px;left:12px;z-index:2;width:26px;height:26px;border-radius:50%;background:#e9e5d4;color:#5d523a;display:grid;place-items:center;font:800 11px/1 system-ui,-apple-system,sans-serif}
+.rec-thumb{height:150px;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:12px;overflow:hidden}
+.rec-thumb img{max-width:100%;max-height:100%;object-fit:contain}
+.rec-body{display:flex;flex-direction:column;min-width:0;flex:1}
+.rec-line{font:700 11px/1.3 system-ui,-apple-system,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--wp-gold-deep,#8a6423);margin:0}
+.rec-variant-tag{display:inline-flex;align-self:flex-start;margin-bottom:6px;padding:3px 8px;border-radius:999px;border:1px solid rgba(166,124,52,.35);background:rgba(230,197,137,.12);color:var(--wp-gold-deep,#8a6423);font:800 9.5px/1.2 system-ui,-apple-system,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+:root[data-wp-theme="dark"] .rec-variant-tag{color:#e6c589;border-color:rgba(230,197,137,.35)}
+.rec-row-clin .rec-variant-tag{border-color:rgba(181,96,62,.4);background:rgba(181,96,62,.1);color:#8f3d20}
+:root[data-wp-theme="dark"] .rec-row-clin .rec-variant-tag{color:#f0b48f;border-color:rgba(230,150,110,.35)}
+.rec-name{font:700 15px/1.3 -apple-system,"Segoe UI",sans-serif;color:var(--wp-ink,#3a3020);margin-top:4px}
+.rec-desc{font:400 12.5px/1.42 -apple-system,"Segoe UI",sans-serif;color:#6f6250;margin-top:5px}
+.rec-caution{margin-top:8px;padding:7px 9px;border-radius:9px;border-left:3px solid #b78b47;background:rgba(183,139,71,.09);color:#674c22;font:400 11.5px/1.4 -apple-system,"Segoe UI",sans-serif}
+.rec-caution b{font-weight:800;color:#8a5a18}
+.rec-link{margin-top:10px;align-self:flex-start;font:700 12.5px/1.2 -apple-system,"Segoe UI",sans-serif;color:var(--wp-gold-deep,#8a6423);text-decoration:none}
+.rec-link:hover{text-decoration:underline}
+:root[data-wp-theme="dark"] .rec-row{background:#241f19;border-color:#4a3b2a}
+:root[data-wp-theme="dark"] .rec-thumb{background:#fff}
+:root[data-wp-theme="dark"] .rec-num{background:#3a3126;color:#f0d393;border:1px solid rgba(230,197,137,.3)}
+:root[data-wp-theme="dark"] .rec-line{color:#e6c589}
+:root[data-wp-theme="dark"] .rec-name{color:#f0e6d2}
+:root[data-wp-theme="dark"] .rec-desc{color:#b9aa92}
+:root[data-wp-theme="dark"] .rec-caution{background:rgba(230,197,137,.08);border-left-color:#c69a54;color:#e3cfa8}
+:root[data-wp-theme="dark"] .rec-caution b{color:#f0d393}
+:root[data-wp-theme="dark"] .rec-link{color:#e6c589}
+.rec-notes{margin-top:12px;padding:10px 13px;border-radius:12px;border:1px solid var(--wp-line,#e4d5b2);background:rgba(230,197,137,.07);color:#6f5f49;font-size:12px;line-height:1.45}
+.rec-notes p{margin:0 0 5px;font-size:12px;line-height:1.45}
+.rec-notes p:last-child{margin-bottom:0}
+:root[data-wp-theme="dark"] .rec-notes{background:rgba(230,197,137,.05);border-color:#4a3b2a;color:#c8b89d}
+.rec-clinician{margin-top:26px;padding:18px 18px 20px;border-radius:20px;border:1px solid rgba(180,96,62,.42);background:linear-gradient(180deg,rgba(180,96,62,.075),rgba(180,96,62,.015) 70%)}
+.rec-clin-kicker{display:inline-block;font:800 10px/1.2 system-ui,-apple-system,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#9a4a2b;margin-bottom:6px}
+.rec-clin-title{font:700 22px/1.2 Georgia,"Times New Roman",serif;color:#7d361f;margin:0 0 5px}
+.rec-clin-sub{font-size:12.5px;line-height:1.45;color:#7d6657;margin:0 0 10px}
+.rec-clinician .rec-notes{background:rgba(255,255,255,.45);border-color:rgba(180,96,62,.28);color:#5e4b3d;margin:0 0 12px}
+.rec-clinician .rec-row-clin{border-color:rgba(180,96,62,.42);box-shadow:0 4px 16px rgba(120,64,36,.06)}
+.rec-row-clin .rec-num{background:#f6e2d5;color:#86401f}
+.rec-row-clin .rec-caution{border-left-color:#b5603e;background:rgba(181,96,62,.09);color:#6d3823}
+.rec-row-clin .rec-caution b{color:#8f3d20}
+:root[data-wp-theme="dark"] .rec-clinician{border-color:rgba(230,150,110,.36);background:linear-gradient(180deg,rgba(230,150,110,.1),rgba(230,150,110,.02) 70%)}
+:root[data-wp-theme="dark"] .rec-clin-kicker{color:#efa987}
+:root[data-wp-theme="dark"] .rec-clin-title{color:#f2b18d}
+:root[data-wp-theme="dark"] .rec-clin-sub{color:#c7ad9d}
+:root[data-wp-theme="dark"] .rec-clinician .rec-notes{background:rgba(20,15,12,.35);border-color:rgba(230,150,110,.25);color:#dcc4b6}
+:root[data-wp-theme="dark"] .rec-clinician .rec-row-clin{border-color:rgba(230,150,110,.36)}
+:root[data-wp-theme="dark"] .rec-row-clin .rec-num{background:#3a2620;color:#f0b48f}
+:root[data-wp-theme="dark"] .rec-row-clin .rec-caution{background:rgba(230,150,110,.1);border-left-color:#d58a62;color:#e8c4ae}
+:root[data-wp-theme="dark"] .rec-row-clin .rec-caution b{color:#f0b48f}
+.rec-empty-block{padding:16px 18px;border:1px dashed var(--wp-line,#e4d5b2);border-radius:14px;background:rgba(255,255,255,.35)}
+:root[data-wp-theme="dark"] .rec-empty-block{background:rgba(255,255,255,.02);border-color:#4a3b2a}
+.rec-empty{margin:0;font-size:13px;line-height:1.45;color:#6f5f49}
+.rec-empty-block .rec-notes{margin-top:8px}
+.rec-disclaimer{margin:22px 0 0;padding-top:12px;border-top:1px solid var(--wp-line,#e4d5b2);color:#8b7b65;font-size:11.5px;line-height:1.45}
+:root[data-wp-theme="dark"] .rec-disclaimer{border-color:#3a3026;color:#9c8b74}
+.rec-state{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:260px;padding:28px 16px;text-align:center;color:#6f5f49;font-size:13px;border:1px dashed var(--wp-line,#e4d5b2);border-radius:16px}
+:root[data-wp-theme="dark"] .rec-state{color:#c4b49a;border-color:#4a3b2a}
+.rec-state b{font-size:15px;color:var(--wp-ink,#3a3020)}
+:root[data-wp-theme="dark"] .rec-state b{color:#f0e6d2}
+.rec-spinner{width:26px;height:26px;border-radius:50%;border:3px solid rgba(166,124,52,.25);border-top-color:#a67c34;animation:rec-spin .8s linear infinite}
+@keyframes rec-spin{to{transform:rotate(360deg)}}
+@media(max-width:640px){
+  .rec-page{padding:12px 10px 34px}
+  .rec-head h2{font-size:22px}
+  .rec-grid{grid-template-columns:1fr}
+  .rec-clinician{padding:14px 12px 15px}
+  .rec-clin-title{font-size:19px}
+}
+@media print{
+  .rec-clinician{break-inside:avoid}
+  .rec-row{break-inside:avoid}
+}
+/* Split flatfoot reference belt in the enlarged scan modal */
+.scan-compare-split{margin-top:2px}
+.scan-compare-split .ff-split-belt{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ff-split-card{display:flex;align-items:center;gap:12px;min-width:0;padding:10px 12px;border:1px solid var(--wp-line,#e4d5b2);border-radius:14px;background:var(--wp-card,#fff)}
+:root[data-wp-theme="dark"] .ff-split-card{background:#1b1713;border-color:#4a3b2a}
+.ff-split-ref{flex:0 0 96px;width:96px;height:126px;border-radius:11px;background:linear-gradient(180deg,#fbfdff,#eef5fd);border:1px solid #d6e2f0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.ff-split-foot{display:block;max-width:100%;max-height:100%;object-fit:contain}
+.ff-split-mirror{transform:scaleX(-1)}
+.ff-split-meta{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0}
+.ff-split-side{font:800 10px/1.2 system-ui,-apple-system,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--wp-gold-deep,#8a6423)}
+:root[data-wp-theme="dark"] .ff-split-side{color:#c9b48f}
+.ff-split-grade{display:inline-flex;align-items:center;border-radius:999px;padding:5px 9px;font:800 10.5px/1.2 system-ui,-apple-system,sans-serif;letter-spacing:.03em;color:#6b5625;background:rgba(230,197,137,.16);border:1px solid rgba(230,197,137,.55)}
+:root[data-wp-theme="dark"] .ff-split-grade{background:rgba(230,197,137,.12);border-color:rgba(230,197,137,.42);color:#f0d393}
+.ff-split-card:not(.is-assessed) .ff-split-grade{color:var(--wp-muted,#7a6a55);background:transparent;border-style:dashed;border-color:var(--wp-line,#e4d5b2);font-weight:700}
+:root[data-wp-theme="dark"] .ff-split-card:not(.is-assessed) .ff-split-grade{color:#a89983;border-color:#4a3b2a}
+.ff-split-card:not(.is-assessed) .ff-split-ref{background:rgba(127,127,127,.08);border-style:dashed;border-color:var(--wp-line,#e4d5b2)}
+:root[data-wp-theme="dark"] .ff-split-card:not(.is-assessed) .ff-split-ref{background:rgba(255,255,255,.03);border-color:#4a3b2a}
+.ff-split-dash{font-size:22px;line-height:1;color:#9a8b76;opacity:.6}
+@media(max-width:640px){
+  .scan-compare-split .ff-split-belt{gap:8px}
+  .ff-split-card{flex-direction:column;gap:7px;padding:8px 7px;align-items:center;text-align:center}
+  .ff-split-ref{flex:0 0 auto;width:100%;max-width:86px;height:92px}
+  .ff-split-meta{align-items:center;gap:5px}
+  .ff-split-side{font-size:9px;letter-spacing:.08em;text-align:center}
+  .ff-split-grade{font-size:9px;padding:4px 7px;text-align:center;line-height:1.2;white-space:normal}
+}
+</style>
+
+</head>
   <body>
     <div id="root"></div>
-  <a id="fs-demo-badge" href="./demo/" title="Back to demo start">Demo · back to start</a>
-  <div id="fs-demo-toast" role="status" aria-live="polite"></div>
-  <script id="fs-demo-actions">
-  (function () {
-    var KEY = "footscaner.scan.job.state.v1";
-    var timer = null;
-    function toast(message) {
-      var el = document.getElementById("fs-demo-toast");
-      if (!el) return;
-      el.textContent = message;
-      el.classList.add("show");
-      clearTimeout(timer);
-      timer = setTimeout(function () { el.classList.remove("show"); }, 2600);
-    }
-    document.addEventListener("click", function (e) {
-      var el = e.target;
-      if (!el || !el.closest) return;
-      if (el.closest("button.brand, button.scan-home-btn")) {
-        try { localStorage.removeItem(KEY); } catch (err) {}
-      }
-      if (el.closest("#fs-demo-badge")) {
-        try { localStorage.removeItem(KEY); } catch (err) {}
-        return;
-      }
-      var shop = el.closest('a[href^="/shop/"]');
-      if (shop) {
-        e.preventDefault();
-        e.stopPropagation();
-        if (e.stopImmediatePropagation) e.stopImmediatePropagation();
-        toast("Product pages need the live scanner. This demo shows the result UI.");
-      }
-    }, true);
-  })();
-  </script>
   
 <script id="fs-scan-messages-js">
 (function () {
@@ -568,14 +920,7 @@ html, body, #root, .app-shell, .app-main-layout, .app-main-content,
   obs.observe(document.body, { childList: true, subtree: true });
   setInterval(tick, 100);
 })();
-</script><style id="fs-demo-tutorial-layout">
-@media (max-width:640px){
-  #root .scan-result-preview-wrap:has(.scan-info-table){
-    padding-top:64px!important;
-    background:linear-gradient(180deg,#fff 0 64px,transparent 64px)!important;
-  }
-}
-</style>
+</script>
 <style id="fs-tutorial-style">
 #fs-tour-root{
   position:fixed; inset:0; z-index:2147483000; pointer-events:none;
@@ -807,15 +1152,15 @@ html, body, #root, .app-shell, .app-main-layout, .app-main-content,
     },
     {
       action: "settings",
-      sel: [".lang-flag-btn", ".theme-toggle-btn", ".ui-mode-toggle-btn"],
+      sel: [".lang-flag-btn", ".theme-toggle-btn"],
       en: {
         title: "Language and theme",
-        text: "The Russian and English flags switch the whole interface, the tutorial and the report language. The moon/sun button switches dark and light themes. You can also switch them with the RU / EN and theme buttons at the top of this card. The choice is remembered on this device. The screen button also switches between the PC and mobile interface size.",
+        text: "The Russian and English flags switch the whole interface, the tutorial and the report language. The moon/sun button switches dark and light themes. You can also switch them with the RU / EN and theme buttons at the top of this card. The choice is remembered on this device.",
         go: "Next: service settings"
       },
       ru: {
         title: "Язык и тема",
-        text: "Флаги России и Англии переключают язык интерфейса, обучения и отчёта. Кнопка луны/солнца переключает тёмную и светлую тему. Их также можно переключить кнопками RU / EN и темой вверху этой карточки. Выбор запоминается на этом устройстве. Кнопка экрана также переключает размер интерфейса для ПК и телефона.",
+        text: "Флаги России и Англии переключают язык интерфейса, обучения и отчёта. Кнопка луны/солнца переключает тёмную и светлую тему. Их также можно переключить кнопками RU / EN и темой вверху этой карточки. Выбор запоминается на этом устройстве.",
         go: "Далее: сервисные настройки"
       }
     },
@@ -824,12 +1169,12 @@ html, body, #root, .app-shell, .app-main-layout, .app-main-content,
       sel: [".app-sider .ant-menu-item", ".app-sider button.ant-btn"],
       en: {
         title: "Service settings — staff only",
-        text: "Exposure adjusts how bright the scan photos are. Wi-Fi & Hotspot manages the scanner network. Service mode is password-protected and opens camera bindings, camera setup, ROI, focus, indicator, FRP and diagnostic logs. Customers should not change these settings.",
+        text: "Exposure adjusts how bright the scan photos are. Wi-Fi & Hotspot manages the scanner network. Below the separator, New client clears the previous scan and opens the privacy policy from the beginning for the next visitor. Service mode is password-protected and opens camera bindings, camera setup, ROI, focus, indicator, FRP and diagnostic logs. Customers should not change these settings.",
         go: "Next: scan rules"
       },
       ru: {
         title: "Сервисные настройки — только персонал",
-        text: "«Экспозиция» регулирует яркость снимков. «WiFi & Hotspot» управляет сетью сканера. «Сервисный режим» защищён паролем и открывает привязку камер, настройку камер, ROI, фокусировку, индикатор, FRP и журналы диагностики. Клиентам менять эти настройки нельзя.",
+        text: "«Экспозиция» регулирует яркость снимков. «WiFi & Hotspot» управляет сетью сканера. Под разделительной линией кнопка «Новый клиент» очищает предыдущий скан и открывает политику конфиденциальности с самого начала для следующего посетителя. «Сервисный режим» защищён паролем и открывает привязку камер, настройку камер, ROI, фокусировку, индикатор, FRP и журналы диагностики. Клиентам менять эти настройки нельзя.",
         go: "Далее: правила скана"
       }
     },
@@ -992,26 +1337,26 @@ html, body, #root, .app-shell, .app-main-layout, .app-main-content,
       en: {
         title: "Closest flatfoot match",
         text: "This band names the closest flatfoot reference and repeats that it is a preliminary visual estimate, not a diagnosis. It is the app's automated comparison, not a doctor's conclusion.",
-        go: "Next: the four references"
+        go: "Next: split references"
       },
       ru: {
         title: "Ближайший эталон плоскостопия",
         text: "Эта полоса называет ближайший эталон плоскостопия и напоминает, что это предварительная визуальная оценка, а не диагноз. Это автоматическое сравнение приложения, а не заключение врача.",
-        go: "Далее: четыре эталона"
+        go: "Далее: раздельные эталоны"
       }
     },
     {
       action: "modalStrip",
-      sel: [".scan-compare-strip"],
+      sel: [".scan-compare-split"],
       noFocus: true,
       en: {
-        title: "The four flatfoot references",
-        text: "These are Normal and flatfoot grades I, II and III. The gold champagne frame marks the closest match. The magenta outline compares the scanned foot with each reference. On a phone, scroll the enlarged view to see all four. The source is the Russian clinical guidelines.",
+        title: "Split left / right foot references",
+        text: "Instead of one four-example strip, the enlarged view shows two reference cards: one for the left foot and one for the right foot. Each card selects the grade for that foot; the left reference is mirrored and the right reference is shown as-is so both match their foot. The source is the Russian clinical guidelines.",
         go: "Close and continue"
       },
       ru: {
-        title: "Четыре эталона плоскостопия",
-        text: "Это норма и плоскостопие I, II и III степени. Золотая шампанская рамка отмечает ближайшее совпадение. Пурпурный контур сравнивает отсканированную стопу с каждым эталоном. На телефоне прокрутите увеличенный вид, чтобы увидеть все четыре. Источник — клинические рекомендации Минздрава РФ.",
+        title: "Раздельные эталоны для левой и правой стопы",
+        text: "Вместо общей полосы из четырёх примеров увеличенный вид показывает две карточки: для левой и для правой стопы. В каждой выбирается степень этой стопы; эталон левой стопы отражается зеркально, правой — показывается как есть, чтобы оба соответствовали своей стопе. Источник — клинические рекомендации Минздрава РФ.",
         go: "Закрыть и продолжить"
       }
     },
@@ -1021,12 +1366,12 @@ html, body, #root, .app-shell, .app-main-layout, .app-main-content,
       focus: ".scan-save-native-btn",
       en: {
         title: "Download the report",
-        text: "This button downloads one ZIP with the report and both result images. The report follows the language and theme selected in the menu. It contains both scans, the size table, the flatfoot result, the conditions from the portal, and the demo product suggestions. Open the HTML report and use Print / Save PDF for a paper copy. Try the sample download.",
+        text: "This button opens the report to view, print or save (on the live kiosk it downloads a ZIP with the report and both result images). The report follows the language and theme selected in the menu. It contains both scans, the size table, the flatfoot result, the conditions from the portal, and product recommendations split into standard and clinician sections. Open the HTML report and use Print / Save PDF for a paper copy. Try the sample download.",
         go: "Download sample"
       },
       ru: {
         title: "Скачайте отчёт",
-        text: "Эта кнопка скачивает один ZIP с отчётом и обоими изображениями результата. Отчёт следует языку и теме, выбранным в меню. В нём оба скана, таблица размеров, результат плоскостопия, состояния из портала и демо-рекомендации товаров. Откройте HTML-отчёт и нажмите «Печать / Сохранить PDF» для бумажной копии. Попробуйте скачать пример.",
+        text: "Эта кнопка открывает отчёт для просмотра, печати или сохранения (на живом киоске скачивается ZIP с отчётом и обоими изображениями результата). Отчёт следует языку и теме, выбранным в меню. В нём оба скана, таблица размеров, результат плоскостопия, состояния из портала и рекомендации товаров, разделённые на стандартные и клинические. Откройте HTML-отчёт и нажмите «Печать / Сохранить PDF» для бумажной копии. Попробуйте скачать пример.",
         go: "Скачать пример"
       }
     },
@@ -1036,12 +1381,12 @@ html, body, #root, .app-shell, .app-main-layout, .app-main-content,
       focus: ".scan-result-right .flatfoot-reference",
       en: {
         title: "Result-page flatfoot strip",
-        text: "The result page also shows the four reference types and the source note. The selected grade is not highlighted in this small strip; it is highlighted in the enlarged view. Use it to compare the arch shape.",
+        text: "The result page also shows the four reference types and the source note. The selected grade is not highlighted in this small strip; open the enlarged photo to see the split reference belt with separate left and right foot cards. Use the strip to compare the arch shape.",
         go: "Next: recommendations"
       },
       ru: {
         title: "Эталоны на странице результата",
-        text: "Страница результата также показывает четыре эталона и источник. Выбранная степень не выделена в этой маленькой полосе; она выделена в увеличенном виде. Используйте полосу для сравнения формы свода.",
+        text: "Страница результата также показывает четыре эталона и источник. Выбранная степень не выделена в этой маленькой полосе; откройте увеличенное фото, чтобы увидеть раздельную полосу эталонов для левой и правой стопы. Используйте полосу для сравнения формы свода.",
         go: "Далее: рекомендации"
       }
     },
@@ -1051,12 +1396,12 @@ html, body, #root, .app-shell, .app-main-layout, .app-main-content,
       focus: ".scan-rec-btn",
       en: {
         title: "Recommendations",
-        text: "This button opens the product suggestions. In the live scanner the products come from the shop; in this demo they are examples. The recommendation algorithm is still demo, so treat the list as a preview.",
+        text: "This button opens product suggestions based on the scan and questionnaire. Low-risk routine items appear first without a section heading; framed, corrective or condition-dependent items appear below under Based on clinician advice. In the live scanner links open the shop; in this demo they show a notice.",
         go: "Open recommendations"
       },
       ru: {
         title: "Рекомендации",
-        text: "Эта кнопка открывает рекомендации товаров. В настоящем сканере товары берутся из магазина; в этом демо они являются примерами. Алгоритм подбора пока демонстрационный, поэтому список — предварительный.",
+        text: "Эта кнопка открывает подбор товаров по результату скана и ответам анкеты. Низкорисковые стандартные позиции идут первыми без заголовка раздела; каркасные, корригирующие и зависящие от состояний товары — ниже, в разделе «С учётом рекомендаций специалиста». В настоящем сканере ссылки открывают магазин; в демо показывается уведомление.",
         go: "Открыть рекомендации"
       }
     },
@@ -1082,13 +1427,13 @@ html, body, #root, .app-shell, .app-main-layout, .app-main-content,
       focus: ".rec-grid .rec-row:nth-child(1)",
       block: "center",
       en: {
-        title: "Product cards",
-        text: "The first row shows the card structure: number, category, product name, short description and a View product link. The grid repeats it for all eight categories: compression, posture, braces, ankle supports, insoles, orthopedic shoes, figure correction and pillows. In the live app the link opens the shop; in this demo it shows a notice.",
+        title: "Product cards and variants",
+        text: "Each card shows the number, category, product name, description, a caution when needed and a View product link. Cards marked Variant are additional options for the measured grade; they never replace the main picks. Standard cards are low-risk, while the clinician section contains framed, corrective or condition-dependent products that should be confirmed with a specialist.",
         go: "Finish the tour"
       },
       ru: {
-        title: "Карточки товаров",
-        text: "Первый ряд показывает структуру карточки: номер, категория, название товара, краткое описание и ссылка «Смотреть товар». Сетка повторяет её для восьми категорий: компрессия, осанка, бандажи, голеностоп, стельки, ортопедическая обувь, коррекция фигуры и подушки. В настоящем приложении ссылка открывает магазин; в демо показывается уведомление.",
+        title: "Карточки товаров и варианты",
+        text: "Каждая карточка показывает номер, категорию, название товара, описание, предостережение при необходимости и ссылку «Смотреть товар». Карточки с меткой «Вариант» — дополнительные опции для определённой степени; они не заменяют основные рекомендации. Стандартные карточки низкорисковые, а в клиническом разделе собраны каркасные, корригирующие и зависящие от состояний товары, которые стоит подтвердить у специалиста.",
         go: "Завершить обучение"
       }
     },
@@ -1527,7 +1872,7 @@ html, body, #root, .app-shell, .app-main-layout, .app-main-content,
         }).catch(function () {});
       }
     } catch (e) {}
-    window.location.href = "./demo/";
+    window.location.href = "/portal?tutorial=done&device=" + encodeURIComponent(device);
   }
 
   function sync() {
@@ -1685,5 +2030,29 @@ html, body, #root, .app-shell, .app-main-layout, .app-main-content,
   }
 })();
 </script>
+
+<div id="fs-demo-toast" role="status" aria-live="polite"></div>
+<style>
+#fs-demo-toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,18px);z-index:2147483647;
+  background:#1b1713;color:#f0e6d2;border:1px solid #e6c589;border-radius:12px;padding:12px 18px;
+  font:600 13px/1.4 system-ui,-apple-system,sans-serif;max-width:min(92vw,480px);text-align:center;
+  opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#fs-demo-toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+<script id="fs-gh-demo-actions">
+(function(){
+  var timer=null;
+  function lang(){try{return localStorage.getItem("ecoten-lang")==="en"?"en":"ru"}catch(e){return "ru"}}
+  function toast(msg){var el=document.getElementById("fs-demo-toast");if(!el)return;el.textContent=msg;el.classList.add("show");clearTimeout(timer);timer=setTimeout(function(){el.classList.remove("show")},3200)}
+  document.addEventListener("click",function(e){
+    var el=e.target;if(!el||!el.closest)return;
+    if(el.closest('a[href^="/shop/"]')){
+      e.preventDefault();e.stopPropagation();if(e.stopImmediatePropagation)e.stopImmediatePropagation();
+      toast(lang()==="en"?"Product pages open on the live kiosk. This demo shows the interface.":"Страница товара открывается на живом киоске. Это демо показывает интерфейс.");
+    }
+  },true);
+})();
+</script>
+
 </body>
 </html>

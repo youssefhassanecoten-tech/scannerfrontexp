@@ -6,15 +6,26 @@ This repository's root serves the built React app (`index.html` + `assets/`), so
 
 ## Live UI demo
 
-For stakeholders: **[demo/](demo/)** — starts with the two-step portal consent flow, then opens the React app in demo mode. The scan is simulated for 7 seconds and uses the bundled example result; no Pi or backend is required.
+For stakeholders: **[demo/](demo/)** — starts with the two-step portal consent flow (policy version 2026-12-16, updated intake fields and guardian-consent confirmation), then opens the React app in demo mode. The scan is simulated for 7 seconds and uses the bundled example result; no Pi or backend is required.
 
-Service-only settings are hidden in the demo. Product links are placeholders; the result and recommendation screens are shown.
+The demo includes:
+
+- Enlarged-photo **split left / right flatfoot reference belt** (Option B; left example mirrored, right example as-is)
+- Two-section recommendations: routine low-risk products first, then **“Based on clinician advice”**
+- Grade-based insole **variants** (`Variant / Вариант` badge) and the **New client / Новый клиент** button in the sidebar
+- Static sample reports: **[report_ru.html](report_ru.html)** and **[report_en.html](report_en.html)**
+- Split-reference design previews (EN/RU switchable): **[previews/split_flatfoot.html](previews/split_flatfoot.html)**
+
+Service-only settings are hidden in the demo. Product links are placeholders; recommendation samples use precomputed demo profiles so the page works without a backend.
 
 ## What is active
 
 - Warm-premium light theme and Espresso & Bronze dark theme
 - Strict RU / EN separation
-- Scan flow with progress, result page, and comparison modal
+- Updated portal policy, intake fields and consent confirmation
+- Scan flow with progress, result page, and enlarged comparison modal with split foot references
+- Recommendation page with standard and clinician sections and grade-based variants
+- Static specialist reports (RU/EN) and split-reference previews
 - TURBO pressure map produced from real scans by the Pi backend
 - Service diagnostics, logs, SSH terminal, and Wi-Fi / Hotspot settings
 

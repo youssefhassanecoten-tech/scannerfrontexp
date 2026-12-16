@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FootScaner — Demo</title>
+<title>FootScaner</title>
 <script>
 (function () {
   try {
@@ -62,12 +62,6 @@
 
   .wrap { max-width: 480px; margin: 0 auto; padding: 6px 18px 0; text-align: center; }
   .lead { color: var(--muted); line-height: 1.45; margin: 6px 0 14px; font-size: 15px; }
-  .demo-note {
-    margin: 0 0 8px; padding: 8px 10px; border: 1px solid var(--border);
-    border-radius: 10px; background: rgba(230,197,137,.06);
-    color: var(--dim); font-size: 10.5px; line-height: 1.4;
-  }
-
   .step {
     font-size: 11px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase;
     color: var(--accent); margin: 2px 0 8px;
@@ -155,24 +149,33 @@
   .small { margin-top: 14px; font-size: 11px; color: var(--dim); }
   .small b { color: var(--accent); }
 
-  .tutorial-btn {
-    display: flex; align-items: center; justify-content: center; gap: 9px;
-    width: 100%; margin: 0 0 16px; padding: 13px 18px;
-    border: 1px solid var(--accent); border-radius: 999px;
-    background: var(--panel); color: var(--accent);
-    font: 800 15px/1.25 system-ui, -apple-system, 'Segoe UI', sans-serif;
-    text-decoration: none; text-align: center;
-    animation: breatheSoft var(--breath) cubic-bezier(.37,0,.63,1) infinite;
+  #welcome {
+    display: flex; flex-direction: column; justify-content: center;
+    min-height: calc(100vh - 100px);
   }
-  .tutorial-btn:hover { transform: translateY(-1px); }
-  .tutorial-btn .play {
-    width: 26px; height: 26px; border-radius: 50%;
+  @supports (height: 100dvh) {
+    #welcome { min-height: calc(100dvh - 100px); }
+  }
+  .welcome-card {
+    text-align: left; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 14px; padding: 16px 15px 12px; margin: 4px 0 16px;
+  }
+  .welcome-step { display: flex; gap: 11px; align-items: flex-start; margin: 0 0 14px; }
+  .welcome-step:last-child { margin-bottom: 0; }
+  .welcome-num {
+    flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%;
     display: inline-flex; align-items: center; justify-content: center;
-    background: var(--accent); color: var(--btnfg); font-size: 12px; line-height: 1;
+    background: var(--accent); color: var(--btnfg);
+    font-size: 13px; font-weight: 800; line-height: 1;
+    box-shadow: 0 0 10px var(--glow);
   }
-  .tutorial-btn small {
-    display: block; margin-top: 2px; color: var(--muted);
-    font-size: 11px; font-weight: 600;
+  .welcome-step > div > b { display: block; color: var(--text); font-size: 14px; line-height: 1.3; }
+  .welcome-step > div > b span { color: inherit; font-size: inherit; display: inline; }
+  .welcome-step > div > span { display: block; color: var(--muted); font-size: 12px; line-height: 1.4; margin-top: 2px; }
+  .linkbtn {
+    background: none; border: 0; padding: 0; cursor: pointer;
+    color: var(--accent); font: 700 12px/1.4 inherit; text-decoration: underline;
+    text-underline-offset: 2px;
   }
 
   @keyframes breathe {
@@ -186,22 +189,116 @@
   @media (prefers-reduced-motion: reduce) {
     .ctrl, .btn, input[type="checkbox"] { animation-duration: 7s !important; }
   }
-  .review-bar {
-    max-width: 480px; margin: 16px auto 0; padding: 0 18px;
-    display: flex; align-items: center; justify-content: center; gap: 7px; flex-wrap: wrap;
-    color: var(--dim); font-size: 11px;
+
+  /* ---------- Next-release intake UI ---------- */
+  .intake-card{
+    background:var(--panel); border:1px solid var(--border); border-radius:14px;
+    padding:14px 14px 12px; margin:0 0 12px; text-align:left; min-width:0;
   }
-  .review-bar .review-label {
-    margin-right: 1px; font-size: 9.5px; font-weight: 800;
-    letter-spacing: .08em; text-transform: uppercase;
+  .intake-card .card-head{display:flex;gap:10px;align-items:flex-start;margin:0 0 12px;}
+  .intake-card .card-num{
+    flex:0 0 auto; width:28px;height:28px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;
+    background:var(--accent);color:var(--btnfg);font-size:12px;font-weight:900;letter-spacing:.02em;
   }
-  .review-bar a {
-    display: inline-flex; align-items: center; gap: 4px; text-decoration: none;
-    color: var(--text); background: var(--panel); border: 1px solid var(--border);
-    border-radius: 999px; padding: 7px 11px; font-size: 11px; font-weight: 700;
+  .intake-card h3{margin:1px 0 2px;font-size:14px;line-height:1.25;color:var(--accent);font-weight:800;}
+  .intake-card .card-sub{margin:0;color:var(--dim);font-size:11px;line-height:1.4;}
+  .intake-grid-2{display:grid;grid-template-columns:minmax(0, .82fr) minmax(0, 1.18fr);gap:12px;}
+  @media (max-width:430px){ .intake-grid-2{grid-template-columns:1fr;} }
+  .field{min-width:0;}
+  .field-label{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 7px;}
+  .field-hint{font-size:11px;line-height:1.4;color:var(--dim);margin:7px 0 0;}
+  .field-msg{display:none;font-size:11px;line-height:1.35;color:var(--err);margin:6px 0 0;font-weight:700;}
+  .field.invalid .field-msg{display:block;}
+  .field.invalid .age-stepper, .field.invalid .choice-row{outline:1px solid rgba(224,122,95,.55);outline-offset:3px;border-radius:12px;}
+
+  .age-stepper{display:flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:4px;}
+  .age-stepper button{
+    width:38px;height:38px;border-radius:9px;border:1px solid var(--border);background:var(--panel);color:var(--text);
+    font-size:20px;font-weight:800;line-height:1;cursor:pointer;flex:0 0 auto;
   }
-  .review-bar a:hover { border-color: var(--accent); color: var(--accent); }
+  .age-stepper button:active{transform:scale(.96);}
+  .age-stepper input{
+    width:100%;min-width:0;height:38px;border:0;background:transparent;color:var(--text);text-align:center;
+    font-size:20px;font-weight:800;font-family:inherit;outline:none;-moz-appearance:textfield;
+  }
+  .age-stepper input::-webkit-outer-spin-button,.age-stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+  .age-stepper .age-unit{font-size:11px;font-weight:800;color:var(--dim);padding-right:8px;flex:0 0 auto;}
+  .minor-hint{display:none;color:var(--accent);font-weight:700;}
+  .minor-hint.show{display:block;}
+
+  .choice-row{display:flex;gap:8px;flex-wrap:wrap;}
+  .choice-card{position:relative;flex:1 1 110px;min-width:0;cursor:pointer;}
+  .choice-card input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none;}
+  .choice-card .choice-box{
+    display:block;padding:9px 10px;border:1px solid var(--border);border-radius:11px;background:var(--bg);
+    transition:border-color .15s, background .15s, box-shadow .15s, transform .12s;
+  }
+  .choice-card input:checked + .choice-box{border-color:var(--accent);background:rgba(230,197,137,.12);box-shadow:0 0 0 2px var(--focus);}
+  .choice-card .choice-main{display:block;font-size:13px;font-weight:800;color:var(--text);line-height:1.25;}
+  .choice-card .choice-sub{display:block;font-size:10px;line-height:1.3;color:var(--dim);margin-top:2px;}
+  .choice-card input:focus-visible + .choice-box{outline:2px solid var(--accent);outline-offset:2px;}
+
+  .chip-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;}
+  .chip-grid.three{grid-template-columns:repeat(3,minmax(0,1fr));}
+  .chip-grid.single{grid-template-columns:1fr;}
+  @media (max-width:390px){ .chip-grid.three{grid-template-columns:repeat(2,minmax(0,1fr));} }
+  .chip{position:relative;display:block;min-width:0;cursor:pointer;}
+  .chip input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none;}
+  .chip .chip-box{
+    display:flex;align-items:flex-start;gap:7px;padding:8px 9px;border:1px solid var(--border);border-radius:10px;background:var(--bg);
+    font-size:12px;line-height:1.3;color:var(--muted);min-height:40px;transition:border-color .15s,background .15s,box-shadow .15s;
+  }
+  .chip .chip-box::before{
+    content:"";flex:0 0 auto;width:14px;height:14px;margin-top:1px;border:1.5px solid var(--border);border-radius:4px;background:var(--panel);
+  }
+  .chip input:checked + .chip-box{border-color:var(--accent);background:rgba(230,197,137,.13);color:var(--text);box-shadow:0 0 0 1px var(--focus);}
+  .chip input:checked + .chip-box::before{
+    background:var(--accent);border-color:var(--accent);
+    box-shadow:inset 0 0 0 2px var(--btnfg);
+  }
+  .chip input:focus-visible + .chip-box{outline:2px solid var(--accent);outline-offset:1px;}
+  .chip.wide{grid-column:1 / -1;}
+  #conditions .condnote{margin:0 0 10px;}
+  #otherWrap{margin:8px 0 0;}
+  .intake-card.invalid{outline:1px solid rgba(224,122,95,.55);outline-offset:2px;}
+
+  .select-wrap{position:relative;}
+  .select-wrap select{
+    width:100%;appearance:none;-webkit-appearance:none;background:var(--bg);color:var(--text);border:1px solid var(--border);
+    border-radius:11px;padding:11px 34px 11px 12px;font-size:13px;font-family:inherit;font-weight:600;line-height:1.3;
+  }
+  .select-wrap select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px var(--focus);}
+  .select-wrap:after{content:"▾";position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--accent);font-size:14px;}
+  .select-wrap select:disabled{opacity:.48;}
+  .orthotic-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  @media (max-width:480px){ .orthotic-grid{grid-template-columns:1fr;} }
+
+  .guardian-card{border-color:rgba(230,197,137,.55);background:linear-gradient(150deg,rgba(230,197,137,.11),var(--panel) 58%);}
+  .guardian-card.minor-active{border-color:var(--accent);box-shadow:0 0 0 2px var(--focus);}
+  .agree{display:flex;gap:10px;align-items:flex-start;text-align:left;font-size:12px;line-height:1.45;color:var(--muted);margin:10px 0 4px;cursor:pointer;}
+  .agree input{margin-top:2px;}
+  .guardian-card .agree{font-size:12.5px;color:var(--text);}
+  .guardian-badge{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);margin-bottom:7px;}
+  .msg{display:none;color:var(--err);font-size:12px;font-weight:700;line-height:1.4;margin:8px 0 4px;text-align:left;}
+  .consent-actions{margin-top:12px;}
+  .consent-actions .btn{width:100%;justify-content:center;}
+  .consent-actions .small{margin:9px 0 4px;}
 </style>
+<link rel="icon" href="../favicon.ico" />
+<script id="fs-gh-portal-shim">
+(function () {
+  var origFetch = window.fetch ? window.fetch.bind(window) : null;
+  window.fetch = function (input, init) {
+    var url = typeof input === "string" ? input : (input && input.url) || "";
+    if (url.indexOf("/api/v1/scan/") !== -1) {
+      var data = JSON.stringify({ done: true, saved: true, authorized: true, ok: true });
+      return Promise.resolve(new Response(data, { status: 200, headers: { "Content-Type": "application/json" } }));
+    }
+    if (origFetch) return origFetch(input, init);
+    return Promise.reject(new Error("offline demo"));
+  };
+})();
+</script>
 </head>
 <body>
 <header class="topbar">
@@ -209,22 +306,38 @@
   <div class="controls">
     <div class="lang" role="group" aria-label="Language / Язык">
       <button type="button" id="langEn" class="ctrl" aria-pressed="false">EN</button>
-      <button type="button" id="langRu" class="ctrl" aria-pressed="true">РУ</button>
+      <button type="button" id="langRu" class="ctrl" aria-pressed="true">RU</button>
     </div>
     <button type="button" id="themeBtn" class="ctrl theme" aria-label="Switch theme">☀</button>
   </div>
 </header>
 
 <main class="wrap">
-  <div class="demo-note"><span class="en">Demo mode — the scan is simulated; no scanner or backend required.</span><span class="ru">Демо-режим — сканирование симулируется; сканер и сервер не нужны.</span></div>
+  <p class="small" style="margin:0 0 10px"><span class="en">Bookmark: <b>footscanner.local</b></span><span class="ru">Сохраните: <b>footscanner.local</b></span></p>
 
-  <a class="tutorial-btn" href="../index.html?tutorial=1&demo=1&v=tutorialbig1">
-    <span class="play" aria-hidden="true">▶</span>
-    <span>
-      <span class="en">Launch the guided tutorial</span><span class="ru">Запустить обучение</span>
-      <small><span class="en">Guided steps · no camera</span><span class="ru">Пошагово · без камеры</span></small>
-    </span>
-  </a>
+  <section id="welcome" hidden>
+    <p class="step"><span class="en">First time? Guided tutorial</span><span class="ru">Впервые? Обучение</span></p>
+    <p class="lead"><span class="en">A short practice tour: start and stop a scan, read the result, enlarge the photo, download the report, open recommendations, and find the menu, language, theme and service settings. No camera and no personal data.</span><span class="ru">Короткая учебная экскурсия: запуск и остановка скана, результат, увеличенное фото, скачивание отчёта, рекомендации, а также меню, язык, тема и сервисные настройки. Без камеры и личных данных.</span></p>
+
+    <div class="welcome-card">
+      <div class="welcome-step">
+        <span class="welcome-num">1</span>
+        <div><b><span class="en">Try a demo scan</span><span class="ru">Попробуйте демо-скан</span></b><span><span class="en">Start, stop, and see the result.</span><span class="ru">Запуск, остановка и результат.</span></span></div>
+      </div>
+      <div class="welcome-step">
+        <span class="welcome-num">2</span>
+        <div><b><span class="en">Explore the result</span><span class="ru">Изучите результат</span></b><span><span class="en">Enlarge the photo, download the sample report, open recommendations.</span><span class="ru">Увеличьте фото, скачайте пример отчёта, откройте рекомендации.</span></span></div>
+      </div>
+      <div class="welcome-step">
+        <span class="welcome-num">3</span>
+        <div><b><span class="en">Find the controls</span><span class="ru">Найдите управление</span></b><span><span class="en">Language, theme and the staff service menu.</span><span class="ru">Язык, тема и сервисное меню для персонала.</span></span></div>
+      </div>
+    </div>
+
+    <button type="button" class="btn" onclick="return startTutorial(event)"><span class="en">Start the tutorial</span><span class="ru">Начать обучение</span></button>
+    <button type="button" class="ctrl backlink" onclick="return skipTutorial(event)"><span class="en">Skip to privacy policy</span><span class="ru">Пропустить и перейти к политике</span></button>
+    <p class="small"><span class="en">You can replay the tutorial later from the policy page.</span><span class="ru">Обучение можно пройти повторно со страницы политики.</span></p>
+  </section>
 
   <section id="step1">
     <p class="step"><span class="en">Step 1 of 2 — Privacy policy</span><span class="ru">Шаг 1 из 2 — Политика конфиденциальности</span></p>
@@ -232,8 +345,8 @@
 
   <div class="terms">
     <div class="terms-body en">
-      <h2>Privacy policy, scanner terms &amp; liability waiver — version 2026-12-11</h2>
-      <p><b>1. Service and consent.</b> The foot scan is provided by FootScaner (the "Company") for preliminary measurement and shoe-size recommendation only. By ticking the box and tapping "Open the scanner", you confirm that you are at least 18 years old (or have your parent/guardian's consent) and you consent to the scanning of your feet, the processing of the resulting images and measurements, and the processing of the health information you provide on the next step, for this purpose.</p>
+      <h2>Privacy policy, scanner terms &amp; liability waiver — version 2026-12-16</h2>
+      <p><b>1. Service and consent; children and minors.</b> The foot scan is provided by FootScaner (the "Company") for preliminary measurement, shoe-size guidance and general product information only. The service is available to adults and children. By ticking the boxes and tapping "Open the scanner", you confirm that you have read and accepted these Terms. Where the person being scanned is under 18 years of age, use of the service is permitted only with the consent and supervision of a parent or legal guardian, who accepts these Terms on the minor's behalf. You consent to the scanning of the feet, the processing of the resulting images and measurements, and the processing of the health information provided on the next step for this purpose.</p>
       <p><b>2. Not medical advice.</b> The scan is not a medical examination, diagnosis, or treatment and does not create a doctor–patient relationship. Measurements, size recommendations, and flat-foot visual comparisons are estimates only. Always consult a qualified healthcare professional for medical concerns.</p>
       <p><b>3. No retention of scans.</b> The Company does not retain your scan images after the session. Temporary processing files are deleted automatically within 48 hours. Any copy of the scan you save is stored only on your own device and is your responsibility.</p>
       <p><b>4. Your responsibility; no liability for use.</b> You are solely responsible for any use of the scan, measurements, recommendations, or copies outside the Company's service, including any purchase, medical decision, or other action. To the maximum extent permitted by law, the Company is not liable for any loss, injury, or damage arising from such use.</p>
@@ -251,8 +364,8 @@
       <p><b>13. Severability and entire agreement.</b> If any provision is unenforceable, the remaining provisions remain in effect. These terms are the entire agreement about the scan and replace prior statements. Failure to enforce a provision is not a waiver.</p>
     </div>
     <div class="terms-body ru">
-      <h2>Политика конфиденциальности, условия и ограничение ответственности — версия 2026-12-11</h2>
-      <p><b>1. Услуга и согласие.</b> Сканирование стоп предоставляется FootScaner («Компания») исключительно для предварительного измерения и рекомендации размера обуви. Отмечая флажок и нажимая «Открыть сканер», вы подтверждаете, что вам исполнилось 18 лет (или у вас есть согласие родителя/опекуна), и даёте согласие на сканирование стоп, обработку полученных изображений и измерений, а также обработку указанных на следующем шаге сведений о состоянии здоровья для этой цели.</p>
+      <h2>Политика конфиденциальности, условия и ограничение ответственности — версия 2026-12-16</h2>
+      <p><b>1. Услуга и согласие; дети и несовершеннолетние.</b> Сканирование стоп предоставляется FootScaner («Компания») исключительно для предварительного измерения, подбора размера обуви и общей информации о товарах. Сервис доступен для взрослых и детей. Отмечая флажки и нажимая «Открыть сканер», вы подтверждаете, что ознакомились с настоящими условиями и принимаете их. Если сканируемое лицо не достигло 18 лет, использование сервиса допускается только с согласия и под контролем родителя или законного представителя, который принимает настоящие условия от имени несовершеннолетнего. Вы даёте согласие на сканирование стоп, обработку полученных изображений и измерений, а также обработку указанных на следующем шаге сведений о состоянии здоровья для этой цели.</p>
       <p><b>2. Не медицинская рекомендация.</b> Сканирование не является медицинским обследованием, диагностикой или лечением и не создаёт отношений «врач–пациент». Измерения, рекомендации по размеру и визуальное сравнение плоскостопия являются лишь оценкой. По медицинским вопросам обращайтесь к квалифицированному специалисту.</p>
       <p><b>3. Отсутствие хранения сканов.</b> Компания не хранит изображения сканов после сеанса. Временные файлы обработки автоматически удаляются в течение 48 часов. Любая копия скана, которую вы сохраняете, хранится только на вашем устройстве, и вы несёте за неё ответственность.</p>
       <p><b>4. Ваша ответственность; отсутствие ответственности за использование.</b> Вы несёте полную ответственность за любое использование скана, измерений, рекомендаций или их копий за пределами услуги Компании, включая любые покупки, медицинские решения или иные действия. В максимальной степени, разрешённой законом, Компания не несёт ответственности за любые убытки, травмы или ущерб, возникшие в результате такого использования.</p>
@@ -272,58 +385,218 @@
   </div>
 
     <button type="button" class="btn" onclick="return showStep(2, event)"><span class="en">Next →</span><span class="ru">Далее →</span></button>
+    <p class="small" style="margin-top:10px"><button type="button" class="linkbtn" onclick="return startTutorial(event)"><span class="en">Replay the tutorial</span><span class="ru">Пройти обучение заново</span></button></p>
   </section>
 
   <section id="step2" hidden>
-    <p class="step"><span class="en">Step 2 of 2 — Health information</span><span class="ru">Шаг 2 из 2 — Сведения о здоровье</span></p>
-    <p class="lead"><span class="en">Tick any conditions that may affect the scan, then confirm you have read the policy and open the scanner.</span><span class="ru">Отметьте состояния, которые могут повлиять на скан, затем подтвердите, что вы прочитали политику, и откройте сканер.</span></p>
+    <p class="step"><span class="en">Step 2 of 2 — About you &amp; health information</span><span class="ru">Шаг 2 из 2 — О вас и сведения о здоровье</span></p>
+    <p class="lead"><span class="en">A few quick choices help tailor your report and product guidance. No answer is shared with third parties.</span><span class="ru">Несколько коротких вопросов помогут подготовить отчёт и рекомендации по товарам. Ответы не передаются третьим сторонам.</span></p>
 
-  <fieldset class="conditions" id="conditions">
-    <legend><span class="en">Health conditions that may affect the scan</span><span class="ru">Состояния здоровья, которые могут повлиять на скан</span></legend>
-    <p class="condnote"><span class="en">Tick all that apply. This information is used only on this page to confirm the scan is appropriate for you. It is not stored or transmitted. It does not replace medical advice.</span><span class="ru">Отметьте всё подходящее. Информация используется только на этой странице, чтобы убедиться, что сканирование вам подходит. Она не сохраняется и не передаётся. Она не заменяет медицинскую консультацию.</span></p>
-
-    <label class="condrow"><input type="checkbox" class="cond" value="none"> <span><span class="en">None of the above</span><span class="ru">Ничего из перечисленного</span></span></label>
-    <label class="condrow"><input type="checkbox" class="cond" value="flat"> <span><span class="en">Flat feet / fallen arches</span><span class="ru">Плоскостопие / опущенные своды</span></span></label>
-    <label class="condrow"><input type="checkbox" class="cond" value="high"> <span><span class="en">High arches</span><span class="ru">Высокие своды</span></span></label>
-    <label class="condrow"><input type="checkbox" class="cond" value="bunion"> <span><span class="en">Bunions / hallux valgus</span><span class="ru">Вальгусная деформация (косточка)</span></span></label>
-    <label class="condrow"><input type="checkbox" class="cond" value="toes"> <span><span class="en">Hammertoes / claw toes</span><span class="ru">Молоткообразные / когтевидные пальцы</span></span></label>
-    <label class="condrow"><input type="checkbox" class="cond" value="injury"> <span><span class="en">Recent or ongoing foot/ankle injury</span><span class="ru">Недавняя или текущая травма стопы/голеностопа</span></span></label>
-    <label class="condrow"><input type="checkbox" class="cond" value="surgery"> <span><span class="en">Foot or ankle surgery</span><span class="ru">Операция на стопе или голеностопе</span></span></label>
-    <label class="condrow"><input type="checkbox" class="cond" value="swelling"> <span><span class="en">Swelling / edema in the feet or legs</span><span class="ru">Отёки стоп или ног</span></span></label>
-    <label class="condrow"><input type="checkbox" class="cond" value="wounds"> <span><span class="en">Wounds, ulcers, or skin infection on the feet</span><span class="ru">Раны, язвы или кожные инфекции на стопах</span></span></label>
-    <label class="condrow"><input type="checkbox" class="cond" value="diabetes"> <span><span class="en">Diabetes or diabetic neuropathy</span><span class="ru">Диабет или диабетическая нейропатия</span></span></label>
-    <label class="condrow"><input type="checkbox" class="cond" value="circulation"> <span><span class="en">Poor circulation / vascular disease</span><span class="ru">Нарушение кровообращения / сосудистые заболевания</span></span></label>
-    <label class="condrow"><input type="checkbox" class="cond" value="arthritis"> <span><span class="en">Arthritis or gout</span><span class="ru">Артрит или подагра</span></span></label>
-    <label class="condrow"><input type="checkbox" class="cond" value="amputation"> <span><span class="en">Missing toes or partial foot amputation</span><span class="ru">Отсутствующие пальцы или частичная ампутация стопы</span></span></label>
-    <label class="condrow"><input type="checkbox" class="cond" value="orthotics"> <span><span class="en">Wearing orthotics, insoles, bandages, or a cast</span><span class="ru">Ношение ортопедических стелек, бандажей или гипса</span></span></label>
-    <label class="condrow"><input type="checkbox" class="cond" value="tremor"> <span><span class="en">Tremor, Parkinson's, or difficulty keeping the foot still</span><span class="ru">Тремор, болезнь Паркинсона или сложность удержать стопу неподвижно</span></span></label>
-    <label class="condrow"><input type="checkbox" class="cond" value="pregnancy"> <span><span class="en">Pregnancy</span><span class="ru">Беременность</span></span></label>
-    <label class="condrow"><input type="checkbox" class="cond" value="other"> <span><span class="en">Other condition (describe)</span><span class="ru">Другое состояние (опишите)</span></span></label>
-    <div id="otherWrap" style="display:none">
-      <input type="text" id="otherText" maxlength="200" placeholder="Describe / Опишите">
+    <div class="intake-card" id="aboutCard">
+      <div class="card-head">
+        <span class="card-num">01</span>
+        <div>
+          <h3><span class="en">About you</span><span class="ru">О вас</span></h3>
+          <p class="card-sub"><span class="en">Used to select age-appropriate products and footwear sizing lines.</span><span class="ru">Используется для подбора товаров по возрасту и размерных линеек обуви.</span></p>
+        </div>
+      </div>
+      <div class="intake-grid-2">
+        <div class="field" id="ageField">
+          <label class="field-label" for="ageInput"><span class="en">Age, years</span><span class="ru">Возраст, лет</span></label>
+          <div class="age-stepper">
+            <button type="button" data-age-step="-1" aria-label="Decrease age / Уменьшить возраст">−</button>
+            <input id="ageInput" type="number" inputmode="numeric" min="1" max="120" placeholder="—" aria-describedby="ageHint">
+            <span class="age-unit"><span class="en">yrs</span><span class="ru">лет</span></span>
+            <button type="button" data-age-step="1" aria-label="Increase age / Увеличить возраст">+</button>
+          </div>
+          <p class="field-hint minor-hint" id="ageHint"><span class="en">Under 18? Parent or legal guardian consent is required below.</span><span class="ru">Младше 18 лет? Потребуется согласие родителя или законного представителя.</span></p>
+          <div class="field-msg" id="ageMsg"><span class="en">Please enter an age from 1 to 120.</span><span class="ru">Укажите возраст от 1 до 120 лет.</span></div>
+        </div>
+        <div class="field" id="buildField">
+          <span class="field-label"><span class="en">Body build</span><span class="ru">Телосложение</span></span>
+          <div class="choice-row" id="bodyBuild">
+            <label class="choice-card">
+              <input type="radio" name="body_build" value="male">
+              <span class="choice-box"><span class="choice-main"><span class="en">Male</span><span class="ru">Мужское</span></span><span class="choice-sub"><span class="en">Typical male build</span><span class="ru">Типично мужское</span></span></span>
+            </label>
+            <label class="choice-card">
+              <input type="radio" name="body_build" value="female">
+              <span class="choice-box"><span class="choice-main"><span class="en">Female</span><span class="ru">Женское</span></span><span class="choice-sub"><span class="en">Typical female build</span><span class="ru">Типично женское</span></span></span>
+            </label>
+          </div>
+          <p class="field-hint"><span class="en">Choose the option that best reflects your build; this only helps match product lines and sizing.</span><span class="ru">Выберите вариант, который лучше всего отражает ваше телосложение; это помогает подобрать линейку товаров и размер.</span></p>
+          <div class="field-msg" id="buildMsg"><span class="en">Please choose a body build option.</span><span class="ru">Пожалуйста, выберите вариант телосложения.</span></div>
+        </div>
+      </div>
     </div>
-  </fieldset>
 
-  <label class="agree"><input type="checkbox" id="agree"> <span><span class="en">I have read and agree to the Privacy Policy and Terms, and I consent to the processing of the health information I provided.</span><span class="ru">Я прочитал(а) и согласен(на) с Политикой конфиденциальности и Условиями, и даю согласие на обработку указанных сведений о здоровье.</span></span></label>
-  <div id="termsMsg" class="msg"><span class="en">Please accept the terms to continue.</span><span class="ru">Пожалуйста, примите условия, чтобы продолжить.</span></div>
-  <div id="condMsg" class="msg"><span class="en">Please tick at least one condition, or “None of the above”.</span><span class="ru">Пожалуйста, отметьте хотя бы одно состояние или «Ничего из перечисленного».</span></div>
+    <div class="intake-card" id="footwearCard">
+      <div class="card-head">
+        <span class="card-num">02</span>
+        <div>
+          <h3><span class="en">Footwear &amp; comfort</span><span class="ru">Обувь и комфорт</span></h3>
+          <p class="card-sub"><span class="en">Your usual footwear helps choose between full, slim and open-shoe insoles.</span><span class="ru">Привычная обувь помогает выбрать между полными, тонкими стельками и моделями для открытой обуви.</span></p>
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:14px">
+        <span class="field-label"><span class="en">Preferred or daily shoe type</span><span class="ru">Предпочитаемая или повседневная обувь</span></span>
+        <div class="choice-row" id="shoeTypes">
+          <label class="choice-card"><input type="radio" name="shoe_type" value="closed"><span class="choice-box"><span class="choice-main"><span class="en">Closed everyday</span><span class="ru">Закрытая повседневная</span></span><span class="choice-sub"><span class="en">Sneakers, loafers, boots</span><span class="ru">Кроссовки, лоферы, ботинки</span></span></span></label>
+          <label class="choice-card"><input type="radio" name="shoe_type" value="sport"><span class="choice-box"><span class="choice-main"><span class="en">Sport / active</span><span class="ru">Спортивная</span></span><span class="choice-sub"><span class="en">Training, walking</span><span class="ru">Тренировки, ходьба</span></span></span></label>
+          <label class="choice-card"><input type="radio" name="shoe_type" value="open"><span class="choice-box"><span class="choice-main"><span class="en">Open / sandals</span><span class="ru">Открытая / сандалии</span></span><span class="choice-sub"><span class="en">Sandals, open-toe</span><span class="ru">Босоножки, открытый нос</span></span></span></label>
+          <label class="choice-card"><input type="radio" name="shoe_type" value="heeled"><span class="choice-box"><span class="choice-main"><span class="en">Heeled / dress</span><span class="ru">Каблук / модельная</span></span><span class="choice-sub"><span class="en">Heels, dress shoes</span><span class="ru">Каблуки, нарядная обувь</span></span></span></label>
+          <label class="choice-card"><input type="radio" name="shoe_type" value="home"><span class="choice-box"><span class="choice-main"><span class="en">Home slippers</span><span class="ru">Домашняя</span></span><span class="choice-sub"><span class="en">Indoor footwear</span><span class="ru">Для дома</span></span></span></label>
+          <label class="choice-card"><input type="radio" name="shoe_type" value="mixed"><span class="choice-box"><span class="choice-main"><span class="en">Mixed / varies</span><span class="ru">Разная</span></span><span class="choice-sub"><span class="en">Different styles</span><span class="ru">Меняется по дням</span></span></span></label>
+        </div>
+        <div class="field-msg" id="shoeMsg"><span class="en">Please choose your usual shoe type.</span><span class="ru">Пожалуйста, выберите привычный тип обуви.</span></div>
+      </div>
+      <div class="field" id="painField">
+        <span class="field-label"><span class="en">Pain location (select all that apply)</span><span class="ru">Где есть боль (можно выбрать несколько)</span></span>
+        <div class="chip-grid three" id="painLocations">
+          <label class="chip"><input type="checkbox" class="pain" value="heel"><span class="chip-box"><span class="en">Heel</span><span class="ru">Пятка</span></span></label>
+          <label class="chip"><input type="checkbox" class="pain" value="forefoot"><span class="chip-box"><span class="en">Ball of foot</span><span class="ru">Передний отдел</span></span></label>
+          <label class="chip"><input type="checkbox" class="pain" value="arch"><span class="chip-box"><span class="en">Arch</span><span class="ru">Свод</span></span></label>
+          <label class="chip"><input type="checkbox" class="pain" value="ankle"><span class="chip-box"><span class="en">Ankle</span><span class="ru">Голеностоп</span></span></label>
+          <label class="chip"><input type="checkbox" class="pain" value="toes"><span class="chip-box"><span class="en">Toes</span><span class="ru">Пальцы</span></span></label>
+          <label class="chip"><input type="checkbox" class="pain" value="legs"><span class="chip-box"><span class="en">Legs / calves</span><span class="ru">Голени / ноги</span></span></label>
+          <label class="chip wide"><input type="checkbox" class="pain" value="none"><span class="chip-box"><span class="en">No foot pain</span><span class="ru">Боли в стопах нет</span></span></label>
+        </div>
+        <div class="field-msg" id="painMsg"><span class="en">Please choose at least one option, or “No foot pain”.</span><span class="ru">Выберите хотя бы один вариант или «Боли в стопах нет».</span></div>
+      </div>
+    </div>
 
-  <a class="btn is-disabled" id="openBtn" href="#" onclick="return openScanner(event)"><span class="en">Open the scanner</span><span class="ru">Открыть сканер</span></a>
+    <fieldset class="intake-card" id="conditions" style="border:1px solid var(--border)">
+      <legend style="padding:0;border:0;font-size:0;line-height:0;height:0;overflow:hidden">Health conditions</legend>
+      <div class="card-head">
+        <span class="card-num">03</span>
+        <div>
+          <h3><span class="en">Health conditions that may affect the scan</span><span class="ru">Состояния здоровья, которые могут повлиять на скан</span></h3>
+          <p class="card-sub"><span class="en">Tick all that apply. Stored only on this kiosk for up to 48 hours; does not replace medical advice.</span><span class="ru">Отметьте всё подходящее. Хранится только на киоске до 48 часов; не заменяет консультацию врача.</span></p>
+        </div>
+      </div>
+      <div class="chip-grid" id="condGrid">
+        <label class="chip"><input type="checkbox" class="cond" value="none"><span class="chip-box"><span class="en">None of the above</span><span class="ru">Ничего из перечисленного</span></span></label>
+        <label class="chip"><input type="checkbox" class="cond" value="flat"><span class="chip-box"><span class="en">Flat feet / fallen arches</span><span class="ru">Плоскостопие / опущенные своды</span></span></label>
+        <label class="chip"><input type="checkbox" class="cond" value="high"><span class="chip-box"><span class="en">High arches</span><span class="ru">Высокие своды</span></span></label>
+        <label class="chip"><input type="checkbox" class="cond" value="bunion"><span class="chip-box"><span class="en">Bunions / hallux valgus</span><span class="ru">Вальгусная деформация (косточка)</span></span></label>
+        <label class="chip"><input type="checkbox" class="cond" value="toes"><span class="chip-box"><span class="en">Hammertoes / claw toes</span><span class="ru">Молоткообразные / когтевидные пальцы</span></span></label>
+        <label class="chip"><input type="checkbox" class="cond" value="injury"><span class="chip-box"><span class="en">Recent or ongoing foot/ankle injury</span><span class="ru">Недавняя или текущая травма стопы/голеностопа</span></span></label>
+        <label class="chip"><input type="checkbox" class="cond" value="surgery"><span class="chip-box"><span class="en">Foot or ankle surgery</span><span class="ru">Операция на стопе или голеностопе</span></span></label>
+        <label class="chip"><input type="checkbox" class="cond" value="swelling"><span class="chip-box"><span class="en">Swelling / edema in feet or legs</span><span class="ru">Отёки стоп или ног</span></span></label>
+        <label class="chip"><input type="checkbox" class="cond" value="wounds"><span class="chip-box"><span class="en">Wounds, ulcers or skin infection</span><span class="ru">Раны, язвы или кожные инфекции</span></span></label>
+        <label class="chip"><input type="checkbox" class="cond" value="diabetes"><span class="chip-box"><span class="en">Diabetes or diabetic neuropathy</span><span class="ru">Диабет или диабетическая нейропатия</span></span></label>
+        <label class="chip"><input type="checkbox" class="cond" value="circulation"><span class="chip-box"><span class="en">Poor circulation / vascular disease</span><span class="ru">Нарушение кровообращения</span></span></label>
+        <label class="chip"><input type="checkbox" class="cond" value="arthritis"><span class="chip-box"><span class="en">Arthritis or gout</span><span class="ru">Артрит или подагра</span></span></label>
+        <label class="chip"><input type="checkbox" class="cond" value="amputation"><span class="chip-box"><span class="en">Missing toes / partial foot amputation</span><span class="ru">Отсутствующие пальцы / частичная ампутация</span></span></label>
+        <label class="chip"><input type="checkbox" class="cond" value="orthotics"><span class="chip-box"><span class="en">Wearing orthotics, bandages or a cast</span><span class="ru">Ношение стелек, бандажей или гипса</span></span></label>
+        <label class="chip"><input type="checkbox" class="cond" value="tremor"><span class="chip-box"><span class="en">Tremor / difficulty keeping foot still</span><span class="ru">Тремор / сложно удержать стопу</span></span></label>
+        <label class="chip"><input type="checkbox" class="cond" value="pregnancy"><span class="chip-box"><span class="en">Pregnancy</span><span class="ru">Беременность</span></span></label>
+        <label class="chip wide"><input type="checkbox" class="cond" value="other"><span class="chip-box"><span class="en">Other condition (describe)</span><span class="ru">Другое состояние (опишите)</span></span></label>
+      </div>
+      <div id="otherWrap" style="display:none">
+        <input type="text" id="otherText" maxlength="200" placeholder="Опишите" data-en-placeholder="Describe" data-ru-placeholder="Опишите">
+      </div>
+      <div class="field-msg" id="condMsg"><span class="en">Please tick at least one condition, or “None of the above”.</span><span class="ru">Отметьте хотя бы одно состояние или «Ничего из перечисленного».</span></div>
+    </fieldset>
 
-  <p class="small"><span class="en">Demo: the scanner opens in this browser tab.</span><span class="ru">Демо: сканер откроется в этой вкладке браузера.</span></p>
+    <div class="intake-card" id="safetyCard">
+      <div class="card-head">
+        <span class="card-num">04</span>
+        <div>
+          <h3><span class="en">Safety flags</span><span class="ru">Факторы безопасности</span></h3>
+          <p class="card-sub"><span class="en">These help us avoid recommendations that may be unsafe.</span><span class="ru">Эти ответы помогают исключить потенциально небезопасные рекомендации.</span></p>
+        </div>
+      </div>
+      <div class="chip-grid single" id="safetyFlags">
+        <label class="chip"><input type="checkbox" class="flag" value="none"><span class="chip-box"><span class="en">None of the above</span><span class="ru">Ничего из перечисленного</span></span></label>
+        <label class="chip"><input type="checkbox" class="flag" value="numbness"><span class="chip-box"><span class="en">Numbness, tingling or reduced sensation in the feet</span><span class="ru">Онемение, покалывание или снижение чувствительности стоп</span></span></label>
+        <label class="chip"><input type="checkbox" class="flag" value="prior_ulcer"><span class="chip-box"><span class="en">Previous foot ulcer or slow-healing wound</span><span class="ru">Трофическая язва или долго заживающая рана в прошлом</span></span></label>
+        <label class="chip"><input type="checkbox" class="flag" value="cold_pale"><span class="chip-box"><span class="en">Cold or pale feet, or leg pain when walking</span><span class="ru">Холодные или бледные стопы, боль в ногах при ходьбе</span></span></label>
+        <label class="chip"><input type="checkbox" class="flag" value="smoker"><span class="chip-box"><span class="en">Smoking or nicotine use</span><span class="ru">Курение или употребление никотина</span></span></label>
+      </div>
+      <div class="field-msg" id="flagsMsg"><span class="en">Please choose at least one option, or “None of the above”.</span><span class="ru">Выберите хотя бы один вариант или «Ничего из перечисленного».</span></div>
+    </div>
 
-    <button type="button" class="ctrl backlink" onclick="return showStep(1, event)"><span class="en">← Back</span><span class="ru">← Назад</span></button>
+    <div class="intake-card" id="orthoticCard">
+      <div class="card-head">
+        <span class="card-num">05</span>
+        <div>
+          <h3><span class="en">Current orthotics or insoles</span><span class="ru">Текущие ортезы или стельки</span></h3>
+          <p class="card-sub"><span class="en">Helps avoid duplicate insoles and identify when a replacement should be reviewed.</span><span class="ru">Помогает не подбирать вторую стельку и понять, когда пора проверить замену.</span></p>
+        </div>
+      </div>
+      <div class="orthotic-grid">
+        <div class="field">
+          <label class="field-label" for="orthoticType"><span class="en">What are you currently using?</span><span class="ru">Чем вы сейчас пользуетесь?</span></label>
+          <div class="select-wrap">
+            <select id="orthoticType">
+              <option value="none" data-en="None" data-ru="Ничего">Ничего</option>
+              <option value="prefab_insole" data-en="Off-the-shelf insoles" data-ru="Готовые стельки">Готовые стельки</option>
+              <option value="custom_insole" data-en="Custom-made orthotics" data-ru="Индивидуальные стельки">Индивидуальные стельки</option>
+              <option value="ankle_brace" data-en="Ankle brace or bandage" data-ru="Бандаж или ортез на голеностоп">Бандаж или ортез на голеностоп</option>
+              <option value="cast_boot" data-en="Cast or walking boot" data-ru="Гипс или ортопедический ботинок">Гипс или ортопедический ботинок</option>
+              <option value="other" data-en="Other / not sure" data-ru="Другое / не уверен(а)">Другое / не уверен(а)</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-label" for="orthoticAge"><span class="en">How old is it?</span><span class="ru">Сколько ему/ей времени?</span></label>
+          <div class="select-wrap">
+            <select id="orthoticAge" disabled>
+              <option value="not_applicable" data-en="Not applicable" data-ru="Не применимо">Не применимо</option>
+              <option value="under_6m" data-en="Less than 6 months" data-ru="Меньше 6 месяцев">Меньше 6 месяцев</option>
+              <option value="6_12m" data-en="6–12 months" data-ru="6–12 месяцев">6–12 месяцев</option>
+              <option value="1_2y" data-en="1–2 years" data-ru="1–2 года">1–2 года</option>
+              <option value="over_2y" data-en="More than 2 years" data-ru="Больше 2 лет">Больше 2 лет</option>
+              <option value="unsure" data-en="Not sure" data-ru="Не уверен(а)">Не уверен(а)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="intake-card guardian-card" id="guardianCard">
+      <div class="card-head" style="margin-bottom:6px">
+        <span class="card-num">06</span>
+        <div>
+          <h3><span class="en">Consent &amp; confirmation</span><span class="ru">Согласие и подтверждение</span></h3>
+        </div>
+      </div>
+      <span class="guardian-badge"><span class="en">Children &amp; minors</span><span class="ru">Дети и несовершеннолетние</span></span>
+      <label class="agree guardian">
+        <input type="checkbox" id="guardianConsent">
+        <span>
+          <span class="en">I confirm that this service is suitable for adults and children alike. Where the person being scanned is under 18 years of age, use of this service confirms that their parent or legal guardian has given consent to the scan and to the processing of their health information.</span>
+          <span class="ru">Я подтверждаю, что сервис подходит как взрослым, так и детям. Если сканируемое лицо младше 18 лет, использование сервиса подтверждает, что его родитель или законный представитель дал согласие на сканирование и обработку сведений о его здоровье.</span>
+        </span>
+      </label>
+      <div class="field-msg" id="guardianMsg"><span class="en">Please confirm the children/minors statement to continue.</span><span class="ru">Подтвердите согласие для детей/несовершеннолетних, чтобы продолжить.</span></div>
+
+      <label class="agree" style="margin-top:12px">
+        <input type="checkbox" id="agree">
+        <span>
+          <span class="en">I have read and agree to the Privacy Policy and Terms, and I consent to the processing of the health information I provided.</span>
+          <span class="ru">Я прочитал(а) и согласен(на) с Политикой конфиденциальности и Условиями, и даю согласие на обработку указанных сведений о здоровье.</span>
+        </span>
+      </label>
+      <div id="termsMsg" class="msg"><span class="en">Please accept the terms to continue.</span><span class="ru">Пожалуйста, примите условия, чтобы продолжить.</span></div>
+
+      <div class="consent-actions">
+        <a class="btn is-disabled" id="openBtn" href="#" onclick="return openScanner(event)"><span class="en">Open the scanner</span><span class="ru">Открыть сканер</span></a>
+        <p class="small"><span class="en">If the button does nothing, open <b>footscanner.local/index.html</b> (or <b>10.42.0.1/index.html</b>) in your browser.</span><span class="ru">Если кнопка не работает, откройте <b>footscanner.local/index.html</b> (или <b>10.42.0.1/index.html</b>) в браузере.</span></p>
+        <button type="button" class="ctrl backlink" onclick="return showStep(1, event)"><span class="en">← Back</span><span class="ru">← Назад</span></button>
+      </div>
+    </div>
   </section>
 </main>
 
-<div class="review-bar" aria-label="Demo review feedback">
-  <span class="review-label">Demo review</span>
-  <a href="mailto:?subject=FootScaner%20demo%20review%20%E2%80%94%20Looks%20good&body=Demo%3A%20https%3A%2F%2Fyoussefhassanecoten-tech.github.io%2Fscannerfrontexp%2Fdemo%2F%0A%0AComments%3A%20">👍 Looks good</a>
-  <a href="mailto:?subject=FootScaner%20demo%20review%20%E2%80%94%20Needs%20changes&body=Demo%3A%20https%3A%2F%2Fyoussefhassanecoten-tech.github.io%2Fscannerfrontexp%2Fdemo%2F%0A%0AChanges%20needed%3A%20">👎 Needs changes</a>
-</div>
-
-
-
+<script>
+(function () {
+  try {
+    fetch("/api/v1/scan/authorize", { cache: "no-store" }).catch(function () {});
+  } catch (e) {}
+})();
+</script>
 <script>
 (function () {
   var root = document.documentElement;
@@ -340,6 +613,12 @@
     langRu.classList.toggle("active", lang === "ru");
     langEn.setAttribute("aria-pressed", lang === "en" ? "true" : "false");
     langRu.setAttribute("aria-pressed", lang === "ru" ? "true" : "false");
+    Array.prototype.slice.call(document.querySelectorAll("select option[data-en]")).forEach(function (o) {
+      o.textContent = lang === "en" ? o.getAttribute("data-en") : o.getAttribute("data-ru");
+    });
+    Array.prototype.slice.call(document.querySelectorAll("[data-en-placeholder]")).forEach(function (el) {
+      el.setAttribute("placeholder", lang === "en" ? el.getAttribute("data-en-placeholder") : el.getAttribute("data-ru-placeholder"));
+    });
   }
 
   function setTheme(dark) {
@@ -361,24 +640,84 @@
   var otherCb = document.querySelector('input.cond[value="other"]');
   var otherWrap = document.getElementById("otherWrap");
   var agree = document.getElementById("agree");
+  var guardian = document.getElementById("guardianConsent");
   var btn = document.getElementById("openBtn");
   var termsMsg = document.getElementById("termsMsg");
   var condMsg = document.getElementById("condMsg");
+  var guardianMsg = document.getElementById("guardianMsg");
+  var ageInput = document.getElementById("ageInput");
+  var ageField = document.getElementById("ageField");
+  var ageMsg = document.getElementById("ageMsg");
+  var minorHint = document.getElementById("ageHint");
+  var guardianCard = document.getElementById("guardianCard");
+  var buildField = document.getElementById("buildField");
+  var buildMsg = document.getElementById("buildMsg");
+  var shoeMsg = document.getElementById("shoeMsg");
+  var painMsg = document.getElementById("painMsg");
+  var flagsMsg = document.getElementById("flagsMsg");
+  var footwearCard = document.getElementById("footwearCard");
+  var safetyCard = document.getElementById("safetyCard");
+  var orthoticType = document.getElementById("orthoticType");
+  var orthoticAge = document.getElementById("orthoticAge");
+  var triedSubmit = false;
 
   function anyCond() { return conds.some(function (c) { return c.checked; }); }
-
+  function radioVal(name) {
+    var el = document.querySelector('input[name="' + name + '"]:checked');
+    return el ? el.value : "";
+  }
+  function checkedVals(sel) {
+    return Array.prototype.slice.call(document.querySelectorAll(sel + ":checked")).map(function (c) { return c.value; });
+  }
+  function validAge() {
+    var n = parseInt(ageInput.value, 10);
+    return !isNaN(n) && n >= 1 && n <= 120;
+  }
+  function ageIsMinor() {
+    var n = parseInt(ageInput.value, 10);
+    return validAge() && n < 18;
+  }
+  function valid() {
+    return validAge() && !!radioVal("body_build") && !!radioVal("shoe_type") &&
+      checkedVals("input.pain").length > 0 && checkedVals("input.flag").length > 0 &&
+      anyCond() && !!guardian && guardian.checked && agree.checked;
+  }
   function sync() {
-    var ok = agree.checked && anyCond();
+    var ok = valid();
     if (ok) {
-      btn.setAttribute("href", "../index.html?demo");
+      btn.setAttribute("href", fsAppUrl());
       btn.classList.remove("is-disabled");
     } else {
       btn.setAttribute("href", "#");
       btn.classList.add("is-disabled");
     }
     otherWrap.style.display = (otherCb && otherCb.checked) ? "block" : "none";
-    if (agree.checked) termsMsg.style.display = "none";
-    if (anyCond()) condMsg.style.display = "none";
+    var minor = ageIsMinor();
+    if (minorHint) minorHint.classList.toggle("show", minor);
+    if (guardianCard) guardianCard.classList.toggle("minor-active", minor);
+    if (orthoticType && orthoticAge) {
+      var using = orthoticType.value !== "none";
+      orthoticAge.disabled = !using;
+      if (!using) orthoticAge.value = "not_applicable";
+      else if (orthoticAge.value === "not_applicable") orthoticAge.value = "under_6m";
+    }
+    if (triedSubmit) {
+      ageField.classList.toggle("invalid", !validAge());
+      ageMsg.style.display = !validAge() ? "block" : "none";
+      buildField.classList.toggle("invalid", !radioVal("body_build"));
+      buildMsg.style.display = !radioVal("body_build") ? "block" : "none";
+      shoeMsg.style.display = !radioVal("shoe_type") ? "block" : "none";
+      painMsg.style.display = checkedVals("input.pain").length ? "none" : "block";
+      flagsMsg.style.display = checkedVals("input.flag").length ? "none" : "block";
+      condMsg.style.display = anyCond() ? "none" : "block";
+      termsMsg.style.display = agree.checked ? "none" : "block";
+      guardianMsg.style.display = (guardian && guardian.checked) ? "none" : "block";
+    } else {
+      ageField.classList.remove("invalid"); ageMsg.style.display = "none";
+      buildField.classList.remove("invalid"); buildMsg.style.display = "none";
+      shoeMsg.style.display = "none"; painMsg.style.display = "none"; flagsMsg.style.display = "none";
+      condMsg.style.display = "none"; termsMsg.style.display = "none"; guardianMsg.style.display = "none";
+    }
   }
 
   conds.forEach(function (c) {
@@ -391,46 +730,317 @@
       sync();
     });
   });
+  function bindExclusive(sel, noneValue) {
+    var boxes = Array.prototype.slice.call(document.querySelectorAll(sel));
+    var none = boxes.filter(function (c) { return c.value === noneValue; })[0];
+    boxes.forEach(function (c) {
+      c.addEventListener("change", function () {
+        if (c.value === noneValue && c.checked) {
+          boxes.forEach(function (o) { if (o !== c) o.checked = false; });
+        } else if (c.value !== noneValue && c.checked && none) {
+          none.checked = false;
+        }
+        sync();
+      });
+    });
+  }
+  bindExclusive("input.pain", "none");
+  bindExclusive("input.flag", "none");
+
+  Array.prototype.slice.call(document.querySelectorAll(".choice-card input, .age-stepper input")).forEach(function (el) {
+    el.addEventListener("change", sync);
+    el.addEventListener("input", sync);
+  });
+  Array.prototype.slice.call(document.querySelectorAll("[data-age-step]")).forEach(function (b) {
+    b.addEventListener("click", function () {
+      var n = parseInt(ageInput.value, 10);
+      if (isNaN(n)) n = 30;
+      n = Math.max(1, Math.min(120, n + parseInt(b.getAttribute("data-age-step"), 10)));
+      ageInput.value = String(n);
+      sync();
+    });
+  });
   agree.addEventListener("change", sync);
+  if (guardian) guardian.addEventListener("change", sync);
   if (otherCb) otherCb.addEventListener("change", sync);
+  if (orthoticType) orthoticType.addEventListener("change", sync);
+  if (orthoticAge) orthoticAge.addEventListener("change", sync);
   sync();
 })();
 
 function showStep(n, e) {
   if (e) e.preventDefault();
+  var s0 = document.getElementById("welcome");
   var s1 = document.getElementById("step1");
   var s2 = document.getElementById("step2");
   if (!s1 || !s2) return false;
+  if (s0) s0.hidden = n !== 0;
   s1.hidden = n !== 1;
   s2.hidden = n !== 2;
   try { window.scrollTo(0, 0); } catch (err) {}
   return false;
 }
 
-function openScanner(e) {
-  var agree = document.getElementById("agree");
-  var conds = Array.prototype.slice.call(document.querySelectorAll("input.cond"));
-  var any = conds.some(function (c) { return c.checked; });
-  if (!agree.checked || !any) {
-    if (e) e.preventDefault();
-    document.getElementById("termsMsg").style.display = agree.checked ? "none" : "block";
-    document.getElementById("condMsg").style.display = any ? "none" : "block";
-    if (!any) {
-      var f = document.getElementById("conditions");
-      if (f) f.scrollIntoView({ behavior: "smooth", block: "center" });
+var FS_TUTORIAL_KEY = "footscaner.tutorial.done.v1";
+var FS_DEVICE_KEY = "footscaner.device.id.v1";
+
+function fsDeviceId() {
+  try {
+    var id = localStorage.getItem(FS_DEVICE_KEY);
+    if (id) return id;
+    id = (window.crypto && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : "dev-" + Date.now() + "-" + Math.random().toString(36).slice(2, 10);
+    localStorage.setItem(FS_DEVICE_KEY, id);
+    return id;
+  } catch (e) { return "dev-unknown"; }
+}
+
+function fsClearDemoState() {
+  try {
+    var raw = localStorage.getItem("footscaner.scan.job.state.v1");
+    if (raw && raw.indexOf("demo-scan-7s") >= 0) localStorage.removeItem("footscaner.scan.job.state.v1");
+  } catch (e) {}
+}
+
+function fsTutorialDone(device, done) {
+  try {
+    fetch("/api/v1/scan/tutorial", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ device_id: device || "", done: !!done }),
+      cache: "no-store", keepalive: true
+    }).catch(function () {});
+  } catch (e) {}
+}
+
+function startTutorial(e) {
+  if (e) e.preventDefault();
+  var device = fsDeviceId();
+  try { localStorage.setItem("footscaner.tutorial.started.v1", "1"); } catch (err) {}
+  window.location.href = "/index.html?tutorial=1&demo=1&device=" + encodeURIComponent(device);
+  return false;
+}
+
+function skipTutorial(e) {
+  if (e) e.preventDefault();
+  var device = fsDeviceId();
+  try { localStorage.setItem(FS_TUTORIAL_KEY, "1"); } catch (err) {}
+  fsClearDemoState();
+  fsTutorialDone(device, true);
+  showStep(1);
+  return false;
+}
+
+(function initTutorialStep() {
+  var done = false;
+  var deviceParam = "";
+  try {
+    var params = new URLSearchParams(window.location.search);
+    deviceParam = params.get("device") || "";
+    if (params.get("step") === "2") { showStep(2); return; }
+    if (params.get("step") === "1") { showStep(1); return; }
+    if (params.get("tutorial") === "done") {
+      done = true;
+      try { localStorage.setItem(FS_TUTORIAL_KEY, "1"); } catch (e) {}
+      fsTutorialDone(deviceParam || fsDeviceId(), true);
+      try { history.replaceState(null, "", window.location.pathname + window.location.hash); } catch (e) {}
     }
+  } catch (e) {}
+  var device = deviceParam || fsDeviceId();
+  if (done) { fsClearDemoState(); showStep(1); return; }
+  showStep(0);
+  try {
+    fetch("/api/v1/scan/tutorial?device_id=" + encodeURIComponent(device), { cache: "no-store" })
+      .then(function (r) { return r.json(); }).then(function (data) {
+        if (data && data.done) {
+          try { localStorage.setItem(FS_TUTORIAL_KEY, "1"); } catch (e) {}
+          fsClearDemoState();
+          showStep(1);
+        }
+      }).catch(function () {});
+  } catch (e) {}
+})();
+
+function fsAppUrl() {
+  var path = "/index.html";
+  var ua = navigator.userAgent || "";
+  if (/Android/i.test(ua)) {
+    var host = location.host || "10.42.0.1";
+    var fallback = location.protocol + "//" + host + path;
+    return "intent://" + host + path +
+      "#Intent;scheme=" + location.protocol.replace(":", "") +
+      ";action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE" +
+      ";S.browser_fallback_url=" + encodeURIComponent(fallback) + ";end";
+  }
+  return path;
+}
+
+function fsReadIntake() {
+  var ageValue = parseInt(document.getElementById("ageInput").value, 10);
+  var body = document.querySelector('input[name="body_build"]:checked');
+  var shoe = document.querySelector('input[name="shoe_type"]:checked');
+  var guardian = document.getElementById("guardianConsent");
+  var other = document.getElementById("otherText");
+  var orthoticType = document.getElementById("orthoticType");
+  var orthoticAge = document.getElementById("orthoticAge");
+  return {
+    conditions: Array.prototype.slice.call(document.querySelectorAll("input.cond:checked")).map(function (c) { return c.value; }),
+    other_text: other ? other.value.trim() : "",
+    lang: document.documentElement.lang === "en" ? "en" : "ru",
+    age: isNaN(ageValue) ? null : ageValue,
+    body_build: body ? body.value : null,
+    shoe_type: shoe ? shoe.value : null,
+    pain_locations: Array.prototype.slice.call(document.querySelectorAll("input.pain:checked")).map(function (c) { return c.value; }),
+    safety_flags: Array.prototype.slice.call(document.querySelectorAll("input.flag:checked")).map(function (c) { return c.value; }),
+    orthotic_type: orthoticType ? orthoticType.value : "none",
+    orthotic_age: orthoticAge ? orthoticAge.value : "not_applicable",
+    guardian_consent: !!(guardian && guardian.checked)
+  };
+}
+
+function submitIntake() {
+  try {
+    var payload = JSON.stringify(fsReadIntake());
+    if (navigator.sendBeacon) {
+      var blob = new Blob([payload], { type: "application/json" });
+      if (navigator.sendBeacon("/api/v1/scan/intake", blob)) return;
+    }
+    fetch("/api/v1/scan/intake", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: payload,
+      cache: "no-store", keepalive: true
+    }).catch(function () {});
+  } catch (err) {}
+}
+
+function openScanner(e) {
+  var ageField = document.getElementById("ageField");
+  var ageInput = document.getElementById("ageInput");
+  var ageMsg = document.getElementById("ageMsg");
+  var buildField = document.getElementById("buildField");
+  var buildMsg = document.getElementById("buildMsg");
+  var shoeMsg = document.getElementById("shoeMsg");
+  var painMsg = document.getElementById("painMsg");
+  var flagsMsg = document.getElementById("flagsMsg");
+  var condMsg = document.getElementById("condMsg");
+  var termsMsg = document.getElementById("termsMsg");
+  var guardianMsg = document.getElementById("guardianMsg");
+  var agree = document.getElementById("agree");
+  var guardian = document.getElementById("guardianConsent");
+  var n = parseInt(ageInput.value, 10);
+  var validAge = !isNaN(n) && n >= 1 && n <= 120;
+  var body = document.querySelector('input[name="body_build"]:checked');
+  var shoe = document.querySelector('input[name="shoe_type"]:checked');
+  var anyCond = Array.prototype.slice.call(document.querySelectorAll("input.cond")).some(function (c) { return c.checked; });
+  var anyPain = document.querySelectorAll("input.pain:checked").length > 0;
+  var anyFlag = document.querySelectorAll("input.flag:checked").length > 0;
+  // switch the closure's validation display on by toggling the disabled button state manually
+  if (!(validAge && body && shoe && anyPain && anyFlag && anyCond && guardian && guardian.checked && agree.checked)) {
+    if (e) e.preventDefault();
+    document.getElementById("ageField").classList.toggle("invalid", !validAge);
+    ageMsg.style.display = validAge ? "none" : "block";
+    document.getElementById("buildField").classList.toggle("invalid", !body);
+    buildMsg.style.display = body ? "none" : "block";
+    shoeMsg.style.display = shoe ? "none" : "block";
+    painMsg.style.display = anyPain ? "none" : "block";
+    flagsMsg.style.display = anyFlag ? "none" : "block";
+    condMsg.style.display = anyCond ? "none" : "block";
+    termsMsg.style.display = agree.checked ? "none" : "block";
+    guardianMsg.style.display = (guardian && guardian.checked) ? "none" : "block";
+    var firstBad = !validAge ? "ageField" : !body ? "buildField" : !shoe ? "footwearCard" : !anyPain ? "footwearCard" : !anyFlag ? "safetyCard" : !anyCond ? "conditions" : !guardian || !guardian.checked ? "guardianCard" : "guardianCard";
+    var el = document.getElementById(firstBad);
+    if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "center" });
     return false;
   }
-  try { localStorage.removeItem("footscaner.scan.job.state.v1"); } catch (err) {}
+  submitIntake();
+  try { fetch("/api/v1/scan/authorize", { cache: "no-store", keepalive: true }).catch(function () {}); } catch (err) {}
   var open = document.getElementById("openBtn");
-  if (open && open.getAttribute("href") === "../index.html?demo") {
-    // Let the real link navigation proceed so the iOS captive-portal browser
-    // can hand it to Safari instead of a script-driven location change.
+  var target = fsAppUrl();
+  if (open) {
+    open.setAttribute("href", target);
     return true;
   }
-  window.location.href = "../index.html?demo";
+  window.location.href = target;
   return false;
 }
 </script>
+
+<style>
+  body { padding-bottom: 78px; }
+  #step1 { min-height: calc(100vh - 188px) !important; }
+  #step1 .terms { max-height: calc(100vh - 345px) !important; }
+  @supports (height: 100dvh) {
+    #step1 { min-height: calc(100dvh - 188px) !important; }
+    #step1 .terms { max-height: calc(100dvh - 345px) !important; }
+  }
+  .fs-demo-bar { position: fixed; left: 8px; right: 8px; bottom: 8px; z-index: 9999;
+    display: flex; gap: 7px; align-items: center; justify-content: flex-start; flex-wrap: nowrap;
+    overflow-x: auto; scrollbar-width: none; padding: 2px; pointer-events: none; }
+  .fs-demo-bar::-webkit-scrollbar { display: none; }
+  .fs-demo-bar > * { pointer-events: auto; flex: 0 0 auto; }
+  .fs-demo-chip { display: inline-flex; align-items: center; gap: 5px; text-decoration: none;
+    border: 1px solid var(--border); background: var(--panel); color: var(--text);
+    border-radius: 999px; padding: 8px 11px; font: 700 11px/1 system-ui, -apple-system, sans-serif;
+    cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,.28); white-space: nowrap; }
+  .fs-demo-chip.primary { background: linear-gradient(180deg, var(--accent), var(--accent2));
+    color: var(--btnfg); border-color: transparent; }
+</style>
+<div class="fs-demo-bar">
+  <button type="button" class="fs-demo-chip primary" id="fsDemoFill">
+    <span class="en">Fill sample answers</span><span class="ru">Заполнить пример</span>
+  </button>
+  <a class="fs-demo-chip" href="../report_ru.html" target="_blank" rel="noreferrer">
+    <span class="en">Report RU</span><span class="ru">Отчёт RU</span>
+  </a>
+  <a class="fs-demo-chip" href="../report_en.html" target="_blank" rel="noreferrer">
+    <span class="en">Report EN</span><span class="ru">Отчёт EN</span>
+  </a>
+  <a class="fs-demo-chip" href="../previews/split_flatfoot.html?lang=ru" id="fsDemoPreview" target="_blank" rel="noreferrer">
+    <span class="en">Split reference previews</span><span class="ru">Превью раздельного эталона</span>
+  </a>
+  <a class="fs-demo-chip" href="../index.html?demo=1">
+    <span class="en">Scanner demo</span><span class="ru">Демо сканера</span>
+  </a>
+</div>
+<script>
+(function(){
+  window.fsAppUrl = function(){ return "../index.html?demo=1"; };
+  window.startTutorial = function(e){
+    if (e) e.preventDefault();
+    try { localStorage.setItem("footscaner.tutorial.started.v1", "1"); } catch (err) {}
+    window.location.href = "../index.html?tutorial=1&demo=1";
+    return false;
+  };
+  window.submitIntake = function(){
+    try { localStorage.setItem("fs-demo-intake", JSON.stringify(fsReadIntake())); } catch (e) {}
+  };
+  var btn=document.getElementById("fsDemoFill");
+  function fire(el,ev){ if(el){ el.dispatchEvent(new Event(ev||"change",{bubbles:true})); } }
+  function radio(name,value){ var el=document.querySelector('input[name="'+name+'"][value="'+value+'"]'); if(el){ el.checked=true; fire(el,"change"); } }
+  function check(sel,value,on){ var el=document.querySelector(sel+'[value="'+value+'"]'); if(el){ el.checked=on!==false; fire(el,"change"); } }
+  if(btn){
+    btn.addEventListener("click",function(){
+      try{ if(typeof showStep==="function") showStep(2); }catch(e){}
+      var age=document.getElementById("ageInput");
+      if(age){ age.value="35"; fire(age,"input"); fire(age,"change"); }
+      radio("body_build","female");
+      radio("shoe_type","closed");
+      ["forefoot","heel"].forEach(function(v){ check("input.pain",v,true); });
+      ["flat","bunion","swelling"].forEach(function(v){ check("input.cond",v,true); });
+      check("input.flag","none",true);
+      var ot=document.getElementById("orthoticType"); if(ot){ ot.value="none"; fire(ot,"change"); }
+      var oa=document.getElementById("orthoticAge"); if(oa){ oa.value="not_applicable"; fire(oa,"change"); }
+      var g=document.getElementById("guardianConsent"); if(g){ g.checked=true; fire(g,"change"); }
+      var a=document.getElementById("agree"); if(a){ a.checked=true; fire(a,"change"); }
+      try{ window.scrollTo(0,0); }catch(e){}
+    });
+  }
+  var prev=document.getElementById("fsDemoPreview");
+  if(prev){ prev.addEventListener("click",function(){ prev.setAttribute("href","../previews/split_flatfoot.html?lang="+(document.documentElement.lang==="en"?"en":"ru")); }); }
+})();
+</script>
+
 </body>
 </html>
