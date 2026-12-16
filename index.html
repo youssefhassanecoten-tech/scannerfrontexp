@@ -1600,44 +1600,44 @@ html, body, #root, .app-shell, .app-main-layout, .app-main-content,
       focus: ".scan-rec-btn",
       en: {
         title: "Recommendations",
-        text: "This button opens product suggestions based on the scan and questionnaire. Low-risk routine items appear first without a section heading; framed, corrective or condition-dependent items appear below under Based on clinician advice. In the live scanner links open the shop; in this demo they show a notice.",
+        text: "This button opens product suggestions based on the scan and questionnaire. The standard section starts directly with matched category cards and no section heading; each card features its top pick and AI match percentage. Framed, corrective or condition-dependent categories appear below under Based on clinician advice. In the live scanner product links open the shop; in this demo they show a notice.",
         go: "Open recommendations"
       },
       ru: {
         title: "Рекомендации",
-        text: "Эта кнопка открывает подбор товаров по результату скана и ответам анкеты. Низкорисковые стандартные позиции идут первыми без заголовка раздела; каркасные, корригирующие и зависящие от состояний товары — ниже, в разделе «С учётом рекомендаций специалиста». В настоящем сканере ссылки открывают магазин; в демо показывается уведомление.",
+        text: "Эта кнопка открывает подбор товаров по результату скана и ответам анкеты. Стандартный раздел начинается сразу с карточек категорий без заголовка; в каждой карточке — лучший товар и процент совпадения ИИ. Каркасные, корригирующие и зависящие от состояний категории идут ниже, в разделе «С учётом рекомендаций специалиста». В настоящем сканере ссылки ведут в магазин; в демо показывается уведомление.",
         go: "Открыть рекомендации"
       }
     },
     {
       action: "recBack",
-      sel: [".rec-back"],
-      focus: ".rec-back",
+      sel: [".rec2-back-btn"],
+      focus: ".rec2-back-btn",
       block: "center",
       en: {
         title: "Back to the result",
         text: "This arrow returns from Recommendations to the result page. The result is kept; you can download it or open the enlarged scan again.",
-        go: "Next: product cards"
+        go: "Next: categories"
       },
       ru: {
         title: "Назад к результату",
         text: "Эта стрелка возвращает из рекомендаций на страницу результата. Результат сохраняется; его можно скачать или снова открыть увеличенный скан.",
-        go: "Далее: карточки товаров"
+        go: "Далее: категории"
       }
     },
     {
       action: "recGrid",
-      sel: [".rec-grid .rec-row:nth-child(-n+3)"],
-      focus: ".rec-grid .rec-row:nth-child(1)",
+      sel: [".rec2-standard .rec2-cat:nth-child(-n+2)"],
+      focus: ".rec2-standard .rec2-cat:nth-child(1)",
       block: "center",
       en: {
-        title: "Product cards and variants",
-        text: "Each card shows the number, category, product name, description, a caution when needed and a View product link. Cards marked Variant are additional options for the measured grade; they never replace the main picks. Standard cards are low-risk, while the clinician section contains framed, corrective or condition-dependent products that should be confirmed with a specialist.",
+        title: "Categories and AI match",
+        text: "Each category card shows the number of products, the title, a confidence ring for its top pick and the best product with a short description of how it differs. Open a category to see all relevant products ranked strongest match first, with percentages, factor bars, cautions and product links. Cards marked Variant are additional options; clinician categories appear only in the Based on clinician advice section.",
         go: "Finish the tour"
       },
       ru: {
-        title: "Карточки товаров и варианты",
-        text: "Каждая карточка показывает номер, категорию, название товара, описание, предостережение при необходимости и ссылку «Смотреть товар». Карточки с меткой «Вариант» — дополнительные опции для определённой степени; они не заменяют основные рекомендации. Стандартные карточки низкорисковые, а в клиническом разделе собраны каркасные, корригирующие и зависящие от состояний товары, которые стоит подтвердить у специалиста.",
+        title: "Категории и совпадение ИИ",
+        text: "Карточка категории показывает количество товаров, название, кольцо уверенности для лучшего выбора и сам товар с кратким описанием отличий. Нажмите на категорию, чтобы открыть страницу, где все подходящие товары отсортированы по силе совпадения: проценты, шкалы факторов, предостережения и ссылки на товары. Метка «Вариант» отмечает дополнительные опции; клинические категории показываются только в разделе «С учётом рекомендаций специалиста».",
         go: "Завершить обучение"
       }
     },
