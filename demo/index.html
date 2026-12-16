@@ -283,6 +283,18 @@
   .consent-actions{margin-top:12px;}
   .consent-actions .btn{width:100%;justify-content:center;}
   .consent-actions .small{margin:9px 0 4px;}
+  .metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:2px;}
+  .metric-input{display:flex;flex-direction:column;gap:6px;min-width:0;}
+  .metric-cap{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);}
+  .metric-box{display:flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:14px;background:var(--panel);padding:8px 11px;}
+  .metric-box input{flex:1;min-width:0;width:100%;border:0;outline:0;background:transparent;color:var(--text);font:800 18px/1.2 system-ui,-apple-system,sans-serif;}
+  .metric-unit{font-size:12px;font-weight:800;color:var(--dim);flex:0 0 auto;}
+  .fat-grid{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px;}
+  .fat-card{position:relative;cursor:pointer;flex:1 1 120px;min-width:0;}
+  .fat-card input{position:absolute;opacity:0;pointer-events:none;}
+  .fat-card>span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:42px;padding:7px 8px;border:1px solid var(--border);border-radius:12px;background:var(--panel);font-size:11.5px;font-weight:700;line-height:1.25;color:var(--text);transition:border-color .12s,background .12s;}
+  .fat-card input:checked+span{border-color:var(--accent);background:var(--focus);color:var(--accent);box-shadow:0 0 0 1px var(--accent);}
+  .metric-box:focus-within{border-color:var(--accent);box-shadow:0 0 0 2px var(--focus);}
 </style>
 <link rel="icon" href="../favicon.ico" />
 <script id="fs-gh-portal-shim">
@@ -426,6 +438,29 @@
           </div>
           <p class="field-hint"><span class="en">Choose the option that best reflects your build; this only helps match product lines and sizing.</span><span class="ru">Выберите вариант, который лучше всего отражает ваше телосложение; это помогает подобрать линейку товаров и размер.</span></p>
           <div class="field-msg" id="buildMsg"><span class="en">Please choose a body build option.</span><span class="ru">Пожалуйста, выберите вариант телосложения.</span></div>
+        </div>
+        <div class="field" id="metricsField">
+          <span class="field-label"><span class="en">Weight, height &amp; fat state</span><span class="ru">Вес, рост и жировая масса</span></span>
+          <div class="metric-grid">
+            <label class="metric-input" for="weightInput">
+              <span class="metric-cap"><span class="en">Weight</span><span class="ru">Вес</span></span>
+              <span class="metric-box"><input id="weightInput" type="number" inputmode="numeric" min="20" max="350" placeholder="—"><span class="metric-unit"><span class="en">kg</span><span class="ru">кг</span></span></span>
+            </label>
+            <label class="metric-input" for="heightInput">
+              <span class="metric-cap"><span class="en">Height</span><span class="ru">Рост</span></span>
+              <span class="metric-box"><input id="heightInput" type="number" inputmode="numeric" min="80" max="250" placeholder="—"><span class="metric-unit"><span class="en">cm</span><span class="ru">см</span></span></span>
+            </label>
+          </div>
+          <span class="field-label" style="margin-top:12px"><span class="en">Fat state</span><span class="ru">Жировая масса</span></span>
+          <div class="fat-grid" id="fatState">
+            <label class="fat-card"><input type="radio" name="fat_state" value="very_lean"><span><span class="en">Very lean</span><span class="ru">Очень худощавое</span></span></label>
+            <label class="fat-card"><input type="radio" name="fat_state" value="lean"><span><span class="en">Lean</span><span class="ru">Худощавое</span></span></label>
+            <label class="fat-card"><input type="radio" name="fat_state" value="average"><span><span class="en">Average</span><span class="ru">Среднее</span></span></label>
+            <label class="fat-card"><input type="radio" name="fat_state" value="overweight"><span><span class="en">Fuller / overweight</span><span class="ru">Полное</span></span></label>
+            <label class="fat-card"><input type="radio" name="fat_state" value="high"><span><span class="en">High body fat</span><span class="ru">С выраженным избытком жира</span></span></label>
+          </div>
+          <p class="field-hint"><span class="en">Used only to estimate load on feet, joints and spine and to suggest suitable support products.</span><span class="ru">Используются только для оценки нагрузки на стопы, суставы и позвоночник и подбора подходящих поддерживающих товаров.</span></p>
+          <div class="field-msg" id="metricsMsg"><span class="en">Enter weight (20–350 kg), height (80–250 cm) and choose a fat state option.</span><span class="ru">Укажите вес (20–350 кг), рост (80–250 см) и выберите вариант жировой массы.</span></div>
         </div>
       </div>
     </div>
@@ -676,12 +711,22 @@
     var n = parseInt(ageInput.value, 10);
     return !isNaN(n) && n >= 1 && n <= 120;
   }
+  function validWeight() {
+    var el = document.getElementById("weightInput");
+    var n = el ? parseInt(el.value, 10) : NaN;
+    return !isNaN(n) && n >= 20 && n <= 350;
+  }
+  function validHeight() {
+    var el = document.getElementById("heightInput");
+    var n = el ? parseInt(el.value, 10) : NaN;
+    return !isNaN(n) && n >= 80 && n <= 250;
+  }
   function ageIsMinor() {
     var n = parseInt(ageInput.value, 10);
     return validAge() && n < 18;
   }
   function valid() {
-    return validAge() && !!radioVal("body_build") && !!radioVal("shoe_type") &&
+    return validAge() && validWeight() && validHeight() && !!radioVal("body_build") && !!radioVal("fat_state") && !!radioVal("shoe_type") &&
       checkedVals("input.pain").length > 0 && checkedVals("input.flag").length > 0 &&
       anyCond() && (!ageIsMinor() || (!!guardian && guardian.checked)) && agree.checked;
   }
@@ -709,6 +754,11 @@
     if (triedSubmit) {
       ageField.classList.toggle("invalid", !validAge());
       ageMsg.style.display = !validAge() ? "block" : "none";
+      var metricsField = document.getElementById("metricsField");
+      var metricsMsg = document.getElementById("metricsMsg");
+      var metricsOk = validWeight() && validHeight() && !!radioVal("fat_state");
+      if (metricsField) metricsField.classList.toggle("invalid", !metricsOk);
+      if (metricsMsg) metricsMsg.style.display = metricsOk ? "none" : "block";
       buildField.classList.toggle("invalid", !radioVal("body_build"));
       buildMsg.style.display = !radioVal("body_build") ? "block" : "none";
       shoeMsg.style.display = !radioVal("shoe_type") ? "block" : "none";
@@ -719,6 +769,8 @@
       guardianMsg.style.display = (!minor || (guardian && guardian.checked)) ? "none" : "block";
     } else {
       ageField.classList.remove("invalid"); ageMsg.style.display = "none";
+      var mf = document.getElementById("metricsField"); var mm = document.getElementById("metricsMsg");
+      if (mf) mf.classList.remove("invalid"); if (mm) mm.style.display = "none";
       buildField.classList.remove("invalid"); buildMsg.style.display = "none";
       shoeMsg.style.display = "none"; painMsg.style.display = "none"; flagsMsg.style.display = "none";
       condMsg.style.display = "none"; termsMsg.style.display = "none"; guardianMsg.style.display = "none";
@@ -752,7 +804,7 @@
   bindExclusive("input.pain", "none");
   bindExclusive("input.flag", "none");
 
-  Array.prototype.slice.call(document.querySelectorAll(".choice-card input, .age-stepper input")).forEach(function (el) {
+  Array.prototype.slice.call(document.querySelectorAll(".choice-card input, .age-stepper input, .fat-card input, .metric-box input")).forEach(function (el) {
     el.addEventListener("change", sync);
     el.addEventListener("input", sync);
   });
@@ -893,11 +945,19 @@ function fsReadIntake() {
   var other = document.getElementById("otherText");
   var orthoticType = document.getElementById("orthoticType");
   var orthoticAge = document.getElementById("orthoticAge");
+  var weightEl = document.getElementById("weightInput");
+  var heightEl = document.getElementById("heightInput");
+  var weightValue = weightEl ? parseInt(weightEl.value, 10) : NaN;
+  var heightValue = heightEl ? parseInt(heightEl.value, 10) : NaN;
+  var fatEl = document.querySelector('input[name="fat_state"]:checked');
   return {
     conditions: Array.prototype.slice.call(document.querySelectorAll("input.cond:checked")).map(function (c) { return c.value; }),
     other_text: other ? other.value.trim() : "",
     lang: document.documentElement.lang === "en" ? "en" : "ru",
     age: isNaN(ageValue) ? null : ageValue,
+    weight_kg: isNaN(weightValue) ? null : weightValue,
+    height_cm: isNaN(heightValue) ? null : heightValue,
+    fat_state: fatEl ? fatEl.value : null,
     body_build: body ? body.value : null,
     shoe_type: shoe ? shoe.value : null,
     pain_locations: Array.prototype.slice.call(document.querySelectorAll("input.pain:checked")).map(function (c) { return c.value; }),
@@ -941,16 +1001,28 @@ function openScanner(e) {
   var n = parseInt(ageInput.value, 10);
   var validAge = !isNaN(n) && n >= 1 && n <= 120;
   var needsGuardian = validAge && n < 18;
+  var wInput = document.getElementById("weightInput");
+  var hInput = document.getElementById("heightInput");
+  var wVal = wInput ? parseInt(wInput.value, 10) : NaN;
+  var hVal = hInput ? parseInt(hInput.value, 10) : NaN;
+  var validW = !isNaN(wVal) && wVal >= 20 && wVal <= 350;
+  var validH = !isNaN(hVal) && hVal >= 80 && hVal <= 250;
+  var fat = document.querySelector('input[name="fat_state"]:checked');
+  var metricsOk = validW && validH && !!fat;
   var body = document.querySelector('input[name="body_build"]:checked');
   var shoe = document.querySelector('input[name="shoe_type"]:checked');
   var anyCond = Array.prototype.slice.call(document.querySelectorAll("input.cond")).some(function (c) { return c.checked; });
   var anyPain = document.querySelectorAll("input.pain:checked").length > 0;
   var anyFlag = document.querySelectorAll("input.flag:checked").length > 0;
   // switch the closure's validation display on by toggling the disabled button state manually
-  if (!(validAge && body && shoe && anyPain && anyFlag && anyCond && (!needsGuardian || (guardian && guardian.checked)) && agree.checked)) {
+  if (!(validAge && metricsOk && body && shoe && anyPain && anyFlag && anyCond && (!needsGuardian || (guardian && guardian.checked)) && agree.checked)) {
     if (e) e.preventDefault();
     document.getElementById("ageField").classList.toggle("invalid", !validAge);
     ageMsg.style.display = validAge ? "none" : "block";
+    var mField = document.getElementById("metricsField");
+    var mMsg = document.getElementById("metricsMsg");
+    if (mField) mField.classList.toggle("invalid", !metricsOk);
+    if (mMsg) mMsg.style.display = metricsOk ? "none" : "block";
     document.getElementById("buildField").classList.toggle("invalid", !body);
     buildMsg.style.display = body ? "none" : "block";
     shoeMsg.style.display = shoe ? "none" : "block";
@@ -959,7 +1031,7 @@ function openScanner(e) {
     condMsg.style.display = anyCond ? "none" : "block";
     termsMsg.style.display = agree.checked ? "none" : "block";
     guardianMsg.style.display = (needsGuardian && !(guardian && guardian.checked)) ? "block" : "none";
-    var firstBad = !validAge ? "ageField" : !body ? "buildField" : !shoe ? "footwearCard" : !anyPain ? "footwearCard" : !anyFlag ? "safetyCard" : !anyCond ? "conditions" : (needsGuardian && !(guardian && guardian.checked)) ? "guardianCard" : "guardianCard";
+    var firstBad = !validAge ? "ageField" : !metricsOk ? "metricsField" : !body ? "buildField" : !shoe ? "footwearCard" : !anyPain ? "footwearCard" : !anyFlag ? "safetyCard" : !anyCond ? "conditions" : (needsGuardian && !(guardian && guardian.checked)) ? "guardianCard" : "guardianCard";
     var el = document.getElementById(firstBad);
     if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "center" });
     return false;
@@ -1035,6 +1107,9 @@ function openScanner(e) {
       try{ if(typeof showStep==="function") showStep(2); }catch(e){}
       var age=document.getElementById("ageInput");
       if(age){ age.value="35"; fire(age,"input"); fire(age,"change"); }
+      var w=document.getElementById("weightInput"); if(w){ w.value="82"; fire(w,"input"); fire(w,"change"); }
+      var h=document.getElementById("heightInput"); if(h){ h.value="172"; fire(h,"input"); fire(h,"change"); }
+      radio("fat_state","overweight");
       radio("body_build","female");
       radio("shoe_type","closed");
       ["forefoot","heel"].forEach(function(v){ check("input.pain",v,true); });
