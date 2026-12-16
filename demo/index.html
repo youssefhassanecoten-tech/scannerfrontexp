@@ -754,7 +754,11 @@
   Array.prototype.slice.call(document.querySelectorAll("[data-age-step]")).forEach(function (b) {
     b.addEventListener("click", function () {
       var n = parseInt(ageInput.value, 10);
-      if (isNaN(n)) n = 30;
+      if (isNaN(n)) {
+        ageInput.value = "18";
+        sync();
+        return;
+      }
       n = Math.max(1, Math.min(120, n + parseInt(b.getAttribute("data-age-step"), 10)));
       ageInput.value = String(n);
       sync();
