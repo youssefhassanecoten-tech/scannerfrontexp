@@ -562,15 +562,17 @@
           <h3><span class="en">Consent &amp; confirmation</span><span class="ru">Согласие и подтверждение</span></h3>
         </div>
       </div>
-      <span class="guardian-badge"><span class="en">Children &amp; minors</span><span class="ru">Дети и несовершеннолетние</span></span>
-      <label class="agree guardian">
-        <input type="checkbox" id="guardianConsent">
-        <span>
-          <span class="en">I confirm that this service is suitable for adults and children alike. Where the person being scanned is under 18 years of age, use of this service confirms that their parent or legal guardian has given consent to the scan and to the processing of their health information.</span>
-          <span class="ru">Я подтверждаю, что сервис подходит как взрослым, так и детям. Если сканируемое лицо младше 18 лет, использование сервиса подтверждает, что его родитель или законный представитель дал согласие на сканирование и обработку сведений о его здоровье.</span>
-        </span>
-      </label>
-      <div class="field-msg" id="guardianMsg"><span class="en">Please confirm the children/minors statement to continue.</span><span class="ru">Подтвердите согласие для детей/несовершеннолетних, чтобы продолжить.</span></div>
+      <div id="guardianBlock" class="guardian-block" hidden>
+        <span class="guardian-badge"><span class="en">Children &amp; minors</span><span class="ru">Дети и несовершеннолетние</span></span>
+        <label class="agree guardian">
+          <input type="checkbox" id="guardianConsent">
+          <span>
+            <span class="en">I confirm that this service is suitable for adults and children alike. Where the person being scanned is under 18 years of age, use of this service confirms that their parent or legal guardian has given consent to the scan and to the processing of their health information.</span>
+            <span class="ru">Я подтверждаю, что сервис подходит как взрослым, так и детям. Если сканируемое лицо младше 18 лет, использование сервиса подтверждает, что его родитель или законный представитель дал согласие на сканирование и обработку сведений о его здоровье.</span>
+          </span>
+        </label>
+        <div class="field-msg" id="guardianMsg"><span class="en">Please confirm the children/minors statement to continue.</span><span class="ru">Подтвердите согласие для детей/несовершеннолетних, чтобы продолжить.</span></div>
+      </div>
 
       <label class="agree" style="margin-top:12px">
         <input type="checkbox" id="agree">
@@ -650,6 +652,7 @@
   var ageMsg = document.getElementById("ageMsg");
   var minorHint = document.getElementById("ageHint");
   var guardianCard = document.getElementById("guardianCard");
+  var guardianBlock = document.getElementById("guardianBlock");
   var buildField = document.getElementById("buildField");
   var buildMsg = document.getElementById("buildMsg");
   var shoeMsg = document.getElementById("shoeMsg");
@@ -680,7 +683,7 @@
   function valid() {
     return validAge() && !!radioVal("body_build") && !!radioVal("shoe_type") &&
       checkedVals("input.pain").length > 0 && checkedVals("input.flag").length > 0 &&
-      anyCond() && !!guardian && guardian.checked && agree.checked;
+      anyCond() && (!ageIsMinor() || (!!guardian && guardian.checked)) && agree.checked;
   }
   function sync() {
     var ok = valid();
@@ -693,6 +696,8 @@
     }
     otherWrap.style.display = (otherCb && otherCb.checked) ? "block" : "none";
     var minor = ageIsMinor();
+    if (guardianBlock) guardianBlock.hidden = !minor;
+    if (!minor && guardian && guardian.checked) guardian.checked = false;
     if (minorHint) minorHint.classList.toggle("show", minor);
     if (guardianCard) guardianCard.classList.toggle("minor-active", minor);
     if (orthoticType && orthoticAge) {
@@ -711,7 +716,7 @@
       flagsMsg.style.display = checkedVals("input.flag").length ? "none" : "block";
       condMsg.style.display = anyCond() ? "none" : "block";
       termsMsg.style.display = agree.checked ? "none" : "block";
-      guardianMsg.style.display = (guardian && guardian.checked) ? "none" : "block";
+      guardianMsg.style.display = (!minor || (guardian && guardian.checked)) ? "none" : "block";
     } else {
       ageField.classList.remove("invalid"); ageMsg.style.display = "none";
       buildField.classList.remove("invalid"); buildMsg.style.display = "none";
@@ -935,13 +940,14 @@ function openScanner(e) {
   var guardian = document.getElementById("guardianConsent");
   var n = parseInt(ageInput.value, 10);
   var validAge = !isNaN(n) && n >= 1 && n <= 120;
+  var needsGuardian = validAge && n < 18;
   var body = document.querySelector('input[name="body_build"]:checked');
   var shoe = document.querySelector('input[name="shoe_type"]:checked');
   var anyCond = Array.prototype.slice.call(document.querySelectorAll("input.cond")).some(function (c) { return c.checked; });
   var anyPain = document.querySelectorAll("input.pain:checked").length > 0;
   var anyFlag = document.querySelectorAll("input.flag:checked").length > 0;
   // switch the closure's validation display on by toggling the disabled button state manually
-  if (!(validAge && body && shoe && anyPain && anyFlag && anyCond && guardian && guardian.checked && agree.checked)) {
+  if (!(validAge && body && shoe && anyPain && anyFlag && anyCond && (!needsGuardian || (guardian && guardian.checked)) && agree.checked)) {
     if (e) e.preventDefault();
     document.getElementById("ageField").classList.toggle("invalid", !validAge);
     ageMsg.style.display = validAge ? "none" : "block";
@@ -952,8 +958,8 @@ function openScanner(e) {
     flagsMsg.style.display = anyFlag ? "none" : "block";
     condMsg.style.display = anyCond ? "none" : "block";
     termsMsg.style.display = agree.checked ? "none" : "block";
-    guardianMsg.style.display = (guardian && guardian.checked) ? "none" : "block";
-    var firstBad = !validAge ? "ageField" : !body ? "buildField" : !shoe ? "footwearCard" : !anyPain ? "footwearCard" : !anyFlag ? "safetyCard" : !anyCond ? "conditions" : !guardian || !guardian.checked ? "guardianCard" : "guardianCard";
+    guardianMsg.style.display = (needsGuardian && !(guardian && guardian.checked)) ? "block" : "none";
+    var firstBad = !validAge ? "ageField" : !body ? "buildField" : !shoe ? "footwearCard" : !anyPain ? "footwearCard" : !anyFlag ? "safetyCard" : !anyCond ? "conditions" : (needsGuardian && !(guardian && guardian.checked)) ? "guardianCard" : "guardianCard";
     var el = document.getElementById(firstBad);
     if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "center" });
     return false;
