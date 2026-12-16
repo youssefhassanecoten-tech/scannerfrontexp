@@ -449,7 +449,7 @@ function rae(){
     const clinician=Array.isArray(data.clinician)?data.clinician:[];
     const normalNotes=Array.isArray(data.normal_notes)?data.normal_notes:[];
     const clinicianNotes=Array.isArray(data.clinician_notes)?data.clinician_notes:[];
-    const hasClin=clinician.length>0||clinicianNotes.length>0;
+    const hasClin=clinician.length>0;
     const parts=[];
     parts.push(W.jsx("p",{className:"rec-lead",children:t?"Подобрано по результатам скана и ответам анкеты.":"Selected from your scan and your questionnaire answers."},"lead"));
     if(normal.length){
