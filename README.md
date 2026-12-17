@@ -14,6 +14,7 @@ The demo includes:
 - Two-section recommendations: routine low-risk products first, then **“Based on clinician advice”**
 - Grade-based insole **variants** (`Variant / Вариант` badge) and the **New client / Новый клиент** button in the sidebar
 - Static sample reports: specialist **[report_ru.html](report_ru.html)** / **[report_en.html](report_en.html)** and customer **[customer_report_ru.html](customer_report_ru.html)** / **[customer_report_en.html](customer_report_en.html)**
+- Footwear intake illustrations: **Twemoji** (CC-BY 4.0, https://github.com/jdecked/twemoji)
 
 Service-only settings are hidden in the demo. Product links are placeholders; recommendation samples use precomputed demo profiles so the page works without a backend.
 
