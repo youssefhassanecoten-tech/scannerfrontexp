@@ -295,11 +295,223 @@
   .fat-card>span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:42px;padding:7px 8px;border:1px solid var(--border);border-radius:12px;background:var(--panel);font-size:11.5px;font-weight:700;line-height:1.25;color:var(--text);transition:border-color .12s,background .12s;}
   .fat-card input:checked+span{border-color:var(--accent);background:var(--focus);color:var(--accent);box-shadow:0 0 0 1px var(--accent);}
   .metric-box:focus-within{border-color:var(--accent);box-shadow:0 0 0 2px var(--focus);}
+
+  /* ---------- Visual choice cards: body fat, shoes, discomfort zones, plain list ---------- */
+  .visual-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:9px 6px 8px;border:1px solid var(--border);border-radius:14px;background:var(--panel);color:var(--text);min-height:100%;transition:border-color .24s,background .24s,box-shadow .24s,transform .18s;}
+  .fat-card,.shoe-card,.zone-card{position:relative;min-width:0;cursor:pointer;display:block;}
+  .fat-card input,.shoe-card input,.zone-card input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none;}
+  .fat-card:hover .visual-card,.shoe-card:hover .visual-card,.zone-card:hover .visual-card{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 8px 18px rgba(111,78,24,.12);}
+  .fat-card input:checked+.visual-card,.shoe-card input:checked+.visual-card,.zone-card input:checked+.visual-card{border-color:var(--accent);background:rgba(230,197,137,.16);box-shadow:0 0 0 2px var(--focus);}
+  .fat-card input:focus-visible+.visual-card,.shoe-card input:focus-visible+.visual-card,.zone-card input:focus-visible+.visual-card{outline:2px solid var(--accent);outline-offset:2px;}
+  .visual-check{position:absolute;top:6px;right:6px;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--btnfg);font:800 10px/1 var(--font, system-ui);opacity:0;transform:scale(.6);transition:opacity .2s,transform .2s;}
+  .fat-card input:checked+.visual-card .visual-check,.shoe-card input:checked+.visual-card .visual-check,.zone-card input:checked+.visual-card .visual-check{opacity:1;transform:scale(1);}
+  .visual-label{font-size:10.5px;font-weight:800;line-height:1.22;color:var(--text);}
+  .visual-sub{font-size:9px;line-height:1.25;color:var(--dim);}
+  .visual-art{display:grid;place-items:center;height:64px;width:100%;color:var(--accent2);}
+  html[data-wp-theme="dark"] .visual-art{color:var(--accent);}
+  .body-svg{height:62px;width:auto;fill:rgba(230,197,137,.22);stroke:currentColor;stroke-width:2.1;stroke-linejoin:round;}
+  .body-svg .limb{fill:none;stroke-width:7.5;stroke-linecap:round;}
+  .fat-card input:checked+.visual-card .body-svg{fill:rgba(230,197,137,.48);}
+  .fat-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-top:4px;}
+  .fat-grid .visual-art{height:66px;}
+  .shoe-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px;}
+  .shoe-card .visual-art{height:60px;}
+  .shoe-svg{height:54px;width:auto;max-width:100%;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;fill:none;}
+  .shoe-svg .base{fill:rgba(230,197,137,.20);}
+  .shoe-svg .accent{fill:none;stroke-width:2.4;}
+  .shoe-card input:checked+.visual-card .shoe-svg .base{fill:rgba(230,197,137,.52);}
+  .zone-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px;}
+  .zone-card .visual-art{height:66px;}
+  .zone-card.zone-none{grid-column:1/-1;}
+  .zone-card.zone-none .visual-card{flex-direction:row;justify-content:center;gap:10px;padding:9px 12px;min-height:0;}
+  .zone-card.zone-none .visual-art{height:38px;width:44px;flex:0 0 auto;}
+  .zone-svg{height:64px;width:auto;stroke:currentColor;stroke-width:2;stroke-linejoin:round;color:var(--accent2);}
+  html[data-wp-theme="dark"] .zone-svg{color:var(--accent);}
+  .zone-svg .zone-base{fill:rgba(230,197,137,.16);stroke:currentColor;stroke-width:2.1;}
+  .zone-svg .zone-hit{fill:var(--accent);stroke:none;opacity:.26;transition:opacity .22s;}
+  .zone-svg path.zone-hit{stroke:var(--accent);stroke-width:4;opacity:.28;}
+  .zone-card input:checked+.visual-card .zone-svg .zone-hit{opacity:.95;}
+  .zone-card.zone-none .zone-svg .zone-base{fill:rgba(230,197,137,.16);}
+  .zone-card.zone-none .zone-svg .zone-hit{fill:none;stroke:var(--accent);stroke-width:5;opacity:.35;}
+  .zone-card.zone-none input:checked+.visual-card .zone-svg .zone-hit{opacity:1;}
+  .plain-list{display:flex;flex-direction:column;gap:2px;border:1px solid var(--border);border-radius:14px;background:var(--bg);padding:5px 8px;}
+  .plain-option{display:flex;align-items:center;gap:9px;padding:7px 4px;border-radius:8px;cursor:pointer;font-size:13px;line-height:1.35;color:var(--text);font-weight:500;transition:background .2s;}
+  .plain-option:hover{background:rgba(230,197,137,.12);}
+  .plain-option input{width:17px;height:17px;accent-color:var(--accent);flex:0 0 auto;margin:0;}
+  .plain-option input:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+  .plain-option:has(input:checked){color:var(--accent2);font-weight:700;}
+  html[data-wp-theme="dark"] .plain-option:has(input:checked){color:var(--accent);}
+  @media (max-width:430px){ .fat-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px} .fat-card .visual-label{font-size:9px} .visual-art{height:56px} .visual-sub{display:none} .shoe-grid{grid-template-columns:repeat(2,minmax(0,1fr))} .zone-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
   #openBtn{position:relative;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;}
   #openBtn>.hold-fill{position:absolute;left:0;top:0;bottom:0;width:var(--hold,0%);background:rgba(255,255,255,.28);pointer-events:none;z-index:0;}
   #openBtn>span:not(.hold-fill){position:relative;z-index:1;}
   #openBtn.holding{filter:brightness(1.04);}
   #openBtn.holding>.hold-fill{transition:none;}
+</style>
+<style id="fs-design-system-portal">
+/* FootScanner portal — shared Champagne Gold editorial design system */
+html,
+html[data-wp-theme="light"] {
+  --fs-bg: #f7f2e7;
+  --fs-surface: #fffdf8;
+  --fs-ink: #1d2b31;
+  --fs-muted: #5b5a52;
+  --fs-line: #e8ddc6;
+  --fs-gold: #8a6423;
+  --fs-gold-deep: #6f4e18;
+  --fs-gold-soft: #f1e5c8;
+  --fs-on-gold: #fffaf0;
+  --fs-font-display: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+  --fs-font-body: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --fs-motion: 240ms cubic-bezier(.22, .61, .36, 1);
+  /* portal contract */
+  --bg: #f7f2e7;
+  --text: #1d2b31;
+  --muted: #5b5a52;
+  --dim: #8a7a5a;
+  --accent: #8a6423;
+  --accent2: #6f4e18;
+  --panel: #fffdf8;
+  --border: #e8ddc6;
+  --btnfg: #fffaf0;
+  --glow: rgba(166, 124, 52, .34);
+  --focus: rgba(138, 100, 35, .24);
+  --err: #b3402a;
+  --fs-shadow: 0 18px 44px rgba(60, 45, 20, .12);
+}
+html[data-wp-theme="dark"] {
+  --bg: #17130f;
+  --text: #f3e8d3;
+  --muted: #c4b49a;
+  --dim: #a18d70;
+  --accent: #e6c589;
+  --accent2: #d9b26a;
+  --panel: #221c16;
+  --border: #4a3b2a;
+  --btnfg: #1b1713;
+  --glow: rgba(230, 197, 137, .35);
+  --focus: rgba(230, 197, 137, .24);
+  --err: #f0a596;
+  --fs-shadow: 0 22px 54px rgba(0, 0, 0, .46);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  min-height: 100vh;
+  background: radial-gradient(circle at 12% -8%, rgba(230, 197, 137, .28), transparent 36%), linear-gradient(180deg, var(--fs-surface), var(--bg) 42%);
+  color: var(--text);
+  font-family: var(--fs-font-body);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  padding-bottom: 30px;
+}
+html[data-wp-theme="dark"] body {
+  background: radial-gradient(circle at 12% -8%, rgba(230, 197, 137, .12), transparent 36%), linear-gradient(180deg, #1c1712, var(--bg) 46%);
+}
+::selection { background: rgba(230, 197, 137, .3); }
+:where(a, button, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid var(--accent) !important; outline-offset: 2px !important; box-shadow: 0 0 0 4px var(--focus) !important; }
+
+.topbar { max-width: 560px; padding: 14px 20px 6px; gap: 12px; }
+.brand { font-family: var(--fs-font-display); font-weight: 500; font-size: 25px; letter-spacing: -.015em; color: var(--accent2); }
+html[data-wp-theme="dark"] .brand { color: var(--accent); }
+.controls { gap: 7px; }
+.ctrl {
+  border-radius: 999px; padding: 8px 12px; border: 1px solid var(--border); background: var(--panel); color: var(--text);
+  font: 700 12.5px/1 var(--fs-font-body); transition: background var(--fs-motion), color var(--fs-motion), border-color var(--fs-motion), transform 180ms ease, box-shadow var(--fs-motion);
+  animation: none !important;
+}
+.ctrl:hover { transform: translateY(-1px); border-color: var(--accent); box-shadow: 0 6px 16px rgba(111, 78, 24, .12); }
+.ctrl:active { transform: scale(.96); }
+.ctrl.active { background: linear-gradient(180deg, var(--accent), var(--accent2)); color: var(--btnfg); border-color: var(--accent2); }
+html[data-wp-theme="dark"] .ctrl.active { background: linear-gradient(180deg, #f0d393, var(--accent)); border-color: var(--accent); color: var(--btnfg); }
+.wrap { max-width: 560px; padding: 6px 20px 0; }
+.step { font-size: 10.5px; letter-spacing: .16em; color: var(--accent); margin: 4px 0 10px; }
+.lead { color: var(--muted); line-height: 1.6; font-size: 14.5px; margin: 6px 0 16px; }
+h1, h2, .welcome-title { font-family: var(--fs-font-display); font-weight: 500; letter-spacing: -.015em; color: var(--text); }
+h1 { font-size: clamp(30px, 8vw, 42px); line-height: 1.04; margin: 8px 0 12px; }
+h2 { font-size: 24px; line-height: 1.12; margin: 6px 0 10px; color: var(--accent2); }
+html[data-wp-theme="dark"] h2 { color: var(--accent); }
+
+.terms, .intake-card, .tour-card, .welcome-card, .panel-card {
+  background: var(--panel) !important; border: 1px solid var(--border) !important; border-radius: 20px !important;
+  box-shadow: 0 8px 24px rgba(60, 45, 20, .06);
+}
+:root[data-wp-theme="dark"] .terms, html[data-wp-theme="dark"] .terms, html[data-wp-theme="dark"] .intake-card {
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .25);
+}
+.terms { padding: 16px 16px 14px; }
+.terms p, .terms li { color: var(--muted); line-height: 1.55; }
+.terms b, .terms strong { color: var(--text); }
+.intake-card { padding: 16px 16px 14px !important; border-radius: 20px !important; margin-bottom: 14px !important; transition: border-color var(--fs-motion), box-shadow var(--fs-motion), transform var(--fs-motion); }
+.intake-card:hover { border-color: var(--border) !important; box-shadow: 0 12px 28px rgba(60, 45, 20, .08); }
+.card-num { background: linear-gradient(180deg, #b08a45, var(--accent2)) !important; color: #fffaf0 !important; border-radius: 10px !important; }
+html[data-wp-theme="dark"] .card-num { background: linear-gradient(180deg, #f0d393, var(--accent)) !important; color: #1b1713 !important; }
+.intake-card h3 { color: var(--accent2) !important; font-weight: 800; letter-spacing: .01em; }
+html[data-wp-theme="dark"] .intake-card h3 { color: var(--accent) !important; }
+.card-sub { color: var(--muted) !important; }
+.field-label, .metric-cap { color: var(--muted) !important; letter-spacing: .08em !important; }
+.age-stepper, .metric-box, .select-wrap select {
+  border-radius: 14px !important; border: 1px solid var(--border) !important; background: var(--bg) !important; color: var(--text) !important;
+  transition: border-color var(--fs-motion), box-shadow var(--fs-motion), background var(--fs-motion);
+}
+.age-stepper:focus-within, .metric-box:focus-within, .select-wrap select:focus { border-color: var(--accent) !important; box-shadow: 0 0 0 3px var(--focus) !important; }
+.age-stepper button { border-radius: 10px !important; border-color: var(--border) !important; background: var(--panel) !important; color: var(--accent2) !important; transition: background var(--fs-motion), color var(--fs-motion), transform 160ms ease; }
+html[data-wp-theme="dark"] .age-stepper button { color: var(--accent) !important; }
+.age-stepper button:hover { background: var(--accent) !important; color: var(--btnfg) !important; }
+.age-stepper button:active { transform: scale(.93); }
+.age-stepper input, .metric-box input { font-family: var(--fs-font-body) !important; color: var(--text) !important; }
+.choice-box, .chip-box, .fat-card > span {
+  border-radius: 13px !important; border: 1px solid var(--border) !important; background: var(--bg) !important; color: var(--muted);
+  transition: background var(--fs-motion), border-color var(--fs-motion), box-shadow var(--fs-motion), color var(--fs-motion), transform 160ms ease;
+}
+.choice-card:hover .choice-box, .chip:hover .chip-box, .fat-card:hover > span { border-color: var(--accent) !important; transform: translateY(-1px); }
+.choice-card input:checked + .choice-box, .chip input:checked + .chip-box, .fat-card input:checked + span {
+  border-color: var(--accent) !important; background: rgba(230, 197, 137, .16) !important; color: var(--text) !important; box-shadow: 0 0 0 2px var(--focus) !important;
+}
+.choice-card .choice-main { color: var(--text) !important; }
+.chip .chip-box::before { border-radius: 5px !important; border: 1.5px solid var(--border) !important; background: var(--panel) !important; }
+.chip input:checked + .chip-box::before { background: var(--accent) !important; border-color: var(--accent) !important; box-shadow: inset 0 0 0 2px var(--btnfg) !important; }
+.btn, #openBtn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border-radius: 999px !important; border: 1px solid var(--accent2) !important;
+  background: linear-gradient(180deg, #b08a45, var(--accent) 55%, var(--accent2)) !important; color: #fffaf0 !important;
+  font: 800 15px/1.15 var(--fs-font-body) !important; letter-spacing: .01em;
+  min-height: 52px; padding: 13px 26px !important; text-decoration: none;
+  box-shadow: 0 10px 24px rgba(111, 78, 24, .24) !important;
+  transition: transform 180ms ease, box-shadow var(--fs-motion), filter var(--fs-motion) !important;
+  overflow: hidden; position: relative;
+}
+html[data-wp-theme="dark"] .btn, html[data-wp-theme="dark"] #openBtn {
+  background: linear-gradient(180deg, #f0d393, var(--accent)) !important; color: #1b1713 !important; border-color: var(--accent) !important;
+}
+.btn:hover:not(.is-disabled), #openBtn:hover:not(.is-disabled) { transform: translateY(-1px); filter: brightness(1.04); box-shadow: 0 14px 30px rgba(111, 78, 24, .3) !important; }
+.btn:active:not(.is-disabled), #openBtn:active:not(.is-disabled) { transform: scale(.97); }
+.btn.is-disabled, #openBtn.is-disabled { opacity: .42; filter: saturate(.55); box-shadow: none !important; cursor: not-allowed; }
+.btn .hold-fill, #openBtn > .hold-fill { background: rgba(255, 250, 240, .32) !important; transition: width 60ms linear; border-radius: 999px; }
+.backlink.ctrl { background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 999px; padding: 10px 18px; font: 700 13px/1 var(--fs-font-body); min-height: 0; box-shadow: none; background-image: none; }
+.backlink.ctrl:hover { background: var(--gold-soft, var(--border)); color: var(--accent2); }
+.tour-btn, .tut-btn { border-radius: 999px !important; border-color: var(--border) !important; background: var(--panel) !important; color: var(--accent2) !important; transition: background var(--fs-motion), border-color var(--fs-motion); }
+.tour-btn:hover, .tut-btn:hover { border-color: var(--accent) !important; background: rgba(230, 197, 137, .16) !important; }
+.agree { color: var(--muted); font-size: 12.5px; line-height: 1.55; }
+.agree input { accent-color: var(--accent); width: 17px; height: 17px; }
+.field-msg, .msg { color: var(--err) !important; }
+@media (min-width: 900px) {
+  .topbar, .wrap { max-width: 660px; }
+  .topbar { padding-top: 24px; }
+  .terms { padding: 20px 22px; }
+}
+@media print {
+  body { background: #fff !important; color: #1b1713 !important; padding: 0; }
+  .topbar, .controls, .consent-actions #openBtn, .backlink, .tour-btn, .tut-btn, .demo-note, .fs-demo-bar { display: none !important; }
+  .wrap { max-width: none; padding: 0; }
+  .terms, .intake-card { box-shadow: none !important; border-color: #d9c9a8 !important; break-inside: avoid; }
+  h1, h2, .brand { color: #17130f !important; font-family: Georgia, "Times New Roman", serif !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+}
+
 </style>
 <link rel="icon" href="../favicon.ico" />
 <script id="fs-gh-portal-shim">
@@ -429,21 +641,6 @@
           <p class="field-hint minor-hint" id="ageHint"><span class="en">Under 18? Parent or legal guardian consent is required below.</span><span class="ru">Младше 18 лет? Потребуется согласие родителя или законного представителя.</span></p>
           <div class="field-msg" id="ageMsg"><span class="en">Please enter an age from 1 to 120.</span><span class="ru">Укажите возраст от 1 до 120 лет.</span></div>
         </div>
-        <div class="field" id="buildField">
-          <span class="field-label"><span class="en">Body build</span><span class="ru">Телосложение</span></span>
-          <div class="choice-row" id="bodyBuild">
-            <label class="choice-card">
-              <input type="radio" name="body_build" value="male">
-              <span class="choice-box"><span class="choice-main"><span class="en">Male</span><span class="ru">Мужское</span></span><span class="choice-sub"><span class="en">Typical male build</span><span class="ru">Типично мужское</span></span></span>
-            </label>
-            <label class="choice-card">
-              <input type="radio" name="body_build" value="female">
-              <span class="choice-box"><span class="choice-main"><span class="en">Female</span><span class="ru">Женское</span></span><span class="choice-sub"><span class="en">Typical female build</span><span class="ru">Типично женское</span></span></span>
-            </label>
-          </div>
-          <p class="field-hint"><span class="en">Choose the option that best reflects your build; this only helps match product lines and sizing.</span><span class="ru">Выберите вариант, который лучше всего отражает ваше телосложение; это помогает подобрать линейку товаров и размер.</span></p>
-          <div class="field-msg" id="buildMsg"><span class="en">Please choose a body build option.</span><span class="ru">Пожалуйста, выберите вариант телосложения.</span></div>
-        </div>
         <div class="field" id="metricsField">
           <span class="field-label"><span class="en">Weight, height &amp; fat state</span><span class="ru">Вес, рост и жировая масса</span></span>
           <div class="metric-grid">
@@ -456,13 +653,13 @@
               <span class="metric-box"><input id="heightInput" type="number" inputmode="numeric" min="80" max="250" placeholder="—"><span class="metric-unit"><span class="en">cm</span><span class="ru">см</span></span></span>
             </label>
           </div>
-          <span class="field-label" style="margin-top:12px"><span class="en">Fat state</span><span class="ru">Жировая масса</span></span>
+          <span class="field-label" style="margin-top:12px"><span class="en">Body fat level</span><span class="ru">Уровень жировой массы</span></span>
           <div class="fat-grid" id="fatState">
-            <label class="fat-card"><input type="radio" name="fat_state" value="very_lean"><span><span class="en">Very lean</span><span class="ru">Очень худощавое</span></span></label>
-            <label class="fat-card"><input type="radio" name="fat_state" value="lean"><span><span class="en">Lean</span><span class="ru">Худощавое</span></span></label>
-            <label class="fat-card"><input type="radio" name="fat_state" value="average"><span><span class="en">Average</span><span class="ru">Среднее</span></span></label>
-            <label class="fat-card"><input type="radio" name="fat_state" value="overweight"><span><span class="en">Fuller / overweight</span><span class="ru">Полное</span></span></label>
-            <label class="fat-card"><input type="radio" name="fat_state" value="high"><span><span class="en">High body fat</span><span class="ru">С выраженным избытком жира</span></span></label>
+            <label class="fat-card"><input type="radio" name="fat_state" value="very_lean"><span class="visual-card"><span class="visual-art"><svg class="body-svg" viewBox="0 0 64 88" aria-hidden="true"><circle cx="32" cy="10" r="7"/><path d="M20 25 Q32 17 44 25 C37 31 38 37 38 44 C38 50 40 53 40 58 Q32 72 24 58 C24 53 26 50 26 44 C26 37 27 31 20 25 Z"/><path class="limb" d="M29 63 L28 84 M35 63 L36 84"/></svg></span><span class="visual-label"><span class="en">Very lean</span><span class="ru">Очень худощавое</span></span><span class="visual-check" aria-hidden="true">✓</span></span></label>
+            <label class="fat-card"><input type="radio" name="fat_state" value="lean"><span class="visual-card"><span class="visual-art"><svg class="body-svg" viewBox="0 0 64 88" aria-hidden="true"><circle cx="32" cy="10" r="7"/><path d="M20 25 Q32 17 44 25 C39 31 40 37 40 44 C40 50 42 53 42 58 Q32 72 22 58 C22 53 24 50 24 44 C24 37 25 31 20 25 Z"/><path class="limb" d="M27 63 L26 84 M37 63 L38 84"/></svg></span><span class="visual-label"><span class="en">Lean</span><span class="ru">Худощавое</span></span><span class="visual-check" aria-hidden="true">✓</span></span></label>
+            <label class="fat-card"><input type="radio" name="fat_state" value="average"><span class="visual-card"><span class="visual-art"><svg class="body-svg" viewBox="0 0 64 88" aria-hidden="true"><circle cx="32" cy="10" r="7"/><path d="M20 25 Q32 17 44 25 C42 31 43 37 43 44 C43 50 45 53 45 58 Q32 72 19 58 C19 53 21 50 21 44 C21 37 22 31 20 25 Z"/><path class="limb" d="M24 63 L23 84 M40 63 L41 84"/></svg></span><span class="visual-label"><span class="en">Average</span><span class="ru">Среднее</span></span><span class="visual-check" aria-hidden="true">✓</span></span></label>
+            <label class="fat-card"><input type="radio" name="fat_state" value="overweight"><span class="visual-card"><span class="visual-art"><svg class="body-svg" viewBox="0 0 64 88" aria-hidden="true"><circle cx="32" cy="10" r="7"/><path d="M20 25 Q32 17 44 25 C46 31 47 37 47 44 C47 50 49 53 49 58 Q32 72 15 58 C15 53 17 50 17 44 C17 37 18 31 20 25 Z"/><path class="limb" d="M20 63 L19 84 M44 63 L45 84"/></svg></span><span class="visual-label"><span class="en">Fuller / overweight</span><span class="ru">Полное</span></span><span class="visual-check" aria-hidden="true">✓</span></span></label>
+            <label class="fat-card"><input type="radio" name="fat_state" value="high"><span class="visual-card"><span class="visual-art"><svg class="body-svg" viewBox="0 0 64 88" aria-hidden="true"><circle cx="32" cy="10" r="7"/><path d="M20 25 Q32 17 44 25 C50 31 51 37 51 44 C51 50 53 53 53 58 Q32 72 11 58 C11 53 13 50 13 44 C13 37 14 31 20 25 Z"/><path class="limb" d="M16 63 L15 84 M48 63 L49 84"/></svg></span><span class="visual-label"><span class="en">High body fat</span><span class="ru">С выраженным избытком жира</span></span><span class="visual-check" aria-hidden="true">✓</span></span></label>
           </div>
           <p class="field-hint"><span class="en">Used only to estimate load on feet, joints and spine and to suggest suitable support products.</span><span class="ru">Используются только для оценки нагрузки на стопы, суставы и позвоночник и подбора подходящих поддерживающих товаров.</span></p>
           <div class="field-msg" id="metricsMsg"><span class="en">Enter weight (20–350 kg), height (80–250 cm) and choose a fat state option.</span><span class="ru">Укажите вес (20–350 кг), рост (80–250 см) и выберите вариант жировой массы.</span></div>
@@ -479,29 +676,31 @@
         </div>
       </div>
       <div class="field" style="margin-bottom:14px">
-        <span class="field-label"><span class="en">Preferred or daily shoe type</span><span class="ru">Предпочитаемая или повседневная обувь</span></span>
-        <div class="choice-row" id="shoeTypes">
-          <label class="choice-card"><input type="radio" name="shoe_type" value="closed"><span class="choice-box"><span class="choice-main"><span class="en">Closed everyday</span><span class="ru">Закрытая повседневная</span></span><span class="choice-sub"><span class="en">Sneakers, loafers, boots</span><span class="ru">Кроссовки, лоферы, ботинки</span></span></span></label>
-          <label class="choice-card"><input type="radio" name="shoe_type" value="sport"><span class="choice-box"><span class="choice-main"><span class="en">Sport / active</span><span class="ru">Спортивная</span></span><span class="choice-sub"><span class="en">Training, walking</span><span class="ru">Тренировки, ходьба</span></span></span></label>
-          <label class="choice-card"><input type="radio" name="shoe_type" value="open"><span class="choice-box"><span class="choice-main"><span class="en">Open / sandals</span><span class="ru">Открытая / сандалии</span></span><span class="choice-sub"><span class="en">Sandals, open-toe</span><span class="ru">Босоножки, открытый нос</span></span></span></label>
-          <label class="choice-card"><input type="radio" name="shoe_type" value="heeled"><span class="choice-box"><span class="choice-main"><span class="en">Heeled / dress</span><span class="ru">Каблук / модельная</span></span><span class="choice-sub"><span class="en">Heels, dress shoes</span><span class="ru">Каблуки, нарядная обувь</span></span></span></label>
-          <label class="choice-card"><input type="radio" name="shoe_type" value="home"><span class="choice-box"><span class="choice-main"><span class="en">Home slippers</span><span class="ru">Домашняя</span></span><span class="choice-sub"><span class="en">Indoor footwear</span><span class="ru">Для дома</span></span></span></label>
-          <label class="choice-card"><input type="radio" name="shoe_type" value="mixed"><span class="choice-box"><span class="choice-main"><span class="en">Mixed / varies</span><span class="ru">Разная</span></span><span class="choice-sub"><span class="en">Different styles</span><span class="ru">Меняется по дням</span></span></span></label>
+        <span class="field-label"><span class="en">Shoes you wear (select all that apply)</span><span class="ru">Какую обувь вы носите (можно выбрать несколько)</span></span>
+        <div class="shoe-grid" id="shoeTypes">
+          <label class="shoe-card"><input type="checkbox" class="shoe-multi" name="shoe_types" value="closed"><span class="visual-card"><span class="visual-art"><svg class="shoe-svg" viewBox="0 0 84 54" aria-hidden="true"><path class="base" d="M8 34c0-7 3-15 8-15 4 0 6 6 11 9 8 4 20 3 28 6 5 2 10 4 10 8v7H8V34Z"/><path d="M8 43h57"/><path d="M27 26l5 5M32 23l5 5M37 22l5 5"/></svg></span><span class="visual-label"><span class="en">Closed everyday</span><span class="ru">Закрытая повседневная</span></span><span class="visual-sub"><span class="en">Sneakers, loafers, boots</span><span class="ru">Кроссовки, лоферы, ботинки</span></span><span class="visual-check" aria-hidden="true">✓</span></span></label>
+          <label class="shoe-card"><input type="checkbox" class="shoe-multi" name="shoe_types" value="sport"><span class="visual-card"><span class="visual-art"><svg class="shoe-svg" viewBox="0 0 84 54" aria-hidden="true"><path class="base" d="M7 36c1-6 4-10 8-10 4 0 5 5 11 7 9 3 20 2 28 5 5 2 10 3 12 7l1 4H7v-13Z"/><path d="M6 45h64"/><path d="M25 27l7 6M30 25l7 6M35 24l7 6"/><path class="accent" d="M14 35c9 2 22 1 37 7"/></svg></span><span class="visual-label"><span class="en">Sport / active</span><span class="ru">Спортивная</span></span><span class="visual-sub"><span class="en">Training, walking</span><span class="ru">Тренировки, ходьба</span></span><span class="visual-check" aria-hidden="true">✓</span></span></label>
+          <label class="shoe-card"><input type="checkbox" class="shoe-multi" name="shoe_types" value="open"><span class="visual-card"><span class="visual-art"><svg class="shoe-svg" viewBox="0 0 84 54" aria-hidden="true"><path class="base" d="M10 45c2-8 9-12 26-12s27 4 30 12c-12 3-46 3-56 0Z"/><path d="M22 34c1-7 3-10 8-12M52 34c-2-6-5-9-10-11"/><path class="accent" d="M26 37c9-2 21-2 30 1"/><path d="M45 31l5 4"/></svg></span><span class="visual-label"><span class="en">Open / sandals</span><span class="ru">Открытая / сандалии</span></span><span class="visual-sub"><span class="en">Sandals, open-toe</span><span class="ru">Босоножки, открытый нос</span></span><span class="visual-check" aria-hidden="true">✓</span></span></label>
+          <label class="shoe-card"><input type="checkbox" class="shoe-multi" name="shoe_types" value="heeled"><span class="visual-card"><span class="visual-art"><svg class="shoe-svg" viewBox="0 0 84 54" aria-hidden="true"><path class="base" d="M8 40c7-2 13-8 17-17 2-4 5-5 8-3 3 3 4 7 2 11-1 4 1 7 7 8 9 2 22 1 32 4v5H8v-8Z"/><path d="M68 34v17h-6V37M8 45h54"/></svg></span><span class="visual-label"><span class="en">Heeled / dress</span><span class="ru">Каблук / модельная</span></span><span class="visual-sub"><span class="en">Heels, dress shoes</span><span class="ru">Каблуки, нарядная обувь</span></span><span class="visual-check" aria-hidden="true">✓</span></span></label>
+          <label class="shoe-card"><input type="checkbox" class="shoe-multi" name="shoe_types" value="home"><span class="visual-card"><span class="visual-art"><svg class="shoe-svg" viewBox="0 0 84 54" aria-hidden="true"><path class="base" d="M10 40c0-10 6-16 13-16 4 0 7 3 12 6 8 5 18 4 27 9 4 2 9 4 9 9v3H10v-11Z"/><path d="M10 46h61"/><path class="accent" d="M23 24c4-3 9-3 13 0M26 20c3-2 6-2 8 0"/></svg></span><span class="visual-label"><span class="en">Home slippers</span><span class="ru">Домашняя</span></span><span class="visual-sub"><span class="en">Indoor footwear</span><span class="ru">Для дома</span></span><span class="visual-check" aria-hidden="true">✓</span></span></label>
+          <label class="shoe-card"><input type="checkbox" class="shoe-multi" name="shoe_types" value="mixed"><span class="visual-card"><span class="visual-art"><svg class="shoe-svg" viewBox="0 0 84 54" aria-hidden="true"><path class="base" d="M6 38c0-5 3-11 7-11 3 0 4 4 8 6 6 3 13 2 18 5 3 2 6 3 6 6v4H6V38Z"/><path d="M6 45h37M19 31l4 4M23 29l4 4"/><path class="base" d="M47 42c4-1 7-5 9-11 1-3 3-4 5-2 2 2 2 5 1 8-1 3 0 5 4 5 5 1 10 0 14 2v3H47v-5Z"/><path d="M47 45h33"/></svg></span><span class="visual-label"><span class="en">Mixed / varies</span><span class="ru">Разная</span></span><span class="visual-sub"><span class="en">Different styles</span><span class="ru">Меняется по дням</span></span><span class="visual-check" aria-hidden="true">✓</span></span></label>
         </div>
-        <div class="field-msg" id="shoeMsg"><span class="en">Please choose your usual shoe type.</span><span class="ru">Пожалуйста, выберите привычный тип обуви.</span></div>
+        <p class="field-hint"><span class="en">Select every type you wear during a usual week.</span><span class="ru">Отметьте все типы обуви, которую вы носите в обычную неделю.</span></p>
+        <div class="field-msg" id="shoeMsg"><span class="en">Please choose at least one type of shoe you wear.</span><span class="ru">Пожалуйста, выберите хотя бы один тип обуви.</span></div>
       </div>
       <div class="field" id="painField">
-        <span class="field-label"><span class="en">Pain location (select all that apply)</span><span class="ru">Где есть боль (можно выбрать несколько)</span></span>
-        <div class="chip-grid three" id="painLocations">
-          <label class="chip"><input type="checkbox" class="pain" value="heel"><span class="chip-box"><span class="en">Heel</span><span class="ru">Пятка</span></span></label>
-          <label class="chip"><input type="checkbox" class="pain" value="forefoot"><span class="chip-box"><span class="en">Ball of foot</span><span class="ru">Передний отдел</span></span></label>
-          <label class="chip"><input type="checkbox" class="pain" value="arch"><span class="chip-box"><span class="en">Arch</span><span class="ru">Свод</span></span></label>
-          <label class="chip"><input type="checkbox" class="pain" value="ankle"><span class="chip-box"><span class="en">Ankle</span><span class="ru">Голеностоп</span></span></label>
-          <label class="chip"><input type="checkbox" class="pain" value="toes"><span class="chip-box"><span class="en">Toes</span><span class="ru">Пальцы</span></span></label>
-          <label class="chip"><input type="checkbox" class="pain" value="legs"><span class="chip-box"><span class="en">Legs / calves</span><span class="ru">Голени / ноги</span></span></label>
-          <label class="chip wide"><input type="checkbox" class="pain" value="none"><span class="chip-box"><span class="en">No foot pain</span><span class="ru">Боли в стопах нет</span></span></label>
+        <span class="field-label"><span class="en">Zones of discomfort (select all that apply)</span><span class="ru">Зоны дискомфорта (можно выбрать несколько)</span></span>
+        <div class="zone-grid" id="painLocations">
+          <label class="zone-card"><input type="checkbox" class="pain" value="heel"><span class="visual-card"><span class="visual-art"><svg class="zone-svg" viewBox="0 0 80 74" aria-hidden="true"><path class="zone-base" d="M40 18c9 0 14 7 14 17 0 7-5 12-7 18-2 6 0 12-6 15-6 3-13 0-15-6-2-6 1-11 2-17 1-7 0-15 2-21 2-4 4-6 10-6Z"/><ellipse class="zone-hit" cx="40" cy="57" rx="10" ry="7"/></svg></span><span class="visual-label"><span class="en">Heel</span><span class="ru">Пятка</span></span><span class="visual-check" aria-hidden="true">✓</span></span></label>
+          <label class="zone-card"><input type="checkbox" class="pain" value="forefoot"><span class="visual-card"><span class="visual-art"><svg class="zone-svg" viewBox="0 0 80 74" aria-hidden="true"><path class="zone-base" d="M40 18c9 0 14 7 14 17 0 7-5 12-7 18-2 6 0 12-6 15-6 3-13 0-15-6-2-6 1-11 2-17 1-7 0-15 2-21 2-4 4-6 10-6Z"/><ellipse class="zone-hit" cx="40" cy="34" rx="12" ry="8"/></svg></span><span class="visual-label"><span class="en">Ball of foot</span><span class="ru">Передний отдел</span></span><span class="visual-check" aria-hidden="true">✓</span></span></label>
+          <label class="zone-card"><input type="checkbox" class="pain" value="arch"><span class="visual-card"><span class="visual-art"><svg class="zone-svg" viewBox="0 0 80 74" aria-hidden="true"><path class="zone-base" d="M40 18c9 0 14 7 14 17 0 7-5 12-7 18-2 6 0 12-6 15-6 3-13 0-15-6-2-6 1-11 2-17 1-7 0-15 2-21 2-4 4-6 10-6Z"/><path class="zone-hit" d="M30 43 Q40 46 50 43 Q49 54 40 56 Q31 54 30 43Z"/></svg></span><span class="visual-label"><span class="en">Arch</span><span class="ru">Свод</span></span><span class="visual-check" aria-hidden="true">✓</span></span></label>
+          <label class="zone-card"><input type="checkbox" class="pain" value="ankle"><span class="visual-card"><span class="visual-art"><svg class="zone-svg" viewBox="0 0 80 74" aria-hidden="true"><path class="zone-base" d="M29 6h22v20c-2 9-4 17-4 27H33c0-10-2-18-4-27V6Z"/><circle class="zone-hit" cx="40" cy="43" r="8"/></svg></span><span class="visual-label"><span class="en">Ankle</span><span class="ru">Голеностоп</span></span><span class="visual-check" aria-hidden="true">✓</span></span></label>
+          <label class="zone-card"><input type="checkbox" class="pain" value="toes"><span class="visual-card"><span class="visual-art"><svg class="zone-svg" viewBox="0 0 80 74" aria-hidden="true"><path class="zone-base" d="M40 18c9 0 14 7 14 17 0 7-5 12-7 18-2 6 0 12-6 15-6 3-13 0-15-6-2-6 1-11 2-17 1-7 0-15 2-21 2-4 4-6 10-6Z"/><circle class="zone-hit" cx="31" cy="14" r="4"/><circle class="zone-hit" cx="38" cy="11" r="4"/><circle class="zone-hit" cx="45" cy="13" r="4"/><circle class="zone-hit" cx="50" cy="18" r="3.2"/></svg></span><span class="visual-label"><span class="en">Toes</span><span class="ru">Пальцы</span></span><span class="visual-check" aria-hidden="true">✓</span></span></label>
+          <label class="zone-card"><input type="checkbox" class="pain" value="legs"><span class="visual-card"><span class="visual-art"><svg class="zone-svg" viewBox="0 0 80 74" aria-hidden="true"><path class="zone-base" d="M17 5h18v24c-1 9-2 17-1 27H23c-3-9-5-17-6-27V5Z"/><path class="zone-base" d="M45 5h18v24c-1 10-3 18-6 27H46c1-10 0-18-1-27V5Z"/><ellipse class="zone-hit" cx="26" cy="34" rx="6" ry="11"/><ellipse class="zone-hit" cx="54" cy="34" rx="6" ry="11"/></svg></span><span class="visual-label"><span class="en">Legs / calves</span><span class="ru">Голени / ноги</span></span><span class="visual-check" aria-hidden="true">✓</span></span></label>
+          <label class="zone-card zone-none"><input type="checkbox" class="pain" value="none"><span class="visual-card"><span class="visual-art"><svg class="zone-svg" viewBox="0 0 80 74" aria-hidden="true"><circle class="zone-base" cx="40" cy="37" r="24"/><path class="zone-hit" d="m29 38 8 8 15-17" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="visual-label"><span class="en">No discomfort</span><span class="ru">Дискомфорта нет</span></span><span class="visual-check" aria-hidden="true">✓</span></span></label>
         </div>
-        <div class="field-msg" id="painMsg"><span class="en">Please choose at least one option, or “No foot pain”.</span><span class="ru">Выберите хотя бы один вариант или «Боли в стопах нет».</span></div>
+        <p class="field-hint"><span class="en">Tap all zones where you feel discomfort or unusual sensation.</span><span class="ru">Отметьте все зоны, где вы ощущаете дискомфорт или необычные ощущения.</span></p>
+        <div class="field-msg" id="painMsg"><span class="en">Please choose at least one zone, or “No discomfort”.</span><span class="ru">Выберите хотя бы одну зону или «Дискомфорта нет».</span></div>
       </div>
     </div>
 
@@ -567,16 +766,14 @@
       </div>
       <div class="orthotic-grid">
         <div class="field">
-          <label class="field-label" for="orthoticType"><span class="en">What are you currently using?</span><span class="ru">Чем вы сейчас пользуетесь?</span></label>
-          <div class="select-wrap">
-            <select id="orthoticType">
-              <option value="none" data-en="None" data-ru="Ничего">Ничего</option>
-              <option value="prefab_insole" data-en="Off-the-shelf insoles" data-ru="Готовые стельки">Готовые стельки</option>
-              <option value="custom_insole" data-en="Custom-made orthotics" data-ru="Индивидуальные стельки">Индивидуальные стельки</option>
-              <option value="ankle_brace" data-en="Ankle brace or bandage" data-ru="Бандаж или ортез на голеностоп">Бандаж или ортез на голеностоп</option>
-              <option value="cast_boot" data-en="Cast or walking boot" data-ru="Гипс или ортопедический ботинок">Гипс или ортопедический ботинок</option>
-              <option value="other" data-en="Other / not sure" data-ru="Другое / не уверен(а)">Другое / не уверен(а)</option>
-            </select>
+          <span class="field-label"><span class="en">What are you currently using?</span><span class="ru">Чем вы сейчас пользуетесь?</span></span>
+          <div class="plain-list" id="orthoticType" role="radiogroup" aria-label="Currently used orthotics or insoles">
+            <label class="plain-option"><input type="radio" name="orthotic_type" value="none" checked><span><span class="en">None</span><span class="ru">Ничего</span></span></label>
+            <label class="plain-option"><input type="radio" name="orthotic_type" value="prefab_insole"><span><span class="en">Off-the-shelf insoles</span><span class="ru">Готовые стельки</span></span></label>
+            <label class="plain-option"><input type="radio" name="orthotic_type" value="custom_insole"><span><span class="en">Custom-made orthotics</span><span class="ru">Индивидуальные стельки</span></span></label>
+            <label class="plain-option"><input type="radio" name="orthotic_type" value="ankle_brace"><span><span class="en">Ankle brace or bandage</span><span class="ru">Бандаж или ортез на голеностоп</span></span></label>
+            <label class="plain-option"><input type="radio" name="orthotic_type" value="cast_boot"><span><span class="en">Cast or walking boot</span><span class="ru">Гипс или ортопедический ботинок</span></span></label>
+            <label class="plain-option"><input type="radio" name="orthotic_type" value="other"><span><span class="en">Other / not sure</span><span class="ru">Другое / не уверен(а)</span></span></label>
           </div>
         </div>
         <div class="field">
@@ -686,15 +883,16 @@
   var minorHint = document.getElementById("ageHint");
   var guardianCard = document.getElementById("guardianCard");
   var guardianBlock = document.getElementById("guardianBlock");
-  var buildField = document.getElementById("buildField");
-  var buildMsg = document.getElementById("buildMsg");
   var shoeMsg = document.getElementById("shoeMsg");
   var painMsg = document.getElementById("painMsg");
   var flagsMsg = document.getElementById("flagsMsg");
   var footwearCard = document.getElementById("footwearCard");
   var safetyCard = document.getElementById("safetyCard");
-  var orthoticType = document.getElementById("orthoticType");
   var orthoticAge = document.getElementById("orthoticAge");
+  function orthoticVal() {
+    var el = document.querySelector('input[name="orthotic_type"]:checked');
+    return el ? el.value : "none";
+  }
   var triedSubmit = false;
 
   function anyCond() { return conds.some(function (c) { return c.checked; }); }
@@ -724,7 +922,8 @@
     return validAge() && n < 18;
   }
   function valid() {
-    return validAge() && validWeight() && validHeight() && !!radioVal("body_build") && !!radioVal("fat_state") && !!radioVal("shoe_type") &&
+    return validAge() && validWeight() && validHeight() && !!radioVal("fat_state") &&
+      checkedVals("input.shoe-multi").length > 0 &&
       checkedVals("input.pain").length > 0 && checkedVals("input.flag").length > 0 &&
       anyCond() && (!ageIsMinor() || (!!guardian && guardian.checked)) && agree.checked;
   }
@@ -743,8 +942,8 @@
     if (!minor && guardian && guardian.checked) guardian.checked = false;
     if (minorHint) minorHint.classList.toggle("show", minor);
     if (guardianCard) guardianCard.classList.toggle("minor-active", minor);
-    if (orthoticType && orthoticAge) {
-      var using = orthoticType.value !== "none";
+    if (orthoticAge) {
+      var using = orthoticVal() !== "none";
       orthoticAge.disabled = !using;
       if (!using) orthoticAge.value = "not_applicable";
       else if (orthoticAge.value === "not_applicable") orthoticAge.value = "under_6m";
@@ -757,9 +956,7 @@
       var metricsOk = validWeight() && validHeight() && !!radioVal("fat_state");
       if (metricsField) metricsField.classList.toggle("invalid", !metricsOk);
       if (metricsMsg) metricsMsg.style.display = metricsOk ? "none" : "block";
-      buildField.classList.toggle("invalid", !radioVal("body_build"));
-      buildMsg.style.display = !radioVal("body_build") ? "block" : "none";
-      shoeMsg.style.display = !radioVal("shoe_type") ? "block" : "none";
+      shoeMsg.style.display = checkedVals("input.shoe-multi").length ? "none" : "block";
       painMsg.style.display = checkedVals("input.pain").length ? "none" : "block";
       flagsMsg.style.display = checkedVals("input.flag").length ? "none" : "block";
       condMsg.style.display = anyCond() ? "none" : "block";
@@ -769,7 +966,6 @@
       ageField.classList.remove("invalid"); ageMsg.style.display = "none";
       var mf = document.getElementById("metricsField"); var mm = document.getElementById("metricsMsg");
       if (mf) mf.classList.remove("invalid"); if (mm) mm.style.display = "none";
-      buildField.classList.remove("invalid"); buildMsg.style.display = "none";
       shoeMsg.style.display = "none"; painMsg.style.display = "none"; flagsMsg.style.display = "none";
       condMsg.style.display = "none"; termsMsg.style.display = "none"; guardianMsg.style.display = "none";
     }
@@ -802,7 +998,7 @@
   bindExclusive("input.pain", "none");
   bindExclusive("input.flag", "none");
 
-  Array.prototype.slice.call(document.querySelectorAll(".choice-card input, .age-stepper input, .fat-card input, .metric-box input")).forEach(function (el) {
+  Array.prototype.slice.call(document.querySelectorAll(".choice-card input, .shoe-card input, .zone-card input, .plain-option input, .age-stepper input, .fat-card input, .metric-box input")).forEach(function (el) {
     el.addEventListener("change", sync);
     el.addEventListener("input", sync);
   });
@@ -822,7 +1018,6 @@
   agree.addEventListener("change", sync);
   if (guardian) guardian.addEventListener("change", sync);
   if (otherCb) otherCb.addEventListener("change", sync);
-  if (orthoticType) orthoticType.addEventListener("change", sync);
   if (orthoticAge) orthoticAge.addEventListener("change", sync);
   sync();
 })();
@@ -937,11 +1132,10 @@ function fsAppUrl() {
 
 function fsReadIntake() {
   var ageValue = parseInt(document.getElementById("ageInput").value, 10);
-  var body = document.querySelector('input[name="body_build"]:checked');
-  var shoe = document.querySelector('input[name="shoe_type"]:checked');
+  var shoes = Array.prototype.slice.call(document.querySelectorAll('input[name="shoe_types"]:checked')).map(function (c) { return c.value; });
   var guardian = document.getElementById("guardianConsent");
   var other = document.getElementById("otherText");
-  var orthoticType = document.getElementById("orthoticType");
+  var orthoticEl = document.querySelector('input[name="orthotic_type"]:checked');
   var orthoticAge = document.getElementById("orthoticAge");
   var weightEl = document.getElementById("weightInput");
   var heightEl = document.getElementById("heightInput");
@@ -956,11 +1150,11 @@ function fsReadIntake() {
     weight_kg: isNaN(weightValue) ? null : weightValue,
     height_cm: isNaN(heightValue) ? null : heightValue,
     fat_state: fatEl ? fatEl.value : null,
-    body_build: body ? body.value : null,
-    shoe_type: shoe ? shoe.value : null,
+    shoe_types: shoes,
+    shoe_type: shoes.length ? shoes[0] : null,
     pain_locations: Array.prototype.slice.call(document.querySelectorAll("input.pain:checked")).map(function (c) { return c.value; }),
     safety_flags: Array.prototype.slice.call(document.querySelectorAll("input.flag:checked")).map(function (c) { return c.value; }),
-    orthotic_type: orthoticType ? orthoticType.value : "none",
+    orthotic_type: orthoticEl ? orthoticEl.value : "none",
     orthotic_age: orthoticAge ? orthoticAge.value : "not_applicable",
     guardian_consent: !!(guardian && guardian.checked)
   };
@@ -1051,8 +1245,6 @@ function openScanner(e) {
   var ageField = document.getElementById("ageField");
   var ageInput = document.getElementById("ageInput");
   var ageMsg = document.getElementById("ageMsg");
-  var buildField = document.getElementById("buildField");
-  var buildMsg = document.getElementById("buildMsg");
   var shoeMsg = document.getElementById("shoeMsg");
   var painMsg = document.getElementById("painMsg");
   var flagsMsg = document.getElementById("flagsMsg");
@@ -1072,13 +1264,12 @@ function openScanner(e) {
   var validH = !isNaN(hVal) && hVal >= 80 && hVal <= 250;
   var fat = document.querySelector('input[name="fat_state"]:checked');
   var metricsOk = validW && validH && !!fat;
-  var body = document.querySelector('input[name="body_build"]:checked');
-  var shoe = document.querySelector('input[name="shoe_type"]:checked');
+  var shoeCount = document.querySelectorAll('input[name="shoe_types"]:checked').length;
   var anyCond = Array.prototype.slice.call(document.querySelectorAll("input.cond")).some(function (c) { return c.checked; });
   var anyPain = document.querySelectorAll("input.pain:checked").length > 0;
   var anyFlag = document.querySelectorAll("input.flag:checked").length > 0;
   // switch the closure's validation display on by toggling the disabled button state manually
-  if (!(validAge && metricsOk && body && shoe && anyPain && anyFlag && anyCond && (!needsGuardian || (guardian && guardian.checked)) && agree.checked)) {
+  if (!(validAge && metricsOk && shoeCount > 0 && anyPain && anyFlag && anyCond && (!needsGuardian || (guardian && guardian.checked)) && agree.checked)) {
     if (e) e.preventDefault();
     document.getElementById("ageField").classList.toggle("invalid", !validAge);
     ageMsg.style.display = validAge ? "none" : "block";
@@ -1086,15 +1277,13 @@ function openScanner(e) {
     var mMsg = document.getElementById("metricsMsg");
     if (mField) mField.classList.toggle("invalid", !metricsOk);
     if (mMsg) mMsg.style.display = metricsOk ? "none" : "block";
-    document.getElementById("buildField").classList.toggle("invalid", !body);
-    buildMsg.style.display = body ? "none" : "block";
-    shoeMsg.style.display = shoe ? "none" : "block";
+    shoeMsg.style.display = shoeCount > 0 ? "none" : "block";
     painMsg.style.display = anyPain ? "none" : "block";
     flagsMsg.style.display = anyFlag ? "none" : "block";
     condMsg.style.display = anyCond ? "none" : "block";
     termsMsg.style.display = agree.checked ? "none" : "block";
     guardianMsg.style.display = (needsGuardian && !(guardian && guardian.checked)) ? "block" : "none";
-    var firstBad = !validAge ? "ageField" : !metricsOk ? "metricsField" : !body ? "buildField" : !shoe ? "footwearCard" : !anyPain ? "footwearCard" : !anyFlag ? "safetyCard" : !anyCond ? "conditions" : (needsGuardian && !(guardian && guardian.checked)) ? "guardianCard" : "guardianCard";
+    var firstBad = !validAge ? "ageField" : !metricsOk ? "metricsField" : shoeCount < 1 ? "footwearCard" : !anyPain ? "footwearCard" : !anyFlag ? "safetyCard" : !anyCond ? "conditions" : (needsGuardian && !(guardian && guardian.checked)) ? "guardianCard" : "guardianCard";
     var el = document.getElementById(firstBad);
     if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "center" });
     return false;
