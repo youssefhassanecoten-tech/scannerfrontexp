@@ -13,8 +13,7 @@ The demo includes:
 - Enlarged-photo **split left / right flatfoot reference belt** (Option B; left example mirrored, right example as-is)
 - Two-section recommendations: routine low-risk products first, then **“Based on clinician advice”**
 - Grade-based insole **variants** (`Variant / Вариант` badge) and the **New client / Новый клиент** button in the sidebar
-- Static sample reports: **[report_ru.html](report_ru.html)** and **[report_en.html](report_en.html)**
-- Split-reference design previews (EN/RU switchable): **[previews/split_flatfoot.html](previews/split_flatfoot.html)**
+- Static sample reports: specialist **[report_ru.html](report_ru.html)** / **[report_en.html](report_en.html)** and customer **[customer_report_ru.html](customer_report_ru.html)** / **[customer_report_en.html](customer_report_en.html)**
 
 Service-only settings are hidden in the demo. Product links are placeholders; recommendation samples use precomputed demo profiles so the page works without a backend.
 
@@ -25,7 +24,7 @@ Service-only settings are hidden in the demo. Product links are placeholders; re
 - Updated portal policy, intake fields and consent confirmation
 - Scan flow with progress, result page, and enlarged comparison modal with split foot references
 - Recommendation page with standard and clinician sections and grade-based variants
-- Static specialist reports (RU/EN) and split-reference previews
+- Static specialist and customer reports (RU/EN)
 - TURBO pressure map produced from real scans by the Pi backend
 - Service diagnostics, logs, SSH terminal, and Wi-Fi / Hotspot settings
 

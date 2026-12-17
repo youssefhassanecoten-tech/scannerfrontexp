@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FootScanner demo</title>
+<style>body{margin:0;background:#f7f2e7;color:#2b2118;font:16px/1.5 system-ui,-apple-system,sans-serif;display:grid;place-items:center;min-height:100vh}
+.card{max-width:560px;margin:24px;padding:26px 28px;border:1px solid #e4d5b2;border-radius:20px;background:#fffdf8;box-shadow:0 12px 34px rgba(92,64,20,.12)}
+.kicker{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#8a6423}h1{font:500 24px Georgia,serif;margin:8px 0 10px}
+a{color:#8a6423;font-weight:700}.note{color:#6b5b47;font-size:13px}</style></head>
+<body><main class="card"><div class="kicker" id="k"></div><h1 id="t"></h1><p id="p"></p><p class="note" id="n"></p><p><a id="a" href="#"></a></p></main>
+<script>(function(){var q=new URLSearchParams(location.search);var en=(q.get("lang")||"")==="en";var fit=location.pathname.indexOf("fit-check")>=0;
+document.documentElement.lang=en?"en":"ru";
+document.getElementById("k").textContent=en?"Demo page":"Демо-страница";
+document.getElementById("t").textContent=fit?(en?"Fit check":"Проверка посадки"):(en?"Post-scan care":"Уход после сканирования");
+document.getElementById("p").textContent=fit?(en?"This is the GitHub Pages demo for the post-scan fit-check QR code.":"Это демонстрационная страница GitHub Pages для QR-кода проверки посадки после сканирования."):(en?"This is the GitHub Pages demo for the post-scan care QR code.":"Это демонстрационная страница GitHub Pages для QR-кода ухода после сканирования.");
+document.getElementById("n").textContent=en?"On the live kiosk this opens the full care guidance.":"На живом киоске здесь открывается полная инструкция по уходу.";
+var a=document.getElementById("a");a.textContent=en?"Open customer report":"Открыть отчёт для клиента";a.href="../../../../customer_report_"+(en?"en":"ru")+".html";})();</script>
+</body></html>

@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en">
   <head>
-<script src="./demo/recs-demo.js?v=github-rec9"></script>
-<script src="./demo/catalog-demo.js?v=github-rec9"></script>
+<script src="./demo/recs-demo.js?v=github-rec10"></script>
+<script src="./demo/catalog-demo.js?v=github-rec10"></script>
 <script id="fs-gh-pages-demo-shim">
 (function () {
   var origFetch = window.fetch ? window.fetch.bind(window) : null;
@@ -83,6 +83,9 @@
     if (/\/api\/v1\/scan\/jobs\/[^/]+/.test(url)) {
       return Promise.resolve(jsonResponse({}));
     }
+    if (/\/api\/v1\/scan\/last/.test(url)) {
+      return Promise.resolve(new Response("", { status: 204 }));
+    }
     if (/\/api\/v1\/scan\/(tutorial|authorize|forget|intake)/.test(url)) {
       return Promise.resolve(jsonResponse({ done: true, saved: true, authorized: true, ok: true }));
     }
@@ -108,7 +111,12 @@
     if (!b) return;
     setTimeout(function () {
       var img = document.querySelector(".fs-qr-tile img");
-      if (img) img.src = "./demo/qr-demo.svg";
+      if (img) {
+        var ql = document.documentElement.getAttribute("lang");
+        if (!ql) { try { ql = localStorage.getItem("ecoten-lang"); } catch (e) {} }
+        var qen = String(ql || "ru").toLowerCase().indexOf("en") === 0;
+        img.src = qen ? "./demo/qr-demo-en.svg" : "./demo/qr-demo-ru.svg";
+      }
     }, 0);
   }, true);
 })();
@@ -164,30 +172,37 @@
     <script>
       // The CNA webview wipes localStorage between opens, so restore the
       // last scan for this client from the Pi before the app boots.
+      // Async so it never blocks the main thread (no sync XHR).
       (function () {
-        try {
-          if (new URLSearchParams(window.location.search).get("tutorial") === "1") return;
-          var key = "footscaner.scan.job.state.v1";
-          if (localStorage.getItem(key)) return;
-          var xhr = new XMLHttpRequest();
-          xhr.open("GET", "/api/v1/scan/last", false);
-          try { xhr.send(null); } catch (e) { return; }
-          if (xhr.status !== 200) return;
-          var data = JSON.parse(xhr.responseText);
-          if (!data || !data.job_id) return;
-          var state = {
-            jobId: data.job_id,
-            createdAt: data.created_at || null,
-            status: data.status || "done",
-            stage: data.stage || "finalizing",
-            progress: typeof data.progress === "number" ? data.progress : (data.status === "done" ? 100 : 0),
-            error: data.error || null,
-            result: data.result || null,
-            isStarting: false
-          };
-          if (state.status === "done" && !state.result) return;
-          localStorage.setItem(key, JSON.stringify(state));
-        } catch (e) {}
+        var key = "footscaner.scan.job.state.v1";
+        window.__fsRestoreLast = (function () {
+          try {
+            if (new URLSearchParams(window.location.search).get("tutorial") === "1") return Promise.resolve();
+            if (localStorage.getItem(key)) return Promise.resolve();
+            if (typeof fetch !== "function") return Promise.resolve();
+            var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+            var timer = ctrl ? window.setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 1500) : 0;
+            return fetch("/api/v1/scan/last", { cache: "no-store", signal: ctrl ? ctrl.signal : undefined })
+              .then(function (r) { return r.status === 200 ? r.json() : null; })
+              .then(function (data) {
+                if (!data || !data.job_id) return;
+                var state = {
+                  jobId: data.job_id,
+                  createdAt: data.created_at || null,
+                  status: data.status || "done",
+                  stage: data.stage || "finalizing",
+                  progress: typeof data.progress === "number" ? data.progress : (data.status === "done" ? 100 : 0),
+                  error: data.error || null,
+                  result: data.result || null,
+                  isStarting: false
+                };
+                if (state.status === "done" && !state.result) return;
+                localStorage.setItem(key, JSON.stringify(state));
+              })
+              .catch(function () {})
+              .then(function () { if (timer) window.clearTimeout(timer); });
+          } catch (e) { return Promise.resolve(); }
+        })();
       })();
     </script>
     <script id="fs-timeout-recovery">
@@ -195,86 +210,92 @@
       // Re-check a timed-out job in place (and on every load): restore a late
       // result, or resume polling if it is still running.
       (function () {
-        try {
-          if (/github\.io$/i.test(location.hostname)) return;
-          var key = "footscaner.scan.job.state.v1";
-          var busy = false;
+        function fsStartTimeoutRecovery() {
+          try {
+            if (/github\.io$/i.test(location.hostname)) return;
+            var key = "footscaner.scan.job.state.v1";
+            var busy = false;
 
-          function recover() {
-            if (busy) return;
-            var state = null;
-            try {
-              var raw = localStorage.getItem(key);
-              state = raw ? JSON.parse(raw) : null;
-            } catch (e) { return; }
-            if (!state || !state.jobId || !state.error ||
-                state.error.code !== "SCAN_TIMEOUT") return;
+            function recover() {
+              if (busy) return;
+              var state = null;
+              try {
+                var raw = localStorage.getItem(key);
+                state = raw ? JSON.parse(raw) : null;
+              } catch (e) { return; }
+              if (!state || !state.jobId || !state.error ||
+                  state.error.code !== "SCAN_TIMEOUT") return;
 
-            busy = true;
-            fetch("/api/v1/scan/jobs/" + encodeURIComponent(state.jobId), {
-              cache: "no-store"
-            }).then(function (r) { return r.json(); }).then(function (job) {
-              if (!job || !job.status) return;
-              if (job.status === "done") {
-                return fetch(
-                  "/api/v1/scan/jobs/" + encodeURIComponent(state.jobId) + "/result",
-                  { cache: "no-store" }
-                ).then(function (r) { return r.json(); }).then(function (res) {
-                  if (!res || !res.result) return;
-                  state.status = "done";
-                  state.stage = "finalizing";
-                  state.progress = 100;
+              busy = true;
+              fetch("/api/v1/scan/jobs/" + encodeURIComponent(state.jobId), {
+                cache: "no-store"
+              }).then(function (r) { return r.json(); }).then(function (job) {
+                if (!job || !job.status) return;
+                if (job.status === "done") {
+                  return fetch(
+                    "/api/v1/scan/jobs/" + encodeURIComponent(state.jobId) + "/result",
+                    { cache: "no-store" }
+                  ).then(function (r) { return r.json(); }).then(function (res) {
+                    if (!res || !res.result) return;
+                    state.status = "done";
+                    state.stage = "finalizing";
+                    state.progress = 100;
+                    state.error = null;
+                    state.result = res.result;
+                    state.isStarting = false;
+                    localStorage.setItem(key, JSON.stringify(state));
+                    location.reload();
+                  });
+                }
+                if (job.status === "queued" || job.status === "running") {
+                  state.status = job.status;
+                  state.stage = job.stage || state.stage;
+                  state.progress = job.progress || 0;
                   state.error = null;
-                  state.result = res.result;
+                  state.result = null;
                   state.isStarting = false;
                   localStorage.setItem(key, JSON.stringify(state));
                   location.reload();
-                });
-              }
-              if (job.status === "queued" || job.status === "running") {
-                state.status = job.status;
-                state.stage = job.stage || state.stage;
-                state.progress = job.progress || 0;
-                state.error = null;
-                state.result = null;
-                state.isStarting = false;
-                localStorage.setItem(key, JSON.stringify(state));
-                location.reload();
-              }
-            }).catch(function () {}).then(function () { busy = false; });
-          }
+                }
+              }).catch(function () {}).then(function () { busy = false; });
+            }
 
-          recover();
-          window.setInterval(recover, 4000);
-        } catch (e) {}
+            recover();
+            window.setInterval(recover, 4000);
+          } catch (e) {}
+        }
+        (window.__fsRestoreLast || Promise.resolve()).then(fsStartTimeoutRecovery);
       })();
     </script>
     <script id="fs-result-refresh">
       // Pull a corrected result payload once on load (e.g. a flatfoot grade
       // fixed on the server) without asking the client to rescan.
       (function () {
-        try {
-          if (/github\\.io$/i.test(location.hostname)) return;
-          var key = "footscaner.scan.job.state.v1";
-          var raw = localStorage.getItem(key);
-          if (!raw) return;
-          var state = JSON.parse(raw);
-          if (!state || !state.jobId || state.status !== "done" || !state.result) return;
-          fetch("/api/v1/scan/jobs/" + encodeURIComponent(state.jobId) + "/result", {
-            cache: "no-store"
-          }).then(function (r) { return r.json(); }).then(function (res) {
-            if (!res || !res.result) return;
-            var oldMatch = (state.result.measurements || {}).flatfoot_match || {};
-            var newMatch = (res.result.measurements || {}).flatfoot_match || {};
-            if (JSON.stringify(oldMatch) === JSON.stringify(newMatch)) return;
-            state.result = res.result;
-            state.status = "done";
-            state.error = null;
-            state.progress = 100;
-            localStorage.setItem(key, JSON.stringify(state));
-            location.reload();
-          }).catch(function () {});
-        } catch (e) {}
+        function fsRefreshStoredResult() {
+          try {
+            if (/github\.io$/i.test(location.hostname)) return;
+            var key = "footscaner.scan.job.state.v1";
+            var raw = localStorage.getItem(key);
+            if (!raw) return;
+            var state = JSON.parse(raw);
+            if (!state || !state.jobId || state.status !== "done" || !state.result) return;
+            fetch("/api/v1/scan/jobs/" + encodeURIComponent(state.jobId) + "/result", {
+              cache: "no-store"
+            }).then(function (r) { return r.json(); }).then(function (res) {
+              if (!res || !res.result) return;
+              var oldMatch = (state.result.measurements || {}).flatfoot_match || {};
+              var newMatch = (res.result.measurements || {}).flatfoot_match || {};
+              if (JSON.stringify(oldMatch) === JSON.stringify(newMatch)) return;
+              state.result = res.result;
+              state.status = "done";
+              state.error = null;
+              state.progress = 100;
+              localStorage.setItem(key, JSON.stringify(state));
+              location.reload();
+            }).catch(function () {});
+          } catch (e) {}
+        }
+        (window.__fsRestoreLast || Promise.resolve()).then(fsRefreshStoredResult);
       })();
     </script>
     <script id="fs-forget-last">
@@ -386,8 +407,13 @@
   }, true);
 })();
 </script>
-<script type="module" crossorigin src="./assets/index-ResultLayout15.js?v=github-rec9"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-QSYLt8tW.css?v=github-rec9">
+<script type="module">
+(async function () {
+  try { if (window.__fsRestoreLast) await window.__fsRestoreLast; } catch (e) {}
+  import("./assets/index-ResultLayout15.js?v=github-rec10");
+})();
+</script>
+    <link rel="stylesheet" crossorigin href="./assets/index-QSYLt8tW.css?v=github-rec10">
 <style id="fs-app-glow">
 /* Calm, synchronized breathing glow for real controls.
    No stagger: every control inhales and exhales together. */
@@ -1848,6 +1874,27 @@ button:active:not(:disabled), .ant-btn:active:not(:disabled) { transform: scale(
 .fs-status-root .fs-sd-bar, .fs-status-root .fs-sd-fill { transition: width 300ms cubic-bezier(.22,.61,.36,1), background var(--fs-motion); }
 .fs-status-root .fs-issue { border-radius: 14px !important; border-color: var(--fs-line) !important; background: var(--fs-bg-2) !important; }
 .fs-status-root input[type="checkbox"], .fs-status-root input[type="number"] { accent-color: var(--fs-gold); }
+
+/* ---------- Split flatfoot reference belt: left foot moves beside the right foot, caption on its left ---------- */
+.ff-split-belt { gap: 10px; }
+.ff-split-card { border-radius: 16px; transition: border-color var(--fs-motion), box-shadow var(--fs-motion), transform var(--fs-motion); }
+.ff-split-card:hover { border-color: var(--fs-gold); box-shadow: var(--fs-shadow-1); }
+.ff-split-ref {
+  background: linear-gradient(180deg, #fffdf8, #f4ede0) !important;
+  border-color: var(--fs-line) !important;
+  border-radius: 12px !important;
+}
+:root[data-wp-theme="dark"] .ff-split-ref { background: linear-gradient(180deg, #221c16, #1b1713) !important; border-color: #4a3b2a !important; }
+.ff-split-card.ff-split-left { flex-direction: row-reverse; }
+.ff-split-card.ff-split-left .ff-split-meta { align-items: flex-end; text-align: right; }
+.ff-split-card.ff-split-left .ff-split-grade { align-self: flex-end; }
+.ff-split-card.ff-split-right .ff-split-meta { align-items: flex-start; text-align: left; }
+.ff-split-foot { width: 100%; height: 100%; object-fit: contain; }
+@media (max-width: 640px) {
+  .ff-split-card.ff-split-left { flex-direction: column; }
+  .ff-split-card.ff-split-left .ff-split-meta { align-items: center; text-align: center; }
+  .ff-split-card.ff-split-left .ff-split-grade { align-self: center; }
+}
 
 </style>
 </head>

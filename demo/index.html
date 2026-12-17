@@ -1334,9 +1334,6 @@ function openScanner(e) {
   <a class="fs-demo-chip" href="../report_en.html" target="_blank" rel="noreferrer">
     <span class="en">Report EN</span><span class="ru">Отчёт EN</span>
   </a>
-  <a class="fs-demo-chip" href="../previews/split_flatfoot.html?lang=ru" id="fsDemoPreview" target="_blank" rel="noreferrer">
-    <span class="en">Split reference previews</span><span class="ru">Превью раздельного эталона</span>
-  </a>
   <a class="fs-demo-chip" href="../index.html?demo=1">
     <span class="en">Scanner demo</span><span class="ru">Демо сканера</span>
   </a>
@@ -1377,8 +1374,6 @@ function openScanner(e) {
       try{ window.scrollTo(0,0); }catch(e){}
     });
   }
-  var prev=document.getElementById("fsDemoPreview");
-  if(prev){ prev.addEventListener("click",function(){ prev.setAttribute("href","../previews/split_flatfoot.html?lang="+(document.documentElement.lang==="en"?"en":"ru")); }); }
 })();
 </script>
 
