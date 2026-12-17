@@ -498,6 +498,29 @@ function rae(){
     bundleTitle:"Комплект для ухода за стопами",
     bundleLead:"Стелька + обувь + ежедневный уход — только при отсутствии ограничений безопасности.",
     bundleNote:"Предложено как комплект; проверьте посадку и комфорт каждого товара. Это не план лечения.",
+    editSet:"Изменить комплект",
+    setEdited:"Изменён вручную",
+    setEditorTitle:"Редактирование комплекта",
+    setEditorLead:"Добавляйте или удаляйте любые товары из полного каталога. Товары сгруппированы по категориям (семейство и тип).",
+    setCurrent:"Товары в комплекте",
+    setEmptySet:"В комплекте пока нет товаров. Добавьте товары из каталога.",
+    setCatalog:"Каталог товаров",
+    setSearch:"Поиск по названию, модели или артикулу",
+    setAllFamilies:"Все категории",
+    setAllTypes:"Все типы",
+    setAdd:"Добавить",
+    setAdded:"Добавлен",
+    setRemove:"Убрать",
+    setSave:"Сохранить комплект",
+    setSaving:"Сохраняем…",
+    setReset:"Сбросить к автоматическому",
+    setCancel:"Отмена",
+    setClose:"Закрыть",
+    setNoMatch:"Ничего не найдено",
+    setLoadError:"Не удалось загрузить каталог",
+    setSaveError:"Не удалось сохранить комплект",
+    setRetry:"Повторить",
+    setLimit:"Можно добавить до 12 товаров.",
     emptyTitle:"Пока нет рекомендаций",
     emptyHint:"Завершите скан и откройте рекомендации с экрана результата."
   }:{
@@ -554,6 +577,29 @@ function rae(){
     bundleTitle:"Complete foot-care set",
     bundleLead:"Insole + shoe + daily care — suggested only when your answers show no safety restrictions.",
     bundleNote:"Suggested as a set; check each item's fit and comfort. This is not a treatment plan.",
+    editSet:"Edit set",
+    setEdited:"Edited manually",
+    setEditorTitle:"Edit the set",
+    setEditorLead:"Add or remove any products from the full catalogue. Products are grouped by category (family and type).",
+    setCurrent:"Products in the set",
+    setEmptySet:"No products in the set yet. Add products from the catalogue.",
+    setCatalog:"Product catalogue",
+    setSearch:"Search by name, model or SKU",
+    setAllFamilies:"All categories",
+    setAllTypes:"All types",
+    setAdd:"Add",
+    setAdded:"Added",
+    setRemove:"Remove",
+    setSave:"Save set",
+    setSaving:"Saving…",
+    setReset:"Reset to automatic",
+    setCancel:"Cancel",
+    setClose:"Close",
+    setNoMatch:"No products match",
+    setLoadError:"Could not load the catalogue",
+    setSaveError:"Could not save the set",
+    setRetry:"Retry",
+    setLimit:"You can add up to 12 products.",
     emptyTitle:"No recommendations yet",
     emptyHint:"Complete a scan and open recommendations from the result screen."
   };
@@ -575,6 +621,7 @@ function rae(){
   const starSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.2 2.7 5.5 6 .9-4.3 4.2 1 6-5.4-2.8-5.4 2.8 1-6L3.3 9.6l6-.9L12 3.2Z"/></svg>';
   const compareSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5H5.8A1.8 1.8 0 0 0 4 6.8v10.4A1.8 1.8 0 0 0 5.8 19H8"/><path d="M16 5h2.2A1.8 1.8 0 0 1 20 6.8v10.4a1.8 1.8 0 0 1-1.8 1.8H16"/><path d="M9 9h6M9 12h6M9 15h4"/></svg>';
   const checkSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.2 4L19 7"/></svg>';
+  const editSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg>';
   const ICONS={
     insoles:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.2 3.2c-2.3 0-3.7 2.1-3.4 5.4.2 2.6.9 4.2.9 7.2 0 2.8 1 4.5 2.8 4.5 1.9 0 3-1.8 3-4.6 0-2.3-.6-3.8-.6-6.6 0-3.3-.7-5.9-2.7-5.9Z"/><path d="M6.9 8c.7.4 1.7.4 2.5 0"/></svg>',
     shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 5.3 6v4.8c0 4.2 2.8 7.8 6.7 9.8 3.9-2 6.7-5.6 6.7-9.8V6L12 3.2Z"/><path d="M9 12h6"/></svg>',
@@ -816,14 +863,20 @@ function rae(){
       }
       body+=notesHtml(normalNotes);
       if(bundles.length){
+        const bundle=bundles[0];
+        const bItems=Array.isArray(bundle.items)?bundle.items:[];
+        const manual=!!bundle.manual;
+        const many=manual||bItems.length!==3;
+        const sep=many?'':'<span class="rec2-bundle-plus" aria-hidden="true">+</span>';
+        const setEditable=data.set_editable!==false;
         body+='<section class="rec2-bundle" aria-label="'+esc(TX.bundleTitle)+'">'+
-          '<div class="rec2-bundle-head"><div class="rec2-eyebrow">'+esc(TX.bundleTitle)+'</div><h2>'+esc(bundles[0].title||TX.bundleTitle)+'</h2><p>'+esc(bundles[0].subtitle||TX.bundleLead)+'</p></div>'+
-          '<div class="rec2-bundle-grid">'+bundles[0].items.map(function(item,idx){
+          '<div class="rec2-bundle-head"><div class="rec2-bundle-head-row"><div><div class="rec2-eyebrow">'+esc(TX.bundleTitle)+'</div><h2>'+esc(bundle.title||TX.bundleTitle)+'</h2></div><div class="rec2-bundle-tools">'+(manual?'<span class="rec2-set-badge">'+esc(TX.setEdited)+'</span>':'')+(setEditable?'<button type="button" class="rec2-set-edit-btn" data-rec-set-edit="1">'+editSvg+'<span>'+esc(TX.editSet)+'</span></button>':'')+'</div></div><p>'+esc(bundle.subtitle||TX.bundleLead)+'</p></div>'+
+          '<div class="rec2-bundle-grid'+(many?' is-many':'')+'">'+bItems.map(function(item,idx){
             const p=item.product||{};
             const iconName=item.role==="shoe"?"shoe":item.role==="care"?"care":"insoles";
             return '<div class="rec2-bundle-item"><div class="rec2-bundle-role"><span>'+pad2(idx+1)+'</span>'+esc(item.role_label||p.role_label||"")+'</div><div class="rec2-bundle-img">'+icon(iconName)+img(p.image,p.name)+'</div><h3>'+esc(p.name)+'</h3><p>'+esc(p.description||p.reason||"")+'</p>'+(p.url?'<a class="rec2-prod-link" href="'+esc(p.url)+'" target="_self" rel="noreferrer">'+esc(TX.viewProduct)+' →</a>':'')+'</div>';
-          }).join('<span class="rec2-bundle-plus" aria-hidden="true">+</span>')+'</div>'+
-          '<p class="rec2-bundle-note">'+esc(bundles[0].note||TX.bundleNote)+'</p>'+
+          }).join(sep)+'</div>'+
+          '<p class="rec2-bundle-note">'+esc(bundle.note||TX.bundleNote)+'</p>'+
         '</section>';
       }
       if(!normalCats.length&&!clinCats.length){
@@ -877,11 +930,215 @@ function rae(){
       '</div>'+
     '</div>';
   };
+  const openSetEditor=function(returnFocus){
+    if(document.getElementById("recSetModal"))return;
+    const d=rae._data||data;
+    const bundle=d&&Array.isArray(d.bundles)?d.bundles[0]:null;
+    if(!bundle||!Array.isArray(bundle.items)||!bundle.items.length)return;
+    const initialManual=!!bundle.manual;
+    let draft=(bundle.items||[]).map(function(it){return String(it&&it.product&&it.product.id||"")}).filter(Boolean);
+    const productMap={};
+    (bundle.items||[]).forEach(function(it){
+      const p=it&&it.product;
+      if(p&&p.id)productMap[String(p.id)]={id:String(p.id),name:p.name||"",sku:p.sku||"",type_title:it.role_label||p.group_label||"",family_title:"",description:p.description||p.reason||"",image:p.image||"",url:p.url||"",search:((p.name||"")+" "+(p.sku||"")+" "+(p.name_original||"")).toLowerCase()};
+    });
+    let catalogData=null,catalogLoading=true,catalogError=null,query="",activeFamily="all",activeType="all",saving=false;
+    const modal=document.createElement("div");
+    modal.id="recSetModal";
+    modal.className="rec2-set-backdrop rec2-set-portal";
+    modal.setAttribute("role","presentation");
+    modal.innerHTML=
+      '<div class="rec2-set-dialog" role="dialog" aria-modal="true" aria-label="'+esc(TX.setEditorTitle)+'">'+
+        '<div class="rec2-set-head"><div><div class="rec2-eyebrow">'+esc(TX.bundleTitle)+'</div><h2>'+esc(TX.setEditorTitle)+'</h2><p>'+esc(TX.setEditorLead)+'</p></div><button type="button" class="rec2-set-x" data-set-close="1" aria-label="'+esc(TX.setClose)+'">×</button></div>'+
+        '<div class="rec2-set-body">'+
+          '<aside class="rec2-set-pane">'+
+            '<div class="rec2-set-pane-head"><span class="rec2-set-kicker">'+esc(TX.setCurrent)+'</span><span id="recSetDraftCount" class="rec2-set-count"></span></div>'+
+            '<div id="recSetDraft" class="rec2-set-draft"></div>'+
+            '<div id="recSetError" class="rec2-set-error" role="alert" hidden></div>'+
+            '<div class="rec2-set-actions"><button type="button" class="rec2-set-ghost" data-set-reset="1">'+esc(TX.setReset)+'</button><button type="button" class="rec2-set-primary" data-set-save="1">'+esc(TX.setSave)+'</button></div>'+
+          '</aside>'+
+          '<section class="rec2-set-catalog" aria-label="'+esc(TX.setCatalog)+'">'+
+            '<div class="rec2-set-search-wrap"><span class="rec2-set-search-ico">'+compareSvg+'</span><input id="recSetSearch" type="search" autocomplete="off" spellcheck="false" placeholder="'+esc(TX.setSearch)+'" aria-label="'+esc(TX.setSearch)+'"></div>'+
+            '<div id="recSetFamilies" class="rec2-set-families"></div>'+
+            '<div id="recSetTypes" class="rec2-set-types" hidden></div>'+
+            '<div class="rec2-set-catalog-head"><span>'+esc(TX.setCatalog)+'</span><small id="recSetShown"></small></div>'+
+            '<div id="recSetProducts" class="rec2-set-products" tabindex="-1"></div>'+
+          '</section>'+
+        '</div>'+
+      '</div>';
+    const prevOverflow=document.documentElement.style.overflow;
+    document.documentElement.style.overflow="hidden";
+    document.body.appendChild(modal);
+    function showError(msg){
+      const el=modal.querySelector("#recSetError");
+      if(!el)return;
+      el.hidden=!msg; el.textContent=msg||"";
+    }
+    function indexCatalog(){
+      if(!catalogData)return;
+      (catalogData.families||[]).forEach(function(f){
+        (f.types||[]).forEach(function(t){
+          (t.products||[]).forEach(function(p){
+            const id=String(p.id);
+            if(!productMap[id])productMap[id]=Object.assign({},p,{type_title:t.title||p.type_title||f.title||""});
+            else if(!productMap[id].type_title)productMap[id].type_title=t.title||"";
+          });
+        });
+      });
+    }
+    function visibleProducts(){
+      if(!catalogData)return [];
+      const q=query.trim().toLowerCase(),out=[];
+      (catalogData.families||[]).forEach(function(f){
+        if(activeFamily!=="all"&&f.key!==activeFamily)return;
+        (f.types||[]).forEach(function(t){
+          if(activeType!=="all"&&t.key!==activeType)return;
+          (t.products||[]).forEach(function(p){
+            const hay=String(p.search||((p.name||"")+" "+(p.sku||"")+" "+(p.name_original||""))).toLowerCase();
+            if(q&&hay.indexOf(q)<0)return;
+            out.push({p:p,fam:f,type:t});
+          });
+        });
+      });
+      return out;
+    }
+    function renderDraft(){
+      const el=modal.querySelector("#recSetDraft"); if(!el)return;
+      if(!draft.length)el.innerHTML='<div class="rec2-set-empty">'+esc(TX.setEmptySet)+'</div>';
+      else el.innerHTML=draft.map(function(id,idx){
+        const p=productMap[id]||{id:id,name:id,type_title:"",sku:"",image:""};
+        return '<div class="rec2-set-item"><span class="rec2-set-num">'+pad2(idx+1)+'</span><span class="rec2-set-thumb">'+icon("insoles")+img(p.image,p.name)+'</span><span class="rec2-set-item-copy"><b>'+esc(p.name||id)+'</b><small>'+esc(p.type_title||p.category||"")+(p.sku?' · '+esc(p.sku):'')+'</small></span><button type="button" class="rec2-set-remove" data-set-remove="'+esc(id)+'" aria-label="'+esc(TX.setRemove)+'" title="'+esc(TX.setRemove)+'">×</button></div>';
+      }).join("");
+      const c=modal.querySelector("#recSetDraftCount"); if(c)c.textContent=countLabel(draft.length)+" / 12";
+      const saveBtn=modal.querySelector("[data-set-save]");
+      if(saveBtn){saveBtn.disabled=saving||!draft.length;saveBtn.textContent=saving?TX.setSaving:TX.setSave;}
+      const resetBtn=modal.querySelector("[data-set-reset]");
+      if(resetBtn){resetBtn.style.display=initialManual?"inline-flex":"none";resetBtn.disabled=saving;}
+    }
+    function renderFamilies(){
+      const famEl=modal.querySelector("#recSetFamilies"); if(!famEl)return;
+      if(!catalogData){famEl.innerHTML="";return;}
+      let html='<button type="button" class="rec2-set-pill'+(activeFamily==="all"?' is-active':'')+'" data-set-family="all">'+esc(TX.setAllFamilies)+' <small>'+esc(String(catalogData.total||0))+'</small></button>';
+      (catalogData.families||[]).forEach(function(f){
+        html+='<button type="button" class="rec2-set-pill'+(activeFamily===f.key?' is-active':'')+'" data-set-family="'+esc(f.key)+'">'+esc(f.title)+' <small>'+esc(String(f.count||0))+'</small></button>';
+      });
+      famEl.innerHTML=html;
+      const typeEl=modal.querySelector("#recSetTypes"); if(!typeEl)return;
+      if(activeFamily==="all"){typeEl.hidden=true;typeEl.innerHTML="";return;}
+      const fam=(catalogData.families||[]).filter(function(f){return f.key===activeFamily})[0];
+      if(!fam){typeEl.hidden=true;typeEl.innerHTML="";return;}
+      typeEl.hidden=false;
+      let th='<button type="button" class="rec2-set-chip'+(activeType==="all"?' is-active':'')+'" data-set-type="all">'+esc(TX.setAllTypes)+'</button>';
+      (fam.types||[]).forEach(function(t){
+        th+='<button type="button" class="rec2-set-chip'+(activeType===t.key?' is-active':'')+'" data-set-type="'+esc(t.key)+'">'+esc(t.title)+' <small>'+esc(String(t.count||0))+'</small></button>';
+      });
+      typeEl.innerHTML=th;
+    }
+    function renderProducts(){
+      const el=modal.querySelector("#recSetProducts"); if(!el)return;
+      const scrollTop=el.scrollTop;
+      const shown=modal.querySelector("#recSetShown");
+      if(catalogLoading){
+        if(shown)shown.textContent="";
+        el.innerHTML='<div class="rec2-set-grid">'+Array(8).fill('<div class="rec2-set-skel"></div>').join("")+'</div>';return;
+      }
+      if(catalogError){
+        if(shown)shown.textContent="";
+        el.innerHTML='<div class="rec2-set-error-state"><b>'+esc(TX.setLoadError)+'</b><span>'+esc(catalogError)+'</span><button type="button" class="rec2-btn" data-set-retry="1">'+esc(TX.setRetry)+'</button></div>';return;
+      }
+      const rows=visibleProducts();
+      if(shown)shown.textContent=countLabel(rows.length);
+      if(!rows.length){el.innerHTML='<div class="rec2-set-empty big">'+esc(TX.setNoMatch)+'</div>';return;}
+      let html="",lastFam="",lastType="";
+      rows.forEach(function(row){
+        const p=row.p;
+        if(row.fam.key!==lastFam){
+          if(lastFam!==""){if(lastType!=="")html+='</div>';html+='</div>';}
+          html+='<div class="rec2-set-group"><div class="rec2-set-group-fam">'+esc(row.fam.title)+'</div>';
+          lastFam=row.fam.key;lastType="";
+        }
+        if(row.type.key!==lastType){
+          if(lastType!=="")html+='</div>';
+          html+='<div class="rec2-set-type-block"><div class="rec2-set-group-type">'+esc(row.type.title)+' <small>'+esc(String((row.type.products||[]).length||row.type.count||""))+'</small></div><div class="rec2-set-grid">';
+          lastType=row.type.key;
+        }
+        const id=String(p.id);
+        const added=draft.indexOf(id)>=0;
+        html+='<div class="rec2-set-prod'+(added?' is-added':'')+'"><div class="rec2-set-prod-img">'+icon("insoles")+img(p.image,p.name)+'</div><div class="rec2-set-prod-copy"><b>'+esc(p.name||id)+'</b><small>'+esc(row.type.title||p.type_title||"")+(p.sku?' · '+esc(p.sku):'')+'</small></div><button type="button" class="rec2-set-add'+(added?' is-added':'')+'" data-set-add="'+esc(id)+'"'+(added?' disabled':'')+'>'+(added?esc(TX.setAdded):esc(TX.setAdd))+'</button></div>';
+      });
+      if(lastType!=="")html+='</div>';
+      if(lastFam!=="")html+='</div>';
+      el.innerHTML=html;
+      el.scrollTop=scrollTop;
+    }
+    function renderAll(){renderDraft();renderFamilies();renderProducts();}
+    function fetchCatalog(){
+      catalogLoading=true;catalogError=null;
+      if(rae._catalog&&rae._catalog[e]){catalogData=rae._catalog[e];indexCatalog();catalogLoading=false;renderAll();return Promise.resolve(catalogData);}
+      renderProducts();
+      return fetch("/api/v1/scan/catalog?lang="+encodeURIComponent(e),{cache:"no-store"})
+        .then(function(res){if(!res.ok)throw new Error("HTTP "+res.status);return res.json();})
+        .then(function(json){catalogData=json;rae._catalog=rae._catalog||{};rae._catalog[e]=json;indexCatalog();catalogLoading=false;renderAll();return json;})
+        .catch(function(err){catalogError=String(err&&err.message||err);catalogLoading=false;renderProducts();});
+    }
+    function close(){
+      document.removeEventListener("keydown",onKey,true);
+      try{modal.remove();}catch(err){}
+      document.documentElement.style.overflow=prevOverflow;
+      if(returnFocus&&returnFocus.focus){try{returnFocus.focus();}catch(err){}}
+    }
+    function onKey(ev){if(ev.key==="Escape"){ev.preventDefault();close();}}
+    function submit(items,isReset){
+      if(saving)return;
+      if(!jobId){showError(TX.setSaveError+": job unavailable");return;}
+      saving=true;showError("");renderDraft();
+      fetch("/api/v1/scan/jobs/"+encodeURIComponent(jobId)+"/set",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({items:isReset?null:items})})
+        .then(function(res){if(!res.ok)throw new Error("HTTP "+res.status);return res.json();})
+        .then(function(){saving=false;close();setNonce(function(n){return n+1;});})
+        .catch(function(err){saving=false;showError(TX.setSaveError+": "+(err&&err.message||err));renderDraft();});
+    }
+    function onClick(ev){
+      const t=ev.target;if(!t||!t.closest)return;
+      if(t===modal||t.closest(".rec2-set-x")){ev.preventDefault();close();return;}
+      const famBtn=t.closest("[data-set-family]");
+      if(famBtn){ev.preventDefault();activeFamily=famBtn.getAttribute("data-set-family");activeType="all";renderFamilies();renderProducts();return;}
+      const typeBtn=t.closest("[data-set-type]");
+      if(typeBtn){ev.preventDefault();activeType=typeBtn.getAttribute("data-set-type");renderFamilies();renderProducts();return;}
+      const addBtn=t.closest("[data-set-add]");
+      if(addBtn){
+        ev.preventDefault();const id=addBtn.getAttribute("data-set-add");
+        if(draft.indexOf(id)<0){
+          if(draft.length>=12){showError(TX.setLimit);return;}
+          draft.push(id);showError("");
+        }
+        renderDraft();renderProducts();return;
+      }
+      const remBtn=t.closest("[data-set-remove]");
+      if(remBtn){ev.preventDefault();const id=remBtn.getAttribute("data-set-remove");draft=draft.filter(function(x){return x!==id;});showError("");renderDraft();renderProducts();return;}
+      const saveBtn=t.closest("[data-set-save]");
+      if(saveBtn){ev.preventDefault();submit(draft,false);return;}
+      const resetBtn=t.closest("[data-set-reset]");
+      if(resetBtn){ev.preventDefault();submit(null,true);return;}
+      const retryBtn=t.closest("[data-set-retry]");
+      if(retryBtn){ev.preventDefault();fetchCatalog();return;}
+    }
+    function onInput(ev){
+      const t=ev.target;
+      if(t&&t.id==="recSetSearch"){query=t.value||"";renderProducts();}
+    }
+    modal.addEventListener("click",onClick);
+    modal.addEventListener("input",onInput);
+    document.addEventListener("keydown",onKey,true);
+    renderAll();
+    fetchCatalog();
+  };
   const handleClick=function(ev){
     const t=ev.target;
     if(!t||!t.closest)return;
     const retryBtn=t.closest("[data-rec-retry]");
     if(retryBtn){ev.preventDefault();retry();return;}
+    const setEditBtn=t.closest("[data-rec-set-edit]");
+    if(setEditBtn){ev.preventDefault();ev.stopPropagation();openSetEditor(setEditBtn);return;}
     const pinBtn=t.closest("[data-rec-pin]");
     if(pinBtn){ev.preventDefault();ev.stopPropagation();pinProduct(pinBtn.getAttribute("data-rec-pin-cat"),pinBtn.getAttribute("data-rec-pin"),pinBtn.getAttribute("data-rec-pin-variant")==="1");return;}
     const cmpBtn=t.closest("[data-rec-compare]");

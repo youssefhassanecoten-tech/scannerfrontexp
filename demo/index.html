@@ -299,6 +299,8 @@
   /* ---------- Visual choice cards: body fat, shoes, discomfort zones, plain list ---------- */
   .visual-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:9px 6px 8px;border:1px solid var(--border);border-radius:14px;background:var(--panel);color:var(--text);min-height:100%;transition:border-color .24s,background .24s,box-shadow .24s,transform .18s;}
   .fat-card,.shoe-card,.zone-card{position:relative;min-width:0;cursor:pointer;display:block;}
+  .fat-card{display:flex;}
+  .fat-card>.visual-card{flex:1 1 auto;height:100%;justify-content:flex-start;gap:4px;padding:9px 4px 8px;}
   .fat-card input,.shoe-card input,.zone-card input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none;}
   .fat-card:hover .visual-card,.shoe-card:hover .visual-card,.zone-card:hover .visual-card{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 8px 18px rgba(111,78,24,.12);}
   .fat-card input:checked+.visual-card,.shoe-card input:checked+.visual-card,.zone-card input:checked+.visual-card{border-color:var(--accent);background:rgba(230,197,137,.16);box-shadow:0 0 0 2px var(--focus);}
@@ -312,8 +314,9 @@
   .body-svg{height:62px;width:auto;fill:rgba(230,197,137,.22);stroke:currentColor;stroke-width:2.1;stroke-linejoin:round;}
   .body-svg .limb{fill:none;stroke-width:7.5;stroke-linecap:round;}
   .fat-card input:checked+.visual-card .body-svg{fill:rgba(230,197,137,.48);}
-  .fat-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-top:4px;}
-  .fat-grid .visual-art{height:66px;}
+  .fat-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-top:4px;align-items:stretch;}
+  .fat-grid .visual-art{height:62px;flex:0 0 auto;}
+  .fat-grid .visual-label{display:flex;align-items:center;justify-content:center;min-height:2.4em;width:100%;font-size:10px;line-height:1.18;text-align:center;}
   .shoe-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px;}
   .shoe-card .visual-art{height:60px;}
   .shoe-svg{height:54px;width:auto;max-width:100%;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;fill:none;}
@@ -341,7 +344,7 @@
   .plain-option input:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
   .plain-option:has(input:checked){color:var(--accent2);font-weight:700;}
   html[data-wp-theme="dark"] .plain-option:has(input:checked){color:var(--accent);}
-  @media (max-width:430px){ .fat-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px} .fat-card .visual-label{font-size:9px} .visual-art{height:56px} .visual-sub{display:none} .shoe-grid{grid-template-columns:repeat(2,minmax(0,1fr))} .zone-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  @media (max-width:430px){ .fat-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px} .fat-grid .visual-label{font-size:8.8px;min-height:2.5em} .fat-grid .visual-art{height:54px} .visual-art{height:56px} .visual-sub{display:none} .shoe-grid{grid-template-columns:repeat(2,minmax(0,1fr))} .zone-grid{grid-template-columns:repeat(2,minmax(0,1fr))} .fat-card>.visual-card{padding:7px 2px 6px} }
   #openBtn{position:relative;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;}
   #openBtn>.hold-fill{position:absolute;left:0;top:0;bottom:0;width:var(--hold,0%);background:rgba(255,255,255,.28);pointer-events:none;z-index:0;}
   #openBtn>span:not(.hold-fill){position:relative;z-index:1;}
