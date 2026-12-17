@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en">
   <head>
-<script src="./demo/recs-demo.js?v=github-rec11"></script>
-<script src="./demo/catalog-demo.js?v=github-rec11"></script>
+<script src="./demo/recs-demo.js?v=github-rec12"></script>
+<script src="./demo/catalog-demo.js?v=github-rec12"></script>
 <script id="fs-gh-pages-demo-shim">
 (function () {
   var origFetch = window.fetch ? window.fetch.bind(window) : null;
@@ -410,10 +410,10 @@
 <script type="module">
 (async function () {
   try { if (window.__fsRestoreLast) await window.__fsRestoreLast; } catch (e) {}
-  import("./assets/index-ResultLayout15.js?v=github-rec11");
+  import("./assets/index-ResultLayout15.js?v=github-rec12");
 })();
 </script>
-    <link rel="stylesheet" crossorigin href="./assets/index-QSYLt8tW.css?v=github-rec11">
+    <link rel="stylesheet" crossorigin href="./assets/index-QSYLt8tW.css?v=github-rec12">
 <style id="fs-app-glow">
 /* Calm, synchronized breathing glow for real controls.
    No stagger: every control inhales and exhales together. */
@@ -1896,6 +1896,24 @@ button:active:not(:disabled), .ant-btn:active:not(:disabled) { transform: scale(
   .ff-split-card.ff-split-left .ff-split-grade { align-self: center; }
 }
 
+/* ---------- Abort scan: neutral first press, red armed state, second press aborts ---------- */
+.scan-progress-box .ant-btn-dangerous.ant-btn-primary:not(.fs-abort-armed):not([data-fs-abort-armed="1"]):not(:disabled) {
+  background: var(--fs-surface) !important;
+  color: var(--fs-ink) !important;
+  border-color: var(--fs-line) !important;
+  box-shadow: var(--fs-shadow-1) !important;
+}
+.scan-progress-box .ant-btn-dangerous.ant-btn-primary:not(.fs-abort-armed):not([data-fs-abort-armed="1"]):not(:disabled) .anticon { color: inherit !important; }
+.scan-progress-box .ant-btn-dangerous.ant-btn-primary.fs-abort-armed:not(:disabled),
+.scan-progress-box .ant-btn-dangerous.ant-btn-primary[data-fs-abort-armed="1"]:not(:disabled) {
+  background: #b73b2c !important;
+  color: #fffaf0 !important;
+  border-color: #b73b2c !important;
+  box-shadow: 0 0 0 3px rgba(183, 59, 44, .22), 0 8px 18px rgba(183, 59, 44, .24) !important;
+}
+.scan-progress-box .ant-btn-dangerous.ant-btn-primary.fs-abort-armed:not(:disabled) .anticon,
+.scan-progress-box .ant-btn-dangerous.ant-btn-primary[data-fs-abort-armed="1"]:not(:disabled) .anticon { color: inherit !important; }
+
 </style>
 </head>
   <body>
@@ -2429,12 +2447,12 @@ button:active:not(:disabled), .ant-btn:active:not(:disabled) { transform: scale(
       focus: ".scan-progress-box",
       en: {
         title: "During the scan — and how to stop",
-        text: "This box shows the progress bar, the current stage (capturing frames, stitching, finalizing), the status and a rotating waiting message. The red Abort button cancels immediately: the result is discarded and you return to the start. Use it if you feel unsteady or need to leave.",
+        text: "This box shows the progress bar, the current stage (capturing frames, stitching, finalizing), the status and a rotating waiting message. The Abort button uses a two-step confirmation: the first press turns it red, the second press cancels immediately — the result is discarded and you return to the start. Use it if you feel unsteady or need to leave.",
         go: "Scanning..."
       },
       ru: {
         title: "Во время скана — и как остановить",
-        text: "В этом блоке шкала прогресса, текущий этап (съёмка кадров, сшивка, финализация), статус и меняющееся сообщение ожидания. Красная кнопка «Прервать» сразу отменяет скан: результат удаляется, и вы возвращаетесь к началу. Используйте её, если почувствовали неустойчивость или нужно уйти.",
+        text: "В этом блоке шкала прогресса, текущий этап (съёмка кадров, сшивка, финализация), статус и меняющееся сообщение ожидания. Кнопка «Прервать» работает в два шага: первое нажатие окрашивает её в красный цвет, второе — сразу отменяет скан: результат удаляется, и вы возвращаетесь к началу. Используйте её, если почувствовали неустойчивость или нужно уйти.",
         go: "Идёт скан..."
       }
     },
@@ -3723,6 +3741,60 @@ button:active:not(:disabled), .ant-btn:active:not(:disabled) { transform: scale(
   } else {
     start();
   }
+})();
+
+/* Abort scan: first press arms (red), second press lets the scanner abort. */
+(function () {
+  "use strict";
+  if (window.__fsAbortConfirmLoaded) return;
+  window.__fsAbortConfirmLoaded = true;
+  var armed = null;
+  function abortBtnFrom(ev) {
+    var t = ev.target;
+    if (!t || !t.closest) return null;
+    var box = t.closest(".scan-progress-box");
+    if (!box) return null;
+    var btn = t.closest("button");
+    if (!btn || !box.contains(btn)) return null;
+    if (btn.classList.contains("ant-btn-dangerous") || /abort|прервать/i.test(btn.textContent || "")) return btn;
+    return null;
+  }
+  function disarm() {
+    if (!armed) return;
+    try {
+      armed.classList.remove("fs-abort-armed");
+      armed.removeAttribute("data-fs-abort-armed");
+      armed.removeAttribute("title");
+    } catch (e) {}
+    armed = null;
+  }
+  document.addEventListener("click", function (ev) {
+    var btn = abortBtnFrom(ev);
+    if (!btn) return;
+    if (armed === btn && (btn.classList.contains("fs-abort-armed") || btn.hasAttribute("data-fs-abort-armed"))) {
+      disarm();
+      return;
+    }
+    ev.preventDefault();
+    ev.stopPropagation();
+    if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+    disarm();
+    armed = btn;
+    btn.classList.add("fs-abort-armed");
+    btn.setAttribute("data-fs-abort-armed", "1");
+    var en = String(document.documentElement.lang || "ru").toLowerCase().indexOf("en") === 0;
+    btn.setAttribute("title", en ? "Press again to abort" : "Нажмите ещё раз, чтобы прервать");
+  }, true);
+  function watch() {
+    try {
+      var mo = new MutationObserver(function () {
+        if (armed && !document.body.contains(armed)) disarm();
+      });
+      if (document.body) mo.observe(document.body, { childList: true, subtree: true });
+    } catch (e) {}
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", watch, { once: true });
+  else watch();
 })();
 
 </script>
