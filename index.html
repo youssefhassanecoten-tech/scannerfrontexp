@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en">
   <head>
-<script src="./demo/recs-demo.js?v=github-rec10"></script>
-<script src="./demo/catalog-demo.js?v=github-rec10"></script>
+<script src="./demo/recs-demo.js?v=github-rec11"></script>
+<script src="./demo/catalog-demo.js?v=github-rec11"></script>
 <script id="fs-gh-pages-demo-shim">
 (function () {
   var origFetch = window.fetch ? window.fetch.bind(window) : null;
@@ -410,10 +410,10 @@
 <script type="module">
 (async function () {
   try { if (window.__fsRestoreLast) await window.__fsRestoreLast; } catch (e) {}
-  import("./assets/index-ResultLayout15.js?v=github-rec10");
+  import("./assets/index-ResultLayout15.js?v=github-rec11");
 })();
 </script>
-    <link rel="stylesheet" crossorigin href="./assets/index-QSYLt8tW.css?v=github-rec10">
+    <link rel="stylesheet" crossorigin href="./assets/index-QSYLt8tW.css?v=github-rec11">
 <style id="fs-app-glow">
 /* Calm, synchronized breathing glow for real controls.
    No stagger: every control inhales and exhales together. */
@@ -2103,7 +2103,7 @@ button:active:not(:disabled), .ant-btn:active:not(:disabled) { transform: scale(
 </script>
 <style id="fs-tutorial-style">
 #fs-tour-root{
-  position:fixed; inset:0; z-index:2147483000; pointer-events:none;
+  position:fixed; inset:0; z-index:2147483700; pointer-events:none;
   font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 }
 #fs-tour-root, #fs-tour-root *{box-sizing:border-box}
@@ -2208,6 +2208,17 @@ button:active:not(:disabled), .ant-btn:active:not(:disabled) { transform: scale(
   box-shadow:0 4px 12px rgba(0,0,0,.2);
 }
 .fs-tour-next:disabled{opacity:.5;cursor:default}
+.fs-tour-back{
+  border:1px solid rgba(230,197,137,.42); background:transparent;
+  cursor:pointer; color:#e6c589; border-radius:999px;
+  font:800 clamp(14px, 0.35vw + 10.5px, 17px)/1.25 inherit;
+  padding:10px 17px; max-width:100%;
+}
+.fs-tour-back:hover{background:rgba(230,197,137,.12)}
+.fs-tour-back:focus-visible{outline:2px solid #e6c589; outline-offset:2px}
+:root[data-wp-theme="light"] .fs-tour-back{color:#8a6423;border-color:rgba(138,100,35,.35)}
+:root[data-wp-theme="light"] .fs-tour-back:hover{background:rgba(138,100,35,.08)}
+:root[data-wp-theme="light"] .fs-tour-back:focus-visible{outline-color:#8a6423}
 .fs-tour-skip-step{
   border:1px solid rgba(230,197,137,.42); background:transparent;
   cursor:pointer; color:#e6c589; border-radius:999px;
@@ -2279,6 +2290,7 @@ button:active:not(:disabled), .ant-btn:active:not(:disabled) { transform: scale(
   .fs-tour-text{line-height:1.46; margin-bottom:12px}
   .fs-tour-actions{gap:10px 12px}
   .fs-tour-next{padding:11px 18px; font-size:clamp(15px, 4.1vw, 17px)}
+  .fs-tour-back{padding:9px 13px; font-size:clamp(14px, 3.7vw, 16px)}
   .fs-tour-skip-step{padding:9px 13px; font-size:clamp(14px, 3.7vw, 16px)}
   .fs-tour-skip{font-size:clamp(14px, 3.7vw, 16px)}
   .fs-tour-pause-chip,.fs-tour-note{font-size:clamp(13.5px, 3.5vw, 15.5px); margin-bottom:10px}
@@ -2296,6 +2308,7 @@ button:active:not(:disabled), .ant-btn:active:not(:disabled) { transform: scale(
   .fs-tour-text{line-height:1.4; margin-bottom:8px}
   .fs-tour-actions{gap:7px 9px}
   .fs-tour-next{padding:8px 14px}
+  .fs-tour-back{padding:7px 11px}
   .fs-tour-skip-step{padding:7px 11px}
   .fs-tour-skip{padding:4px 2px}
   .fs-tour-pause-chip,.fs-tour-note{padding:6px 8px; margin-bottom:7px; line-height:1.35}
@@ -2314,7 +2327,14 @@ button:active:not(:disabled), .ant-btn:active:not(:disabled) { transform: scale(
   var STATE_KEY = "footscaner.scan.job.state.v1";
   var TUTORIAL_KEY = "footscaner.tutorial.done.v1";
 
-  var STEPS = [
+  function layoutName() {
+    try {
+      if (window.matchMedia) return window.matchMedia("(min-width: 1024px)").matches ? "desktop" : "mobile";
+    } catch (e) {}
+    return window.innerWidth >= 1024 ? "desktop" : "mobile";
+  }
+
+  var STEPS_ALL = [
     {
       action: "menu",
       sel: [".app-sider-toggle"],
@@ -2571,17 +2591,49 @@ button:active:not(:disabled), .ant-btn:active:not(:disabled) { transform: scale(
       }
     },
     {
+      action: "qrButton",
+      when: "desktop",
+      sel: [".fs-qr-btn"],
+      focus: ".fs-qr-btn",
+      en: {
+        title: "Customer report QR — desktop",
+        text: "At the right end of the completed result row, the desktop interface shows QR · Customer report. It opens a QR window for the customer copy of this scan: main picks, the complete set, and care cards with QR codes for wear/care and fit check. It is hidden on phones and tablets.",
+        go: "Open the QR window"
+      },
+      ru: {
+        title: "QR отчёта для клиента — компьютер",
+        text: "В правом конце строки завершённого результата настольный интерфейс показывает кнопку «QR · Отчёт клиента». Она открывает окно с QR-кодом для клиентской копии этого скана: основной выбор, комплект и карточки ухода с QR-кодами для ухода/носки и проверки посадки. На телефонах и планшетах кнопка скрыта.",
+        go: "Открыть окно QR"
+      }
+    },
+    {
+      action: "qrModal",
+      when: "desktop",
+      sel: [".fs-qr-dialog"],
+      noFocus: true,
+      en: {
+        title: "Customer-report QR code",
+        text: "Point a phone camera at the code to open the customer report. It shows the main pick, bundles and post-scan care cards with their own QR codes; specialist-only decision details stay out of the customer copy. Close the window to continue the tour.",
+        go: "Close and continue"
+      },
+      ru: {
+        title: "QR-код отчёта для клиента",
+        text: "Наведите камеру телефона на код, чтобы открыть отчёт для клиента. В нём основной выбор, комплекты и карточки ухода после скана со своими QR-кодами; служебные детали, предназначенные только специалисту, в клиентскую копию не попадают. Закройте окно, чтобы продолжить обучение.",
+        go: "Закрыть и продолжить"
+      }
+    },
+    {
       action: "recButton",
       sel: [".scan-rec-btn"],
       focus: ".scan-rec-btn",
       en: {
         title: "Recommendations",
-        text: "This button opens product suggestions based on the scan and questionnaire. The standard section starts directly with matched category cards and no section heading; each card features its top pick and AI match percentage. Framed, corrective or condition-dependent categories appear below under Based on clinician advice. In the live scanner product links open the shop; in this demo they show a notice.",
+        text: "This button opens Recommendations built from the scan and the questionnaire. Inside: standard categories with no section heading, a separate ‘Based on clinician advice’ section, confidence rings and AI match %, Variant options, ranked products with factor bars, Compare, Main pick pinning, and the complete foot-care set. Desktop adds Edit set and the Customer-report QR; mobile and tablet keep the same picks without those two desktop-only tools. In this demo product links show a notice.",
         go: "Open recommendations"
       },
       ru: {
         title: "Рекомендации",
-        text: "Эта кнопка открывает подбор товаров по результату скана и ответам анкеты. Стандартный раздел начинается сразу с карточек категорий без заголовка; в каждой карточке — лучший товар и процент совпадения ИИ. Каркасные, корригирующие и зависящие от состояний категории идут ниже, в разделе «С учётом рекомендаций специалиста». В настоящем сканере ссылки ведут в магазин; в демо показывается уведомление.",
+        text: "Эта кнопка открывает рекомендации по результатам скана и ответам анкеты. Внутри: стандартные категории без заголовка раздела, отдельный раздел «С учётом рекомендаций специалиста», кольца уверенности и совпадение ИИ, варианты «Вариант», рейтинг товаров со шкалами факторов, «Сравнить», закрепление основного выбора и комплект для ухода за стопами. На компьютере добавляются «Изменить комплект» и QR отчёта для клиента; на телефоне и планшете подбор тот же, но без этих двух настольных инструментов. В демо ссылки на товары показывают уведомление.",
         go: "Открыть рекомендации"
       }
     },
@@ -2592,46 +2644,211 @@ button:active:not(:disabled), .ant-btn:active:not(:disabled) { transform: scale(
       block: "center",
       en: {
         title: "Back to the result",
-        text: "This arrow returns from Recommendations to the result page. The result is kept; you can download it or open the enlarged scan again.",
-        go: "Next: categories"
+        text: "This arrow at the top returns from Recommendations to the result page. The scan result stays available, and Recommendations can be opened again. Next we will tour the recommendation sections.",
+        go: "Next: recommendations home"
       },
       ru: {
         title: "Назад к результату",
-        text: "Эта стрелка возвращает из рекомендаций на страницу результата. Результат сохраняется; его можно скачать или снова открыть увеличенный скан.",
-        go: "Далее: категории"
+        text: "Эта стрелка вверху возвращает из рекомендаций на страницу результата. Результат скана сохраняется, рекомендации можно открыть снова. Далее — разделы рекомендаций.",
+        go: "Далее: главная рекомендаций"
       }
     },
     {
-      action: "recGrid",
+      action: "recStandard",
       sel: [".rec2-standard .rec2-cat:nth-child(-n+2)"],
       focus: ".rec2-standard .rec2-cat:nth-child(1)",
       block: "center",
       en: {
-        title: "Categories and AI match",
-        text: "Each category card shows the number of products, the title, a confidence ring for its top pick and the best product with a short description of how it differs. Open a category to see all relevant products ranked strongest match first, with percentages, factor bars, cautions and product links. Cards marked Variant are additional options; clinician categories appear only in the Based on clinician advice section.",
-        go: "Finish the tour"
+        title: "Standard categories and AI match",
+        text: "Routine, low-risk products come first as category cards with no section heading. Each card shows the top pick, a confidence ring with its AI match %, a short description and up to three more options; Variant marks additional grade-specific options that never replace the main pick. Categories are ordered strongest match first. Open a category for the full ranked list.",
+        go: "Next: foot-care set"
       },
       ru: {
-        title: "Категории и совпадение ИИ",
-        text: "Карточка категории показывает количество товаров, название, кольцо уверенности для лучшего выбора и сам товар с кратким описанием отличий. Нажмите на категорию, чтобы открыть страницу, где все подходящие товары отсортированы по силе совпадения: проценты, шкалы факторов, предостережения и ссылки на товары. Метка «Вариант» отмечает дополнительные опции; клинические категории показываются только в разделе «С учётом рекомендаций специалиста».",
-        go: "Завершить обучение"
+        title: "Стандартные категории и совпадение ИИ",
+        text: "Обычные низкорисковые товары идут первыми в виде карточек категорий без заголовка раздела. На карточке — лучший выбор, кольцо уверенности с процентом совпадения ИИ, краткое описание и до трёх других вариантов; метка «Вариант» отмечает дополнительные опции для степени, которые не заменяют основной выбор. Категории расположены по силе совпадения. Откройте категорию, чтобы увидеть полный рейтинг.",
+        go: "Далее: комплект ухода"
+      }
+    },
+    {
+      action: "recBundle",
+      sel: [".rec2-bundle"],
+      focus: ".rec2-bundle",
+      block: "center",
+      en: {
+        title: "Complete foot-care set",
+        text: "The bundle suggests an insole, a shoe and a daily-care product together — offered only when the answers show no safety restrictions, never on a red-flag path. Each item shows its role and link. Check the fit and comfort of each product; the set is not a treatment plan. On desktop you can edit it; on mobile it is view-only.",
+        go: "Next: set options"
+      },
+      ru: {
+        title: "Комплект для ухода за стопами",
+        text: "Комплект предлагает стельку, обувь и средство ежедневного ухода вместе — только если ответы не показывают ограничений безопасности, и никогда при красных флагах. У каждого товара указаны роль и ссылка. Проверяйте посадку и комфорт каждого товара; комплект не является планом лечения. На компьютере его можно изменить, на телефоне он только для просмотра.",
+        go: "Далее: возможности комплекта"
+      }
+    },
+    {
+      action: "recSetEdit",
+      when: "desktop",
+      sel: [".rec2-bundle .rec2-set-edit-btn", ".rec2-bundle-tools"],
+      focus: ".rec2-set-edit-btn",
+      block: "center",
+      en: {
+        title: "Edit set — desktop only",
+        text: "On the desktop interface, Edit set opens the full catalogue editor. Because this is a safe automatic bundle, a technician can add or remove products, up to 12, and save or reset to the automatic set. A manually edited set gets an Edited manually badge. This button and editor are hidden on mobile and tablet.",
+        go: "Open the set editor"
+      },
+      ru: {
+        title: "Изменить комплект — только на компьютере",
+        text: "В настольном интерфейсе кнопка «Изменить комплект» открывает редактор полного каталога. Если автоматический комплект безопасен, специалист может добавлять и удалять товары (до 12), сохранить набор или сбросить его к автоматическому. У изменённого вручную комплекта появляется метка «Изменён вручную». На телефоне и планшете кнопка и редактор скрыты.",
+        go: "Открыть редактор комплекта"
+      }
+    },
+    {
+      action: "recSetEditModal",
+      when: "desktop",
+      sel: ["#recSetModal .rec2-set-dialog"],
+      noFocus: true,
+      en: {
+        title: "Catalogue editor",
+        text: "The editor shows the current set on one side and the full product catalogue on the other, grouped by category family and type, with search, family and type filters. Add or remove products in the draft, save the set, or reset to the automatic set. Saving updates the recommendations and the customer report.",
+        go: "Close editor and continue"
+      },
+      ru: {
+        title: "Редактор каталога",
+        text: "В редакторе слева текущий комплект, справа полный каталог товаров, сгруппированный по семействам и типам, с поиском и фильтрами по семейству и типу. Добавляйте и удаляйте товары в черновике, сохраните комплект или сбросьте его к автоматическому. Сохранение обновляет рекомендации и отчёт для клиента.",
+        go: "Закрыть редактор и продолжить"
+      }
+    },
+    {
+      action: "recMobile",
+      when: "mobile",
+      sel: [".rec2-bundle", ".rec2-bundle-tools"],
+      focus: ".rec2-bundle",
+      block: "center",
+      en: {
+        title: "Recommendations on mobile and tablet",
+        text: "On this phone or tablet layout you get the same matched categories, Variant options, clinician section, ranked products, Compare, Main pick pinning and the complete foot-care set. The two desktop-only tools are hidden here: Edit set (the catalogue editor) and the QR · Customer report button. Use the desktop interface when you need to edit the set or open the customer-report QR.",
+        go: "Next: clinician advice"
+      },
+      ru: {
+        title: "Рекомендации на телефоне и планшете",
+        text: "В мобильной и планшетной версии доступны те же подобранные категории, варианты «Вариант», раздел специалиста, рейтинг товаров, «Сравнить», закрепление основного выбора и комплект для ухода за стопами. Два настольных инструмента здесь скрыты: «Изменить комплект» (редактор каталога) и кнопка «QR · Отчёт клиента». Для изменения комплекта и QR отчёта используйте настольный интерфейс.",
+        go: "Далее: рекомендации специалиста"
+      }
+    },
+    {
+      action: "recClinician",
+      sel: [".rec2-clin"],
+      focus: ".rec2-clin",
+      block: "center",
+      en: {
+        title: "Based on clinician advice",
+        text: "Framed, corrective and condition-dependent products appear in this separate section under Based on clinician advice; they are never mixed into the routine picks. Discuss them with a clinician or orthotist before use. The whole section is hidden when no clinician-guided categories match.",
+        go: "Next: category page"
+      },
+      ru: {
+        title: "С учётом рекомендаций специалиста",
+        text: "Каркасные, корригирующие и зависящие от состояний товары собраны в отдельном разделе «С учётом рекомендаций специалиста»; они не смешиваются со стандартными рекомендациями. Обсудите их с врачом или ортопедом перед применением. Если подходящих клинических категорий нет, весь раздел скрывается.",
+        go: "Далее: страница категории"
+      }
+    },
+    {
+      action: "recCategory",
+      sel: [".rec2-cat-page .rec2-cat-hero", ".rec2-list .rec2-prod"],
+      focus: ".rec2-cat-page .rec2-cat-hero",
+      block: "start",
+      en: {
+        title: "Category page and confidence score",
+        text: "Opening a category ranks every matching product by confidence for your scan: indications 45%, product characteristics 35%, and shoe / wear compatibility 20%. Each product row shows its AI match %, why it fits, factor bars, cautions, Variant badge and a link to the shop.",
+        go: "Next: Main pick"
+      },
+      ru: {
+        title: "Страница категории и оценка уверенности",
+        text: "Страница категории выстраивает все подходящие товары по уверенности для вашего скана: показания 45%, характеристики товара 35% и совместимость с обувью и ноской 20%. В каждой строке — совпадение ИИ, почему товар подходит, шкалы факторов, предупреждения, метка «Вариант» и ссылка в магазин.",
+        go: "Далее: основной выбор"
+      }
+    },
+    {
+      action: "recPin",
+      sel: [".rec2-list .rec2-prod:nth-child(1) .rec2-pin-btn"],
+      focus: ".rec2-list .rec2-prod:nth-child(1) .rec2-pin-btn",
+      block: "center",
+      en: {
+        title: "Main pick pin",
+        text: "The star pins a product as the Main pick. It moves to the top of its category with a Main pick badge and becomes the main product in the recommendations and customer report. Tap the star again to unpin. Variant options cannot become the Main pick — their pin button is disabled.",
+        go: "Next: Compare"
+      },
+      ru: {
+        title: "Закрепление основного выбора",
+        text: "Звёздочка закрепляет товар как основной выбор. Он перемещается в начало категории с меткой «Основной выбор» и становится главным товаром в рекомендациях и отчёте для клиента. Нажмите на звёздочку снова, чтобы снять закрепление. Варианты «Вариант» нельзя сделать основным выбором — их кнопка закрепления отключена.",
+        go: "Далее: сравнение"
+      }
+    },
+    {
+      action: "recCompare",
+      sel: [".rec2-list .rec2-prod:nth-child(1) .rec2-cmp-btn", ".rec2-list .rec2-prod:nth-child(2) .rec2-cmp-btn"],
+      focus: ".rec2-list .rec2-prod:nth-child(1) .rec2-cmp-btn",
+      block: "center",
+      en: {
+        title: "Compare products",
+        text: "Compare places two products side by side. Choose a product — a bar shows the selected item with Cancel — then choose a second product from the same category to open the comparison window.",
+        go: "Compare two products"
+      },
+      ru: {
+        title: "Сравнение товаров",
+        text: "«Сравнить» ставит два товара рядом. Выберите товар — появится полоса с выбранной позицией и кнопкой «Отмена», — затем выберите второй товар из той же категории, чтобы открыть окно сравнения.",
+        go: "Сравнить два товара"
+      }
+    },
+    {
+      action: "recCompareModal",
+      sel: [".rec2-cmp-dialog"],
+      noFocus: true,
+      en: {
+        title: "Side-by-side comparison",
+        text: "The comparison window shows both products against your scan: AI match rings, which match is higher, descriptions, cautions, why each fits, and factor bars for indications, characteristics and shoe / wear compatibility. Close it with X, Escape or the Done button to continue.",
+        go: "Close comparison"
+      },
+      ru: {
+        title: "Сравнение рядом",
+        text: "В окне сравнения оба товара сопоставлены с вашим сканом: кольца совпадения ИИ, у кого совпадение выше, описания, предупреждения, почему каждый подходит, и шкалы по показаниям, характеристикам и совместимости с обувью и ноской. Закройте окно крестиком, клавишей Escape или кнопкой «Готово», чтобы продолжить.",
+        go: "Закрыть сравнение"
       }
     },
     {
       action: "finish",
+      when: "desktop",
       sel: [],
       en: {
         title: "Tour complete",
-        text: "You have seen the menu, language, theme, service settings, scan rules, start, progress and Abort, result header, fullscreen, view switch, measurement table, size card, scan image, enlarged view, match result, flatfoot references, download and recommendations. The live scanner now continues to the privacy policy and health questions.",
+        text: "You have seen the full desktop flow: the menu, language, theme, service settings, scan rules, start, progress and Abort, result header, fullscreen, view switch, measurement table, size card, scan image, enlarged view with split references, download, QR · Customer report, and the recommendation suite — standard categories, clinician advice, the complete set with desktop Edit set, ranked category products, Main pick, Compare and the customer-report QR. The live scanner now continues to the privacy policy and health questions.",
         go: "Continue to privacy policy"
       },
       ru: {
         title: "Обучение завершено",
-        text: "Вы увидели меню, язык, тему, сервисные настройки, правила скана, старт, прогресс и «Прервать», заголовок результата, полный экран, переключатель вида, таблицу измерений, карточку размера, изображение скана, увеличенный вид, итог сравнения, эталоны плоскостопия, скачивание отчёта и рекомендации. В настоящем сканере дальше — политика конфиденциальности и вопросы о здоровье.",
+        text: "Вы увидели полный настольный сценарий: меню, язык, тему, сервисные настройки, правила скана, старт, прогресс и «Прервать», заголовок результата, полный экран, переключатель вида, таблицу измерений, карточку размера, изображение скана, увеличенный вид с раздельными эталонами, скачивание отчёта, «QR · Отчёт клиента» и рекомендации — стандартные категории, рекомендации специалиста, комплект с настольным редактором «Изменить комплект», рейтинг товаров категории, основной выбор, сравнение и QR отчёта для клиента. В настоящем сканере дальше — политика конфиденциальности и вопросы о здоровье.",
+        go: "Перейти к политике"
+      }
+    },
+    {
+      action: "finish",
+      when: "mobile",
+      sel: [],
+      en: {
+        title: "Tour complete",
+        text: "You have seen the mobile/tablet flow: the menu, language, theme, service settings, scan rules, start, progress and Abort, result header, fullscreen, view switch, measurement table, size card, scan image, enlarged view with split references, download, and the recommendation suite — standard categories, clinician advice, the complete set, ranked category products, Main pick and Compare. The desktop-only Edit set and Customer-report QR were explained as hidden on this layout. The live scanner now continues to the privacy policy and health questions.",
+        go: "Continue to privacy policy"
+      },
+      ru: {
+        title: "Обучение завершено",
+        text: "Вы увидели мобильный и планшетный сценарий: меню, язык, тему, сервисные настройки, правила скана, старт, прогресс и «Прервать», заголовок результата, полный экран, переключатель вида, таблицу измерений, карточку размера, изображение скана, увеличенный вид с раздельными эталонами, скачивание отчёта и рекомендации — стандартные категории, рекомендации специалиста, комплект, рейтинг товаров категории, основной выбор и сравнение. Настольные «Изменить комплект» и QR отчёта для клиента на этом экране скрыты. В настоящем сканере дальше — политика конфиденциальности и вопросы о здоровье.",
         go: "Перейти к политике"
       }
     }
   ];
+
+  var STEPS = STEPS_ALL.filter(function (s) {
+    return !s.when || s.when === layoutName();
+  });
 
   var root = null;
   var panels = {};
@@ -2643,6 +2860,7 @@ button:active:not(:disabled), .ant-btn:active:not(:disabled) { transform: scale(
   var textEl = null;
   var progressEl = null;
   var nextBtn = null;
+  var backBtn = null;
   var skipStepBtn = null;
   var skipBtn = null;
   var pauseChip = null;
@@ -2655,8 +2873,10 @@ button:active:not(:disabled), .ant-btn:active:not(:disabled) { transform: scale(
   var lastPlacement = "";
   var seenModal = false;
   var seenRec = false;
+  var seenCmp = false;
   var pausedForAbort = false;
   var abortTimer = null;
+  var advanceTimer = null;
 
   function lang() {
     try {
@@ -2717,7 +2937,7 @@ button:active:not(:disabled), .ant-btn:active:not(:disabled) { transform: scale(
   }
 
   function recOpen() {
-    return visible(document.querySelector(".rec-back"));
+    return visible(document.querySelector(".rec2-root"));
   }
 
   function siderOpen() {
@@ -2737,7 +2957,64 @@ button:active:not(:disabled), .ant-btn:active:not(:disabled) { transform: scale(
   function openModal() { if (!modalOpen()) click(".scan-result-image"); }
   function closeModal() { if (modalOpen()) click(".ant-modal-close"); }
   function openRec() { if (!recOpen()) click(".scan-rec-btn"); }
-  function closeRec() { if (recOpen()) click(".rec-back"); }
+  function closeRec() { if (recOpen()) click(".rec2-back-btn"); }
+  function qrOpen() { return visible(document.querySelector(".fs-qr-dialog")); }
+  function openQr() { if (!qrOpen()) click(".fs-qr-btn"); }
+  function closeQr() {
+    if (!qrOpen()) return;
+    if (!click(".fs-qr-x")) click(".fs-qr-close");
+  }
+  function cmpOpen() { return visible(document.querySelector(".rec2-cmp-dialog")); }
+  function openCmp() {
+    if (cmpOpen()) return;
+    var btns = document.querySelectorAll(".rec2-list .rec2-prod .rec2-cmp-btn");
+    if (btns.length < 2) return;
+    try { btns[0].click(); } catch (e) {}
+    window.setTimeout(function () {
+      try {
+        var b2 = document.querySelectorAll(".rec2-list .rec2-prod .rec2-cmp-btn");
+        if (b2.length >= 2 && !cmpOpen()) b2[1].click();
+      } catch (e) {}
+    }, 260);
+  }
+  function closeCmp() {
+    if (!cmpOpen()) return;
+    if (!click(".rec2-cmp-close")) click("[data-rec-cmp-close]");
+  }
+  function setEditorOpen() { return visible(document.querySelector("#recSetModal .rec2-set-dialog")); }
+  function openSetEditor() { if (!setEditorOpen()) click(".rec2-set-edit-btn"); }
+  function closeSetEditor() {
+    if (!setEditorOpen()) return;
+    if (!click("#recSetModal .rec2-set-x")) click("[data-set-close]");
+  }
+  function catPageOpen() { return visible(document.querySelector(".rec2-cat-page")); }
+  function openFirstCategory() {
+    if (!recOpen() || catPageOpen()) return;
+    var card = document.querySelector(".rec2-standard .rec2-cat") || document.querySelector(".rec2-clin .rec2-cat") || document.querySelector(".rec2-cat");
+    if (card) { try { card.click(); } catch (e) {} }
+  }
+  function leaveCategory() {
+    if (!recOpen() || !catPageOpen()) return;
+    if (!click(".rec2-cat-page .rec2-back")) click("[data-rec-back]");
+  }
+  function recStep(a) {
+    return ["recBack", "recStandard", "recBundle", "recSetEdit", "recSetEditModal", "recMobile", "recClinician", "recCategory", "recPin", "recCompare", "recCompareModal"].indexOf(a) >= 0;
+  }
+  function catStep(a) {
+    return ["recCategory", "recPin", "recCompare", "recCompareModal"].indexOf(a) >= 0;
+  }
+  function openCompareFromResult() {
+    seenCmp = false;
+    if (!recOpen()) openRec();
+    var tries = 0;
+    (function stepOpen() {
+      tries++;
+      if (cmpOpen()) return;
+      if (catPageOpen()) { openCmp(); return; }
+      if (recOpen()) openFirstCategory();
+      if (tries < 30) window.setTimeout(stepOpen, 160);
+    })();
+  }
 
   function step() { return STEPS[current]; }
 
@@ -2772,6 +3049,37 @@ button:active:not(:disabled), .ant-btn:active:not(:disabled) { transform: scale(
   }
 
   function go(action) { setStep(stepIndex(action)); }
+
+  function restartAt(action) {
+    try {
+      localStorage.removeItem(STATE_KEY);
+      sessionStorage.setItem("footscaner.tutorial.resume.v1", action);
+    } catch (e) {}
+    try { window.location.reload(); } catch (e) { setStep(stepIndex(action)); }
+  }
+
+  function takeResumeStep() {
+    try {
+      var raw = sessionStorage.getItem("footscaner.tutorial.resume.v1");
+      if (!raw) return -1;
+      sessionStorage.removeItem("footscaner.tutorial.resume.v1");
+      return stepIndex(raw);
+    } catch (e) { return -1; }
+  }
+
+  function back() {
+    if (current <= 0) return;
+    var s = step();
+    if (s.action === "progress" || s.action === "resultHeader") {
+      restartAt("start");
+      return;
+    }
+    if (s.action === "modalOverview") closeModal();
+    if (s.action === "qrModal") closeQr();
+    if (s.action === "recSetEditModal") closeSetEditor();
+    if (s.action === "recCompareModal") closeCmp();
+    setStep(current - 1);
+  }
 
   function targetsFor(s) {
     var out = [];
@@ -2897,6 +3205,8 @@ button:active:not(:disabled), .ant-btn:active:not(:disabled) { transform: scale(
     textEl.textContent = t.text;
     nextBtn.textContent = t.go;
     nextBtn.disabled = s.action === "progress" && !(readState() && readState().result);
+    backBtn.hidden = current === 0;
+    backBtn.textContent = lang() === "en" ? "Go back" : "Назад";
     if (pauseOn) {
       nextBtn.textContent = lang() === "en" ? "Continue scan" : "Продолжить скан";
       nextBtn.disabled = false;
@@ -2936,7 +3246,14 @@ button:active:not(:disabled), .ant-btn:active:not(:disabled) { transform: scale(
     if (nextAction !== "progress") clearPause();
     if (nextAction !== "settings" && nextAction !== "service") closeSider();
     if (nextAction !== "modalOverview" && nextAction !== "modalMatch" && nextAction !== "modalStrip") closeModal();
-    if (nextAction !== "recBack" && nextAction !== "recGrid") closeRec();
+    if (nextAction !== "qrButton" && nextAction !== "qrModal") closeQr();
+    if (nextAction !== "recSetEditModal") closeSetEditor();
+    if (nextAction !== "recCompareModal") closeCmp();
+    if (!recStep(nextAction)) {
+      closeRec();
+    } else if (!catStep(nextAction)) {
+      leaveCategory();
+    }
   }
 
   function enterStep(s) {
@@ -2949,19 +3266,33 @@ button:active:not(:disabled), .ant-btn:active:not(:disabled) { transform: scale(
       if (s.action === "modalOverview") seenModal = false;
       openModal();
     }
+    if (s.action === "qrModal") openQr();
     if (s.action === "recBack") {
       seenRec = false;
       openRec();
     }
-    if (s.action === "recGrid") openRec();
+    if (s.action === "recStandard" || s.action === "recBundle" || s.action === "recSetEdit" || s.action === "recMobile" || s.action === "recClinician") openRec();
+    if (s.action === "recCategory") {
+      openRec();
+      openFirstCategory();
+    }
+    if (s.action === "recSetEditModal") openSetEditor();
+    if (s.action === "recCompareModal") openCompareFromResult();
     if (s.action === "finish") {
       closeSider();
       closeModal();
+      closeQr();
+      closeSetEditor();
+      closeCmp();
       closeRec();
     }
   }
 
   function setStep(index) {
+    if (advanceTimer) {
+      window.clearTimeout(advanceTimer);
+      advanceTimer = null;
+    }
     if (index < 0) index = 0;
     if (index >= STEPS.length) index = STEPS.length - 1;
     if (index === current) { render(); return; }
@@ -3015,12 +3346,26 @@ button:active:not(:disabled), .ant-btn:active:not(:disabled) { transform: scale(
       case "modalStrip": closeModal(); go("download"); break;
       case "download":
         click(".scan-save-native-btn");
-        window.setTimeout(function () { go("resultFlatfoot"); }, 900);
+        advanceTimer = window.setTimeout(function () {
+          advanceTimer = null;
+          go("resultFlatfoot");
+        }, 900);
         break;
-      case "resultFlatfoot": go("recButton"); break;
+      case "resultFlatfoot": go(layoutName() === "desktop" ? "qrButton" : "recButton"); break;
+      case "qrButton": openQr(); go("qrModal"); break;
+      case "qrModal": closeQr(); go("recButton"); break;
       case "recButton": openRec(); go("recBack"); break;
-      case "recBack": go("recGrid"); break;
-      case "recGrid": go("finish"); break;
+      case "recBack": go("recStandard"); break;
+      case "recStandard": go("recBundle"); break;
+      case "recBundle": go(layoutName() === "desktop" ? "recSetEdit" : "recMobile"); break;
+      case "recSetEdit": openSetEditor(); go("recSetEditModal"); break;
+      case "recSetEditModal": closeSetEditor(); go("recClinician"); break;
+      case "recMobile": go("recClinician"); break;
+      case "recClinician": go("recCategory"); break;
+      case "recCategory": go("recPin"); break;
+      case "recPin": go("recCompare"); break;
+      case "recCompare": go("recCompareModal"); break;
+      case "recCompareModal": closeCmp(); go("finish"); break;
       case "finish": finish(); break;
     }
   }
@@ -3082,8 +3427,13 @@ button:active:not(:disabled), .ant-btn:active:not(:disabled) { transform: scale(
     }
     if (action === "recButton" && recOpen()) { go("recBack"); return; }
     if (recOpen()) seenRec = true;
-    if ((action === "recBack" || action === "recGrid") && seenRec && !recOpen()) {
+    if (recStep(action) && seenRec && !recOpen()) {
       go("recButton");
+      return;
+    }
+    if (action === "recCompareModal" && cmpOpen()) seenCmp = true;
+    if (action === "recCompareModal" && seenCmp && !cmpOpen()) {
+      go("finish");
       return;
     }
   }
@@ -3135,6 +3485,7 @@ button:active:not(:disabled), .ant-btn:active:not(:disabled) { transform: scale(
         '<div class="fs-tour-text"></div>' +
         '<div class="fs-tour-note" hidden></div>' +
         '<div class="fs-tour-actions">' +
+          '<button type="button" class="fs-tour-back" hidden></button>' +
           '<button type="button" class="fs-tour-next"></button>' +
           '<button type="button" class="fs-tour-skip-step" hidden></button>' +
           '<button type="button" class="fs-tour-skip"></button>' +
@@ -3156,12 +3507,14 @@ button:active:not(:disabled), .ant-btn:active:not(:disabled) { transform: scale(
     pauseChip = root.querySelector(".fs-tour-pause-chip");
     abortNote = root.querySelector(".fs-tour-note");
     nextBtn = root.querySelector(".fs-tour-next");
+    backBtn = root.querySelector(".fs-tour-back");
     skipStepBtn = root.querySelector(".fs-tour-skip-step");
     skipBtn = root.querySelector(".fs-tour-skip");
     langBtns = Array.prototype.slice.call(root.querySelectorAll(".fs-tour-lang"));
     themeBtn = root.querySelector(".fs-tour-theme");
 
     nextBtn.addEventListener("click", next);
+    backBtn.addEventListener("click", back);
     skipStepBtn.addEventListener("click", skipStep);
     skipBtn.addEventListener("click", finish);
     langBtns.forEach(function (button) {
@@ -3178,6 +3531,8 @@ button:active:not(:disabled), .ant-btn:active:not(:disabled) { transform: scale(
   function start() {
     window.__fsTutorialPause = false;
     pausedForAbort = false;
+    var resume = takeResumeStep();
+    if (resume > 0) current = resume;
     build();
     var s = step();
     cleanup(s.action);
