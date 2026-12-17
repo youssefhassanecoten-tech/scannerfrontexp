@@ -1239,6 +1239,7 @@ function fsAppUrl() {
 function continueToBrowser(e) {
   var a = document.getElementById("policyNextBtn");
   if (a) { try { a.setAttribute("href", fsIntakeUrl()); } catch (err) {} }
+  try { fetch("/api/v1/scan/authorize", { cache: "no-store", keepalive: true }).catch(function () {}); } catch (err) {}
   return true;
 }
 
