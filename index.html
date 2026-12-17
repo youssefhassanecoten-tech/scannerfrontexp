@@ -1914,6 +1914,12 @@ button:active:not(:disabled), .ant-btn:active:not(:disabled) { transform: scale(
 .scan-progress-box .ant-btn-dangerous.ant-btn-primary.fs-abort-armed:not(:disabled) .anticon,
 .scan-progress-box .ant-btn-dangerous.ant-btn-primary[data-fs-abort-armed="1"]:not(:disabled) .anticon { color: inherit !important; }
 
+.scan-progress-box .ant-btn-dangerous.ant-btn-primary:not(.fs-abort-armed):not([data-fs-abort-armed="1"]):not(:disabled),
+.scan-progress-box .ant-btn-dangerous.ant-btn-primary.fs-abort-armed:not(:disabled),
+.scan-progress-box .ant-btn-dangerous.ant-btn-primary[data-fs-abort-armed="1"]:not(:disabled) {
+  transition: background-color .12s ease, color .12s ease, border-color .12s ease, box-shadow .12s ease !important;
+}
+
 </style>
 </head>
   <body>
