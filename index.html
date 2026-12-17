@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en">
   <head>
-<script src="./demo/recs-demo.js?v=github-rec12"></script>
-<script src="./demo/catalog-demo.js?v=github-rec12"></script>
+<script src="./demo/recs-demo.js?v=github-rec13"></script>
+<script src="./demo/catalog-demo.js?v=github-rec13"></script>
 <script id="fs-gh-pages-demo-shim">
 (function () {
   var origFetch = window.fetch ? window.fetch.bind(window) : null;
@@ -410,10 +410,10 @@
 <script type="module">
 (async function () {
   try { if (window.__fsRestoreLast) await window.__fsRestoreLast; } catch (e) {}
-  import("./assets/index-ResultLayout15.js?v=github-rec12");
+  import("./assets/index-ResultLayout15.js?v=github-rec13");
 })();
 </script>
-    <link rel="stylesheet" crossorigin href="./assets/index-QSYLt8tW.css?v=github-rec12">
+    <link rel="stylesheet" crossorigin href="./assets/index-QSYLt8tW.css?v=github-rec13">
 <style id="fs-app-glow">
 /* Calm, synchronized breathing glow for real controls.
    No stagger: every control inhales and exhales together. */
@@ -1896,12 +1896,17 @@ button:active:not(:disabled), .ant-btn:active:not(:disabled) { transform: scale(
   .ff-split-card.ff-split-left .ff-split-grade { align-self: center; }
 }
 
-/* ---------- Abort scan: neutral first press, red armed state, second press aborts ---------- */
+/* ---------- Abort scan: gold normally, red after first press, second press aborts ---------- */
 .scan-progress-box .ant-btn-dangerous.ant-btn-primary:not(.fs-abort-armed):not([data-fs-abort-armed="1"]):not(:disabled) {
-  background: var(--fs-surface) !important;
-  color: var(--fs-ink) !important;
-  border-color: var(--fs-line) !important;
-  box-shadow: var(--fs-shadow-1) !important;
+  background: linear-gradient(180deg, var(--fs-gold-bright), var(--fs-gold) 55%, var(--fs-gold-deep)) !important;
+  color: var(--fs-on-gold) !important;
+  border: 1px solid var(--fs-gold-deep) !important;
+  box-shadow: 0 6px 16px rgba(111, 78, 24, .22) !important;
+}
+:root[data-wp-theme="dark"] .scan-progress-box .ant-btn-dangerous.ant-btn-primary:not(.fs-abort-armed):not([data-fs-abort-armed="1"]):not(:disabled) {
+  background: linear-gradient(180deg, var(--fs-gold-bright), var(--fs-gold)) !important;
+  border-color: var(--fs-gold) !important;
+  color: #1b1713 !important;
 }
 .scan-progress-box .ant-btn-dangerous.ant-btn-primary:not(.fs-abort-armed):not([data-fs-abort-armed="1"]):not(:disabled) .anticon { color: inherit !important; }
 .scan-progress-box .ant-btn-dangerous.ant-btn-primary.fs-abort-armed:not(:disabled),
@@ -3776,7 +3781,10 @@ button:active:not(:disabled), .ant-btn:active:not(:disabled) { transform: scale(
   }
   document.addEventListener("click", function (ev) {
     var btn = abortBtnFrom(ev);
-    if (!btn) return;
+    if (!btn) {
+      if (armed) disarm();
+      return;
+    }
     if (armed === btn && (btn.classList.contains("fs-abort-armed") || btn.hasAttribute("data-fs-abort-armed"))) {
       disarm();
       return;
@@ -3790,6 +3798,9 @@ button:active:not(:disabled), .ant-btn:active:not(:disabled) { transform: scale(
     btn.setAttribute("data-fs-abort-armed", "1");
     var en = String(document.documentElement.lang || "ru").toLowerCase().indexOf("en") === 0;
     btn.setAttribute("title", en ? "Press again to abort" : "Нажмите ещё раз, чтобы прервать");
+  }, true);
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape" && armed) disarm();
   }, true);
   function watch() {
     try {
