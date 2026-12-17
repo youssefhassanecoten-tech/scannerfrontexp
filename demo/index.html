@@ -1200,16 +1200,20 @@ function skipTutorial(e) {
   try {
     var params = new URLSearchParams(window.location.search);
     deviceParam = params.get("device") || "";
-    if (params.get("tutorial") === "done") {
-      try { localStorage.setItem(FS_TUTORIAL_KEY, "1"); } catch (e) {}
-      try { fsTutorialDone(deviceParam || fsDeviceId(), true); } catch (e) {}
-      try { history.replaceState(null, "", window.location.pathname + window.location.hash); } catch (e) {}
-    }
     var pn = document.getElementById("policyNextBtn");
     if (pn) pn.setAttribute("href", fsIntakeUrl());
     if (params.get("step") === "2") { showStep(2); return; }
+    if (params.get("step") === "1") { showStep(1); return; }
+    if (params.get("tutorial") === "done") {
+      try { localStorage.setItem(FS_TUTORIAL_KEY, "1"); } catch (e) {}
+      try { fsClearDemoState(); } catch (e) {}
+      try { fsTutorialDone(deviceParam || fsDeviceId(), true); } catch (e) {}
+      try { history.replaceState(null, "", window.location.pathname + window.location.hash); } catch (e) {}
+      showStep(1);
+      return;
+    }
   } catch (e) {}
-  showStep(1);
+  showStep(0);
 })();
 
 function isAndroidWebView() {
