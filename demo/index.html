@@ -530,6 +530,45 @@ html[data-wp-theme="dark"] .btn, html[data-wp-theme="dark"] #openBtn {
   .shoe-ill.is-pair{width:40px;height:40px;}
 }
 </style>
+<style id="fs-intake-fixes">
+/* About card: three even top bars (age / weight / height) and centred full-width body-fat block */
+.about-top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start;}
+.about-top>.field{min-width:0;}
+.about-top .field-label{display:block;margin:0 0 7px;min-height:13px;line-height:1.2;}
+.about-top .age-stepper{height:48px;min-height:48px;width:100%;padding:4px 5px;border-radius:14px;box-sizing:border-box;}
+.about-top .age-stepper button{width:38px;height:38px;flex:0 0 38px;}
+.about-top .age-stepper input{height:38px;font-size:19px;}
+.about-top .metric-box{height:48px;min-height:48px;width:100%;padding:8px 12px;border-radius:14px;box-sizing:border-box;}
+.about-top .metric-box input{height:100%;font-size:19px;line-height:1.2;padding:0;}
+.about-fat{margin-top:14px;min-width:0;}
+.about-fat .fat-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 7px;}
+.about-fat .fat-head .field-label{margin:0;}
+.bmi-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid var(--border);border-radius:999px;background:var(--bg);color:var(--muted);font-size:10.5px;font-weight:700;line-height:1.2;white-space:nowrap;}
+.bmi-pill[hidden]{display:none!important;}
+.bmi-pill b{color:var(--accent2);font-weight:800;}
+html[data-wp-theme="dark"] .bmi-pill b{color:var(--accent);}
+.about-fat .fat-grid{margin-top:0;align-items:stretch;}
+.about-fat .field-msg{display:none;font-size:11px;line-height:1.35;color:var(--err);margin:6px 0 0;font-weight:700;}
+.field.invalid .metric-box{outline:1px solid rgba(224,122,95,.55);outline-offset:2px;}
+.field.invalid .fat-grid{outline:1px solid rgba(224,122,95,.55);outline-offset:4px;border-radius:14px;}
+@media (max-width:560px){
+  .about-top{grid-template-columns:1fr 1fr;gap:10px;}
+  .about-top #ageField{grid-column:1 / -1;}
+  .about-fat{margin-top:12px;}
+}
+/* Zones: clearer highlight + centred No-discomfort check */
+.zone-svg .zone-detail{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;opacity:.45;}
+.zone-svg .zone-hit{opacity:.30;}
+.zone-svg path.zone-hit{opacity:.34;}
+.zone-card input:checked+.visual-card .zone-svg .zone-hit{opacity:.96;}
+.zone-card.zone-none .visual-card{min-height:56px;padding:10px 12px;gap:12px;align-items:center;}
+.zone-card.zone-none .visual-art{height:40px;width:40px;flex:0 0 40px;display:grid;place-items:center;overflow:visible;}
+.zone-card.zone-none .zone-svg{height:36px;width:auto;max-width:none;display:block;margin:0;}
+@media (max-width:430px){
+  .zone-card.zone-none .visual-art{height:36px;width:36px;flex-basis:36px;}
+  .zone-card.zone-none .zone-svg{height:32px;}
+}
+</style>
 <link rel="icon" href="../favicon.ico" />
 <script id="fs-gh-portal-shim">
 (function () {
@@ -587,7 +626,7 @@ html[data-wp-theme="dark"] .btn, html[data-wp-theme="dark"] #openBtn {
 
   <section id="step1">
     <p class="step"><span class="en">Step 1 of 2 — Privacy policy</span><span class="ru">Шаг 1 из 2 — Политика конфиденциальности</span></p>
-    <p class="lead"><span class="en">Please review the privacy policy and terms before continuing.</span><span class="ru">Пожалуйста, ознакомьтесь с политикой конфиденциальности и условиями, прежде чем продолжить.</span></p>
+    <p class="lead"><span class="en">Please review the privacy policy and terms before continuing. Next opens the health questionnaire in your browser.</span><span class="ru">Пожалуйста, ознакомьтесь с политикой конфиденциальности и условиями, прежде чем продолжить. Кнопка «Далее» откроет анкету о здоровье в браузере.</span></p>
 
   <div class="terms">
     <div class="terms-body en">
@@ -630,7 +669,7 @@ html[data-wp-theme="dark"] .btn, html[data-wp-theme="dark"] #openBtn {
     </div>
   </div>
 
-    <button type="button" class="btn" onclick="return showStep(2, event)"><span class="en">Next →</span><span class="ru">Далее →</span></button>
+    <a class="btn" id="policyNextBtn" href="/portal?step=2" onclick="return continueToBrowser(event)"><span class="en">Next →</span><span class="ru">Далее →</span></a>
     <p class="small" style="margin-top:10px"><button type="button" class="linkbtn" onclick="return startTutorial(event)"><span class="en">Replay the tutorial</span><span class="ru">Пройти обучение заново</span></button></p>
   </section>
 
@@ -646,7 +685,7 @@ html[data-wp-theme="dark"] .btn, html[data-wp-theme="dark"] #openBtn {
           <p class="card-sub"><span class="en">Used to select age-appropriate products and footwear sizing lines.</span><span class="ru">Используется для подбора товаров по возрасту и размерных линеек обуви.</span></p>
         </div>
       </div>
-      <div class="intake-grid-2">
+      <div class="about-top">
         <div class="field" id="ageField">
           <label class="field-label" for="ageInput"><span class="en">Age, years</span><span class="ru">Возраст, лет</span></label>
           <div class="age-stepper">
@@ -658,19 +697,26 @@ html[data-wp-theme="dark"] .btn, html[data-wp-theme="dark"] #openBtn {
           <p class="field-hint minor-hint" id="ageHint"><span class="en">Under 18? Parent or legal guardian consent is required below.</span><span class="ru">Младше 18 лет? Потребуется согласие родителя или законного представителя.</span></p>
           <div class="field-msg" id="ageMsg"><span class="en">Please enter an age from 1 to 120.</span><span class="ru">Укажите возраст от 1 до 120 лет.</span></div>
         </div>
-        <div class="field" id="metricsField">
-          <span class="field-label"><span class="en">Weight, height &amp; fat state</span><span class="ru">Вес, рост и жировая масса</span></span>
-          <div class="metric-grid">
-            <label class="metric-input" for="weightInput">
-              <span class="metric-cap"><span class="en">Weight</span><span class="ru">Вес</span></span>
-              <span class="metric-box"><input id="weightInput" type="number" inputmode="numeric" min="20" max="350" placeholder="—"><span class="metric-unit"><span class="en">kg</span><span class="ru">кг</span></span></span>
-            </label>
-            <label class="metric-input" for="heightInput">
-              <span class="metric-cap"><span class="en">Height</span><span class="ru">Рост</span></span>
-              <span class="metric-box"><input id="heightInput" type="number" inputmode="numeric" min="80" max="250" placeholder="—"><span class="metric-unit"><span class="en">cm</span><span class="ru">см</span></span></span>
-            </label>
+        <div class="field" id="weightField">
+          <label class="field-label" for="weightInput"><span class="en">Weight</span><span class="ru">Вес</span></label>
+          <div class="metric-box">
+            <input id="weightInput" type="number" inputmode="numeric" min="20" max="350" placeholder="—">
+            <span class="metric-unit"><span class="en">kg</span><span class="ru">кг</span></span>
           </div>
-          <span class="field-label" style="margin-top:12px"><span class="en">Body fat level</span><span class="ru">Уровень жировой массы</span></span>
+        </div>
+        <div class="field" id="heightField">
+          <label class="field-label" for="heightInput"><span class="en">Height</span><span class="ru">Рост</span></label>
+          <div class="metric-box">
+            <input id="heightInput" type="number" inputmode="numeric" min="80" max="250" placeholder="—">
+            <span class="metric-unit"><span class="en">cm</span><span class="ru">см</span></span>
+          </div>
+        </div>
+      </div>
+      <div class="field about-fat" id="fatField">
+        <div class="fat-head">
+          <span class="field-label"><span class="en">Body fat level</span><span class="ru">Уровень жировой массы</span></span>
+          <span class="bmi-pill" id="bmiPill" hidden><b>BMI <span id="bmiValue">—</span></b><span class="bmi-cat"><span class="en" id="bmiCatEn"></span><span class="ru" id="bmiCatRu"></span></span></span>
+        </div>
           <div class="fat-grid" id="fatState">
             <label class="fat-card"><input type="radio" name="fat_state" value="very_lean"><span class="visual-card"><span class="visual-art"><svg class="body-svg" viewBox="0 0 64 88" aria-hidden="true"><circle cx="32" cy="10" r="7"/><path d="M20 25 Q32 17 44 25 C37 31 38 37 38 44 C38 50 40 53 40 58 Q32 72 24 58 C24 53 26 50 26 44 C26 37 27 31 20 25 Z"/><path class="limb" d="M29 63 L28 84 M35 63 L36 84"/></svg></span><span class="visual-label"><span class="en">Very lean</span><span class="ru">Очень худощавое</span></span><span class="visual-check" aria-hidden="true">✓</span></span></label>
             <label class="fat-card"><input type="radio" name="fat_state" value="lean"><span class="visual-card"><span class="visual-art"><svg class="body-svg" viewBox="0 0 64 88" aria-hidden="true"><circle cx="32" cy="10" r="7"/><path d="M20 25 Q32 17 44 25 C39 31 40 37 40 44 C40 50 42 53 42 58 Q32 72 22 58 C22 53 24 50 24 44 C24 37 25 31 20 25 Z"/><path class="limb" d="M27 63 L26 84 M37 63 L38 84"/></svg></span><span class="visual-label"><span class="en">Lean</span><span class="ru">Худощавое</span></span><span class="visual-check" aria-hidden="true">✓</span></span></label>
@@ -678,9 +724,8 @@ html[data-wp-theme="dark"] .btn, html[data-wp-theme="dark"] #openBtn {
             <label class="fat-card"><input type="radio" name="fat_state" value="overweight"><span class="visual-card"><span class="visual-art"><svg class="body-svg" viewBox="0 0 64 88" aria-hidden="true"><circle cx="32" cy="10" r="7"/><path d="M20 25 Q32 17 44 25 C46 31 47 37 47 44 C47 50 49 53 49 58 Q32 72 15 58 C15 53 17 50 17 44 C17 37 18 31 20 25 Z"/><path class="limb" d="M20 63 L19 84 M44 63 L45 84"/></svg></span><span class="visual-label"><span class="en">Fuller / overweight</span><span class="ru">Полное</span></span><span class="visual-check" aria-hidden="true">✓</span></span></label>
             <label class="fat-card"><input type="radio" name="fat_state" value="high"><span class="visual-card"><span class="visual-art"><svg class="body-svg" viewBox="0 0 64 88" aria-hidden="true"><circle cx="32" cy="10" r="7"/><path d="M20 25 Q32 17 44 25 C50 31 51 37 51 44 C51 50 53 53 53 58 Q32 72 11 58 C11 53 13 50 13 44 C13 37 14 31 20 25 Z"/><path class="limb" d="M16 63 L15 84 M48 63 L49 84"/></svg></span><span class="visual-label"><span class="en">High body fat</span><span class="ru">С выраженным избытком жира</span></span><span class="visual-check" aria-hidden="true">✓</span></span></label>
           </div>
-          <p class="field-hint"><span class="en">Used only to estimate load on feet, joints and spine and to suggest suitable support products.</span><span class="ru">Используются только для оценки нагрузки на стопы, суставы и позвоночник и подбора подходящих поддерживающих товаров.</span></p>
-          <div class="field-msg" id="metricsMsg"><span class="en">Enter weight (20–350 kg), height (80–250 cm) and choose a fat state option.</span><span class="ru">Укажите вес (20–350 кг), рост (80–250 см) и выберите вариант жировой массы.</span></div>
-        </div>
+        <p class="field-hint"><span class="en">Auto-selected from your weight/height ratio (BMI); tap any silhouette to change it. Used only to estimate load on feet, joints and spine and to suggest suitable support products.</span><span class="ru">Выбирается автоматически по соотношению веса и роста (ИМТ); нажмите на силуэт, чтобы изменить. Используются только для оценки нагрузки на стопы, суставы и позвоночник и подбора подходящих поддерживающих товаров.</span></p>
+        <div class="field-msg" id="metricsMsg"><span class="en">Enter weight (20–350 kg), height (80–250 cm) and choose a fat state option.</span><span class="ru">Укажите вес (20–350 кг), рост (80–250 см) и выберите вариант жировой массы.</span></div>
       </div>
     </div>
 
@@ -709,13 +754,13 @@ html[data-wp-theme="dark"] .btn, html[data-wp-theme="dark"] #openBtn {
       <div class="field" id="painField">
         <span class="field-label"><span class="en">Zones of discomfort (select all that apply)</span><span class="ru">Зоны дискомфорта (можно выбрать несколько)</span></span>
         <div class="zone-grid" id="painLocations">
-          <label class="zone-card"><input type="checkbox" class="pain" value="heel"><span class="visual-card"><span class="visual-art"><svg class="zone-svg" viewBox="0 0 80 74" aria-hidden="true"><path class="zone-base" d="M40 18c9 0 14 7 14 17 0 7-5 12-7 18-2 6 0 12-6 15-6 3-13 0-15-6-2-6 1-11 2-17 1-7 0-15 2-21 2-4 4-6 10-6Z"/><ellipse class="zone-hit" cx="40" cy="57" rx="10" ry="7"/></svg></span><span class="visual-label"><span class="en">Heel</span><span class="ru">Пятка</span></span><span class="visual-check" aria-hidden="true">✓</span></span></label>
-          <label class="zone-card"><input type="checkbox" class="pain" value="forefoot"><span class="visual-card"><span class="visual-art"><svg class="zone-svg" viewBox="0 0 80 74" aria-hidden="true"><path class="zone-base" d="M40 18c9 0 14 7 14 17 0 7-5 12-7 18-2 6 0 12-6 15-6 3-13 0-15-6-2-6 1-11 2-17 1-7 0-15 2-21 2-4 4-6 10-6Z"/><ellipse class="zone-hit" cx="40" cy="34" rx="12" ry="8"/></svg></span><span class="visual-label"><span class="en">Ball of foot</span><span class="ru">Передний отдел</span></span><span class="visual-check" aria-hidden="true">✓</span></span></label>
-          <label class="zone-card"><input type="checkbox" class="pain" value="arch"><span class="visual-card"><span class="visual-art"><svg class="zone-svg" viewBox="0 0 80 74" aria-hidden="true"><path class="zone-base" d="M40 18c9 0 14 7 14 17 0 7-5 12-7 18-2 6 0 12-6 15-6 3-13 0-15-6-2-6 1-11 2-17 1-7 0-15 2-21 2-4 4-6 10-6Z"/><path class="zone-hit" d="M30 43 Q40 46 50 43 Q49 54 40 56 Q31 54 30 43Z"/></svg></span><span class="visual-label"><span class="en">Arch</span><span class="ru">Свод</span></span><span class="visual-check" aria-hidden="true">✓</span></span></label>
-          <label class="zone-card"><input type="checkbox" class="pain" value="ankle"><span class="visual-card"><span class="visual-art"><svg class="zone-svg" viewBox="0 0 80 74" aria-hidden="true"><path class="zone-base" d="M29 6h22v20c-2 9-4 17-4 27H33c0-10-2-18-4-27V6Z"/><circle class="zone-hit" cx="40" cy="43" r="8"/></svg></span><span class="visual-label"><span class="en">Ankle</span><span class="ru">Голеностоп</span></span><span class="visual-check" aria-hidden="true">✓</span></span></label>
-          <label class="zone-card"><input type="checkbox" class="pain" value="toes"><span class="visual-card"><span class="visual-art"><svg class="zone-svg" viewBox="0 0 80 74" aria-hidden="true"><path class="zone-base" d="M40 18c9 0 14 7 14 17 0 7-5 12-7 18-2 6 0 12-6 15-6 3-13 0-15-6-2-6 1-11 2-17 1-7 0-15 2-21 2-4 4-6 10-6Z"/><circle class="zone-hit" cx="31" cy="14" r="4"/><circle class="zone-hit" cx="38" cy="11" r="4"/><circle class="zone-hit" cx="45" cy="13" r="4"/><circle class="zone-hit" cx="50" cy="18" r="3.2"/></svg></span><span class="visual-label"><span class="en">Toes</span><span class="ru">Пальцы</span></span><span class="visual-check" aria-hidden="true">✓</span></span></label>
-          <label class="zone-card"><input type="checkbox" class="pain" value="legs"><span class="visual-card"><span class="visual-art"><svg class="zone-svg" viewBox="0 0 80 74" aria-hidden="true"><path class="zone-base" d="M17 5h18v24c-1 9-2 17-1 27H23c-3-9-5-17-6-27V5Z"/><path class="zone-base" d="M45 5h18v24c-1 10-3 18-6 27H46c1-10 0-18-1-27V5Z"/><ellipse class="zone-hit" cx="26" cy="34" rx="6" ry="11"/><ellipse class="zone-hit" cx="54" cy="34" rx="6" ry="11"/></svg></span><span class="visual-label"><span class="en">Legs / calves</span><span class="ru">Голени / ноги</span></span><span class="visual-check" aria-hidden="true">✓</span></span></label>
-          <label class="zone-card zone-none"><input type="checkbox" class="pain" value="none"><span class="visual-card"><span class="visual-art"><svg class="zone-svg" viewBox="0 0 80 74" aria-hidden="true"><circle class="zone-base" cx="40" cy="37" r="24"/><path class="zone-hit" d="m29 38 8 8 15-17" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="visual-label"><span class="en">No discomfort</span><span class="ru">Дискомфорта нет</span></span><span class="visual-check" aria-hidden="true">✓</span></span></label>
+          <label class="zone-card"><input type="checkbox" class="pain" value="heel"><span class="visual-card"><span class="visual-art"><svg class="zone-svg" viewBox="0 0 80 74" aria-hidden="true"><path class="zone-base" d="M40 69 C31 69 27 64.5 28 58 C29 52 31 47 30 42 C29 36 26 33 26 28 C26 23 30 21 34 21 C37 20.5 43 20.5 46 21 C50 21 54 23 54 28 C54 33 51 36 50 42 C49 47 51 52 52 58 C53 64.5 49 69 40 69 Z"/><ellipse class="zone-base" cx="31.5" cy="16.5" rx="4.6" ry="5.4"/><ellipse class="zone-base" cx="38.2" cy="13.2" rx="3.9" ry="4.6"/><ellipse class="zone-base" cx="44.2" cy="12.8" rx="3.6" ry="4.3"/><ellipse class="zone-base" cx="49.6" cy="13.8" rx="3.3" ry="4.0"/><ellipse class="zone-base" cx="54.2" cy="16.6" rx="2.9" ry="3.6"/><ellipse class="zone-hit" cx="40" cy="61.5" rx="9.2" ry="7.6"/></svg></span><span class="visual-label"><span class="en">Heel</span><span class="ru">Пятка</span></span><span class="visual-check" aria-hidden="true">✓</span></span></label>
+          <label class="zone-card"><input type="checkbox" class="pain" value="forefoot"><span class="visual-card"><span class="visual-art"><svg class="zone-svg" viewBox="0 0 80 74" aria-hidden="true"><path class="zone-base" d="M40 69 C31 69 27 64.5 28 58 C29 52 31 47 30 42 C29 36 26 33 26 28 C26 23 30 21 34 21 C37 20.5 43 20.5 46 21 C50 21 54 23 54 28 C54 33 51 36 50 42 C49 47 51 52 52 58 C53 64.5 49 69 40 69 Z"/><ellipse class="zone-base" cx="31.5" cy="16.5" rx="4.6" ry="5.4"/><ellipse class="zone-base" cx="38.2" cy="13.2" rx="3.9" ry="4.6"/><ellipse class="zone-base" cx="44.2" cy="12.8" rx="3.6" ry="4.3"/><ellipse class="zone-base" cx="49.6" cy="13.8" rx="3.3" ry="4.0"/><ellipse class="zone-base" cx="54.2" cy="16.6" rx="2.9" ry="3.6"/><ellipse class="zone-hit" cx="40" cy="31" rx="12.5" ry="7.2"/></svg></span><span class="visual-label"><span class="en">Ball of foot</span><span class="ru">Передний отдел</span></span><span class="visual-check" aria-hidden="true">✓</span></span></label>
+          <label class="zone-card"><input type="checkbox" class="pain" value="arch"><span class="visual-card"><span class="visual-art"><svg class="zone-svg" viewBox="0 0 80 74" aria-hidden="true"><path class="zone-base" d="M40 69 C31 69 27 64.5 28 58 C29 52 31 47 30 42 C29 36 26 33 26 28 C26 23 30 21 34 21 C37 20.5 43 20.5 46 21 C50 21 54 23 54 28 C54 33 51 36 50 42 C49 47 51 52 52 58 C53 64.5 49 69 40 69 Z"/><ellipse class="zone-base" cx="31.5" cy="16.5" rx="4.6" ry="5.4"/><ellipse class="zone-base" cx="38.2" cy="13.2" rx="3.9" ry="4.6"/><ellipse class="zone-base" cx="44.2" cy="12.8" rx="3.6" ry="4.3"/><ellipse class="zone-base" cx="49.6" cy="13.8" rx="3.3" ry="4.0"/><ellipse class="zone-base" cx="54.2" cy="16.6" rx="2.9" ry="3.6"/><path class="zone-hit" d="M31 35 C37 38 40 45 38 53 C32 50 28.5 43 30.5 36 Z"/></svg></span><span class="visual-label"><span class="en">Arch</span><span class="ru">Свод</span></span><span class="visual-check" aria-hidden="true">✓</span></span></label>
+          <label class="zone-card"><input type="checkbox" class="pain" value="ankle"><span class="visual-card"><span class="visual-art"><svg class="zone-svg" viewBox="0 0 80 74" aria-hidden="true"><path class="zone-base" d="M30 6 H48 C49 14 49 22 47 28 C46 32 47 35 51 36 C59 38 66 40 69 44 C71 47 70 51 67 53 L55 55 C47 56 40 53 36 48 C31 42 28 35 28 27 C28 19 28 12 30 6 Z"/><path class="zone-detail" d="M54 37 C53 42 53 47 55 51"/><circle class="zone-hit" cx="39" cy="32" r="8.5"/></svg></span><span class="visual-label"><span class="en">Ankle</span><span class="ru">Голеностоп</span></span><span class="visual-check" aria-hidden="true">✓</span></span></label>
+          <label class="zone-card"><input type="checkbox" class="pain" value="toes"><span class="visual-card"><span class="visual-art"><svg class="zone-svg" viewBox="0 0 80 74" aria-hidden="true"><path class="zone-base" d="M40 69 C31 69 27 64.5 28 58 C29 52 31 47 30 42 C29 36 26 33 26 28 C26 23 30 21 34 21 C37 20.5 43 20.5 46 21 C50 21 54 23 54 28 C54 33 51 36 50 42 C49 47 51 52 52 58 C53 64.5 49 69 40 69 Z"/><ellipse class="zone-base" cx="31.5" cy="16.5" rx="4.6" ry="5.4"/><ellipse class="zone-base" cx="38.2" cy="13.2" rx="3.9" ry="4.6"/><ellipse class="zone-base" cx="44.2" cy="12.8" rx="3.6" ry="4.3"/><ellipse class="zone-base" cx="49.6" cy="13.8" rx="3.3" ry="4.0"/><ellipse class="zone-base" cx="54.2" cy="16.6" rx="2.9" ry="3.6"/><ellipse class="zone-hit" cx="31.5" cy="16.5" rx="4.6" ry="5.4"/><ellipse class="zone-hit" cx="38.2" cy="13.2" rx="3.9" ry="4.6"/><ellipse class="zone-hit" cx="44.2" cy="12.8" rx="3.6" ry="4.3"/><ellipse class="zone-hit" cx="49.6" cy="13.8" rx="3.3" ry="4.0"/><ellipse class="zone-hit" cx="54.2" cy="16.6" rx="2.9" ry="3.6"/></svg></span><span class="visual-label"><span class="en">Toes</span><span class="ru">Пальцы</span></span><span class="visual-check" aria-hidden="true">✓</span></span></label>
+          <label class="zone-card"><input type="checkbox" class="pain" value="legs"><span class="visual-card"><span class="visual-art"><svg class="zone-svg" viewBox="0 0 80 74" aria-hidden="true"><path class="zone-base" d="M22 5 C26 4 30 5 31 9 C32 18 31 26 30 34 C29 42 27 50 25 56 C22 58 18 56 17 52 C18 43 19 34 19 25 C19 16 20 9 22 5 Z"/><path class="zone-base" d="M58 5 C54 4 50 5 49 9 C48 18 49 26 50 34 C51 42 53 50 55 56 C58 58 62 56 63 52 C62 43 61 34 61 25 C61 16 60 9 58 5 Z"/><ellipse class="zone-hit" cx="24.5" cy="32" rx="5.3" ry="11"/><ellipse class="zone-hit" cx="55.5" cy="32" rx="5.3" ry="11"/></svg></span><span class="visual-label"><span class="en">Legs / calves</span><span class="ru">Голени / ноги</span></span><span class="visual-check" aria-hidden="true">✓</span></span></label>
+          <label class="zone-card zone-none"><input type="checkbox" class="pain" value="none"><span class="visual-card"><span class="visual-art"><svg class="zone-svg" viewBox="0 0 80 74" aria-hidden="true"><circle class="zone-base" cx="40" cy="37" r="24"/><path class="zone-hit" d="M28 37 L36 45 L53 27"/></svg></span><span class="visual-label"><span class="en">No discomfort</span><span class="ru">Дискомфорта нет</span></span><span class="visual-check" aria-hidden="true">✓</span></span></label>
         </div>
         <p class="field-hint"><span class="en">Tap all zones where you feel discomfort or unusual sensation.</span><span class="ru">Отметьте все зоны, где вы ощущаете дискомфорт или необычные ощущения.</span></p>
         <div class="field-msg" id="painMsg"><span class="en">Please choose at least one zone, or “No discomfort”.</span><span class="ru">Выберите хотя бы одну зону или «Дискомфорта нет».</span></div>
@@ -945,6 +990,39 @@ html[data-wp-theme="dark"] .btn, html[data-wp-theme="dark"] #openBtn {
       checkedVals("input.pain").length > 0 && checkedVals("input.flag").length > 0 &&
       anyCond() && (!ageIsMinor() || (!!guardian && guardian.checked)) && agree.checked;
   }
+  function bmiInfo(bmi) {
+    if (bmi < 18.5) return {key:"very_lean", en:"Underweight", ru:"Недостаточная масса"};
+    if (bmi < 25) return {key:"average", en:"Normal range", ru:"Норма"};
+    if (bmi < 30) return {key:"overweight", en:"Overweight", ru:"Избыточный вес"};
+    return {key:"high", en:"Obesity range", ru:"Ожирение"};
+  }
+  function updateBmi(suggest) {
+    var wi = document.getElementById("weightInput");
+    var hi = document.getElementById("heightInput");
+    var pill = document.getElementById("bmiPill");
+    var val = document.getElementById("bmiValue");
+    var catEn = document.getElementById("bmiCatEn");
+    var catRu = document.getElementById("bmiCatRu");
+    if (!wi || !hi) return;
+    var w = parseFloat(wi.value), h = parseFloat(hi.value);
+    if (isNaN(w) || isNaN(h) || w < 20 || w > 350 || h < 80 || h > 250) {
+      if (pill) pill.hidden = true;
+      return;
+    }
+    var bmi = w / Math.pow(h / 100, 2);
+    var info = bmiInfo(bmi);
+    if (val) val.textContent = bmi.toFixed(1);
+    if (catEn) catEn.textContent = info.en;
+    if (catRu) catRu.textContent = info.ru;
+    if (pill) pill.hidden = false;
+    if (suggest) {
+      var input = document.querySelector('input[name="fat_state"][value="' + info.key + '"]');
+      if (input && !input.checked) {
+        input.checked = true;
+        try { input.dispatchEvent(new Event("change", { bubbles: true })); } catch (err) {}
+      }
+    }
+  }
   function sync() {
     var ok = valid();
     if (ok) {
@@ -969,10 +1047,14 @@ html[data-wp-theme="dark"] .btn, html[data-wp-theme="dark"] #openBtn {
     if (triedSubmit) {
       ageField.classList.toggle("invalid", !validAge());
       ageMsg.style.display = !validAge() ? "block" : "none";
-      var metricsField = document.getElementById("metricsField");
+      var wField = document.getElementById("weightField");
+      var hField = document.getElementById("heightField");
+      var fatField = document.getElementById("fatField");
       var metricsMsg = document.getElementById("metricsMsg");
       var metricsOk = validWeight() && validHeight() && !!radioVal("fat_state");
-      if (metricsField) metricsField.classList.toggle("invalid", !metricsOk);
+      if (wField) wField.classList.toggle("invalid", !validWeight());
+      if (hField) hField.classList.toggle("invalid", !validHeight());
+      if (fatField) fatField.classList.toggle("invalid", !radioVal("fat_state"));
       if (metricsMsg) metricsMsg.style.display = metricsOk ? "none" : "block";
       shoeMsg.style.display = checkedVals("input.shoe-multi").length ? "none" : "block";
       painMsg.style.display = checkedVals("input.pain").length ? "none" : "block";
@@ -982,8 +1064,9 @@ html[data-wp-theme="dark"] .btn, html[data-wp-theme="dark"] #openBtn {
       guardianMsg.style.display = (!minor || (guardian && guardian.checked)) ? "none" : "block";
     } else {
       ageField.classList.remove("invalid"); ageMsg.style.display = "none";
-      var mf = document.getElementById("metricsField"); var mm = document.getElementById("metricsMsg");
-      if (mf) mf.classList.remove("invalid"); if (mm) mm.style.display = "none";
+      ["weightField","heightField","fatField"].forEach(function(id){var f=document.getElementById(id); if(f) f.classList.remove("invalid");});
+      var mm = document.getElementById("metricsMsg");
+      if (mm) mm.style.display = "none";
       shoeMsg.style.display = "none"; painMsg.style.display = "none"; flagsMsg.style.display = "none";
       condMsg.style.display = "none"; termsMsg.style.display = "none"; guardianMsg.style.display = "none";
     }
@@ -1037,7 +1120,14 @@ html[data-wp-theme="dark"] .btn, html[data-wp-theme="dark"] #openBtn {
   if (guardian) guardian.addEventListener("change", sync);
   if (otherCb) otherCb.addEventListener("change", sync);
   if (orthoticAge) orthoticAge.addEventListener("change", sync);
+  ["weightInput","heightInput"].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener("input", function () { updateBmi(true); });
+    el.addEventListener("change", function () { updateBmi(true); });
+  });
   sync();
+  updateBmi(false);
 })();
 
 function showStep(n, e) {
@@ -1090,7 +1180,8 @@ function startTutorial(e) {
   if (e) e.preventDefault();
   var device = fsDeviceId();
   try { localStorage.setItem("footscaner.tutorial.started.v1", "1"); } catch (err) {}
-  window.location.href = "/index.html?tutorial=1&demo=1&device=" + encodeURIComponent(device);
+  var tutTarget = "/index.html?tutorial=1&demo=1&device=" + encodeURIComponent(device);
+  window.location.href = isAndroidWebView() ? fsIntentUrl(tutTarget) : tutTarget;
   return false;
 }
 
@@ -1105,37 +1196,27 @@ function skipTutorial(e) {
 }
 
 (function initTutorialStep() {
-  var done = false;
   var deviceParam = "";
   try {
     var params = new URLSearchParams(window.location.search);
     deviceParam = params.get("device") || "";
-    if (params.get("step") === "2") { showStep(2); return; }
-    if (params.get("step") === "1") { showStep(1); return; }
     if (params.get("tutorial") === "done") {
-      done = true;
       try { localStorage.setItem(FS_TUTORIAL_KEY, "1"); } catch (e) {}
-      fsTutorialDone(deviceParam || fsDeviceId(), true);
+      try { fsTutorialDone(deviceParam || fsDeviceId(), true); } catch (e) {}
       try { history.replaceState(null, "", window.location.pathname + window.location.hash); } catch (e) {}
     }
+    var pn = document.getElementById("policyNextBtn");
+    if (pn) pn.setAttribute("href", fsIntakeUrl());
+    if (params.get("step") === "2") { showStep(2); return; }
   } catch (e) {}
-  var device = deviceParam || fsDeviceId();
-  if (done) { fsClearDemoState(); showStep(1); return; }
-  showStep(0);
-  try {
-    fetch("/api/v1/scan/tutorial?device_id=" + encodeURIComponent(device), { cache: "no-store" })
-      .then(function (r) { return r.json(); }).then(function (data) {
-        if (data && data.done) {
-          try { localStorage.setItem(FS_TUTORIAL_KEY, "1"); } catch (e) {}
-          fsClearDemoState();
-          showStep(1);
-        }
-      }).catch(function () {});
-  } catch (e) {}
+  showStep(1);
 })();
 
-function fsAppUrl() {
-  var path = "/index.html";
+function isAndroidWebView() {
+  var ua = navigator.userAgent || "";
+  return /Android/i.test(ua) && (/;\s*wv\)/i.test(ua) || /Version\/[\d.]+/i.test(ua) || /CaptivePortal/i.test(ua));
+}
+function fsIntentUrl(path) {
   var ua = navigator.userAgent || "";
   if (/Android/i.test(ua)) {
     var host = location.host || "10.42.0.1";
@@ -1146,6 +1227,19 @@ function fsAppUrl() {
       ";S.browser_fallback_url=" + encodeURIComponent(fallback) + ";end";
   }
   return path;
+}
+function fsIntakeUrl() {
+  var path = location.pathname + "?step=2";
+  if (/Android/i.test(navigator.userAgent || "")) return fsIntentUrl(path);
+  return path;
+}
+function fsAppUrl() {
+  return isAndroidWebView() ? fsIntentUrl("/index.html") : "/index.html";
+}
+function continueToBrowser(e) {
+  var a = document.getElementById("policyNextBtn");
+  if (a) { try { a.setAttribute("href", fsIntakeUrl()); } catch (err) {} }
+  return true;
 }
 
 function fsReadIntake() {
@@ -1291,9 +1385,13 @@ function openScanner(e) {
     if (e) e.preventDefault();
     document.getElementById("ageField").classList.toggle("invalid", !validAge);
     ageMsg.style.display = validAge ? "none" : "block";
-    var mField = document.getElementById("metricsField");
+    var wField = document.getElementById("weightField");
+    var hField = document.getElementById("heightField");
+    var fatField = document.getElementById("fatField");
     var mMsg = document.getElementById("metricsMsg");
-    if (mField) mField.classList.toggle("invalid", !metricsOk);
+    if (wField) wField.classList.toggle("invalid", !validW);
+    if (hField) hField.classList.toggle("invalid", !validH);
+    if (fatField) fatField.classList.toggle("invalid", !fat);
     if (mMsg) mMsg.style.display = metricsOk ? "none" : "block";
     shoeMsg.style.display = shoeCount > 0 ? "none" : "block";
     painMsg.style.display = anyPain ? "none" : "block";
@@ -1301,7 +1399,7 @@ function openScanner(e) {
     condMsg.style.display = anyCond ? "none" : "block";
     termsMsg.style.display = agree.checked ? "none" : "block";
     guardianMsg.style.display = (needsGuardian && !(guardian && guardian.checked)) ? "block" : "none";
-    var firstBad = !validAge ? "ageField" : !metricsOk ? "metricsField" : shoeCount < 1 ? "footwearCard" : !anyPain ? "footwearCard" : !anyFlag ? "safetyCard" : !anyCond ? "conditions" : (needsGuardian && !(guardian && guardian.checked)) ? "guardianCard" : "guardianCard";
+    var firstBad = !validAge ? "ageField" : !validW ? "weightField" : !validH ? "heightField" : !fat ? "fatField" : shoeCount < 1 ? "footwearCard" : !anyPain ? "footwearCard" : !anyFlag ? "safetyCard" : !anyCond ? "conditions" : (needsGuardian && !(guardian && guardian.checked)) ? "guardianCard" : "guardianCard";
     var el = document.getElementById(firstBad);
     if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "center" });
     return false;
