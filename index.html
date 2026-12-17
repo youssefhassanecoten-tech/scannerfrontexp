@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
   <head>
-<script src="./demo/recs-demo.js?v=github-rec6"></script>
+<script src="./demo/recs-demo.js?v=github-rec7"></script>
 <script id="fs-gh-pages-demo-shim">
 (function () {
   var origFetch = window.fetch ? window.fetch.bind(window) : null;
@@ -345,8 +345,8 @@
   }, true);
 })();
 </script>
-<script type="module" crossorigin src="./assets/index-ResultLayout15.js?v=github-rec6"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-QSYLt8tW.css?v=github-rec6">
+<script type="module" crossorigin src="./assets/index-ResultLayout15.js?v=github-rec7"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-QSYLt8tW.css?v=github-rec7">
 <style id="fs-app-glow">
 /* Calm, synchronized breathing glow for real controls.
    No stagger: every control inhales and exhales together. */
@@ -944,7 +944,7 @@ html, body, #root, .app-shell, .app-main-layout, .app-main-content,
 :root[data-wp-theme="dark"] .fs-overall{background:#241f19;border-color:#4a3b2a}
 :root[data-wp-theme="dark"] .fs-overall-warning{background:#2e281b;border-color:#5a4925}
 :root[data-wp-theme="dark"] .fs-overall-critical{background:#33201e;border-color:#5f3430}
-.fs-status-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.fs-status-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:14px}
 .fs-card{background:var(--wp-card,#fbf8f0);border:1px solid var(--wp-line,#e8ddc6);border-radius:16px;padding:14px 15px;min-width:0}
 :root[data-wp-theme="dark"] .fs-card,:root[data-wp-theme="dark"] .fs-sd-panel,:root[data-wp-theme="dark"] .fs-status-info,:root[data-wp-theme="dark"] .fs-issue{background:#241f19;border-color:#4a3b2a}
 .fs-card-label{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--wp-gold-deep,#8a6423);margin-bottom:7px}
@@ -1032,6 +1032,23 @@ html, body, #root, .app-shell, .app-main-layout, .app-main-content,
 .fs-clean-confirm{background:#b73b2c!important;border-color:#b73b2c!important;color:#fff!important}
 @media(max-width:900px){.fs-status-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.fs-status-info{grid-template-columns:repeat(2,minmax(0,1fr))}.fs-status-info>div:nth-child(2){border-right:0}.fs-status-info>div:nth-child(-n+2){border-bottom:1px solid var(--wp-line,#e8ddc6)}}
 @media(max-width:560px){.fs-status-root{padding:14px 12px 34px}.fs-status-grid{grid-template-columns:1fr}.fs-status-head h2{font-size:23px}.fs-status-info{grid-template-columns:1fr}.fs-status-info>div{border-right:0!important;border-bottom:1px solid var(--wp-line,#e8ddc6)}.fs-status-info>div:last-child{border-bottom:0}}
+
+.fs-status-head-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.fs-policy-panel{background:var(--wp-card,#fbf8f0);border:1px solid var(--wp-line,#e8ddc6);border-radius:16px;padding:14px 16px;margin-bottom:14px}
+:root[data-wp-theme="dark"] .fs-policy-panel{background:#241f19;border-color:#4a3b2a}
+.fs-policy-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:9px}
+.fs-policy-check{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--wp-ink,#1d2b31);cursor:pointer}
+.fs-policy-check input{width:16px;height:16px;accent-color:var(--wp-gold-deep,#8a6423)}
+.fs-policy-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--wp-muted,#5b5a52)}
+.fs-policy-row label{display:flex;align-items:center;gap:6px;font-weight:700;color:var(--wp-ink,#1d2b31)}
+.fs-policy-row input[type=number]{width:72px;border:1px solid var(--wp-line,#e4d5b2);border-radius:8px;padding:6px 8px;font:700 12px system-ui;background:var(--wp-bg,#fff);color:var(--wp-ink,#1d2b31)}
+:root[data-wp-theme="dark"] .fs-policy-row input[type=number]{background:#1b1713;border-color:#4a3b2a;color:#f0e6d2}
+.fs-policy-state{font-size:11px;color:var(--wp-muted,#5b5a52)}
+.fs-sd-actions{display:flex;gap:8px;align-items:center;margin-left:auto;flex-wrap:wrap}
+.fs-sd-actions .fs-clean-btn{margin-left:0}
+.fs-sd-actions a.fs-status-btn{text-decoration:none;display:inline-flex;align-items:center}
+.fs-warn-text{color:#b73b2c!important;font-weight:800}
+:root[data-wp-theme="dark"] .fs-warn-text{color:#f0a596!important}
 </style>
 </head>
   <body>

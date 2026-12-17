@@ -702,6 +702,8 @@ const hd=({title:e,path:t,maxHeight:n,previewWidth:r=640,previewQuality:i=58})=>
   const[modal,setModal]=c.useState(false);
   const[cleaning,setCleaning]=c.useState(false);
   const[notice,setNotice]=c.useState(null);
+  const[pol,setPol]=c.useState(null);
+  const policyEditingRef=c.useRef(false);
   const rootRef=c.useRef(null);
   const TX=ru?{
     title:"Состояние системы",refresh:"Обновить",updated:"Обновлено",loading:"Сбор диагностики…",error:"Ошибка диагностики",retry:"Повторить",
@@ -717,7 +719,7 @@ const hd=({title:e,path:t,maxHeight:n,previewWidth:r=640,previewQuality:i=58})=>
     cleanTitle:"Очистка результатов сканов",cleanDesc:"Отметьте сканы, которые нужно удалить. Активные задачи защищены. Действие освобождает место на карте памяти без возможности восстановления.",
     selectAll:"Выбрать все",clearAll:"Снять выбор",cancel:"Отмена",cleanSelected:"Очистить выбранные",cleaning:"Очистка…",
     selectedLabel:"Выбрано",noScans:"Результатов сканов нет.",activeBadge:"Активен",testBadge:"Тест",filesShort:"файлов",modified:"Изменён",
-    cleanDone:"Очищено",freed:"Освобождено",skipped:"пропущено",close:"Закрыть"
+    cleanDone:"Очищено",freed:"Освобождено",skipped:"пропущено",close:"Закрыть",cameras:"Камеры",usbEvents:"USB-события",noUsbEvents:"отключений USB нет",autoClean:"Автоочистка сканов",autoCleanEnabled:"Удалять старые сканы автоматически при заполнении SD",threshold:"Порог заполнения %",keepRecent:"Хранить последних сканов",savePolicy:"Сохранить настройку",policySaved:"Настройка автоочистки сохранена",lastClean:"Последняя автоочистка",never:"ещё не запускалась",backup:"Резервная копия настроек и БД",supportBundle:"Отчёт для поддержки",readOnly:"ТОЛЬКО ЧТЕНИЕ",fsErrors:"Ошибки ФС"
   }:{
     title:"System status",refresh:"Refresh",updated:"Updated",loading:"Collecting diagnostics…",error:"Diagnostics error",retry:"Retry",
     overallOk:"All key checks are healthy",overallWarn:"Some warnings need attention",overallCrit:"Critical problems detected",
@@ -732,7 +734,7 @@ const hd=({title:e,path:t,maxHeight:n,previewWidth:r=640,previewQuality:i=58})=>
     cleanTitle:"Clean scan results",cleanDesc:"Select the scans you want to delete. Active jobs are protected. This frees SD card space and cannot be undone.",
     selectAll:"Select all",clearAll:"Clear selection",cancel:"Cancel",cleanSelected:"Clean selected",cleaning:"Cleaning…",
     selectedLabel:"Selected",noScans:"No scan results found.",activeBadge:"Active",testBadge:"Test",filesShort:"files",modified:"Modified",
-    cleanDone:"Cleaned",freed:"Freed",skipped:"skipped",close:"Close"
+    cleanDone:"Cleaned",freed:"Freed",skipped:"skipped",close:"Close",cameras:"Cameras",usbEvents:"USB events",noUsbEvents:"no USB disconnects",autoClean:"Auto-clean policy",autoCleanEnabled:"Automatically remove oldest scans when SD fills up",threshold:"Threshold %",keepRecent:"Keep last scans",savePolicy:"Save policy",policySaved:"Auto-clean policy saved",lastClean:"Last auto-clean",never:"not run yet",backup:"Back up settings & DB",supportBundle:"Support bundle",readOnly:"READ-ONLY",fsErrors:"FS errors"
   };
   const esc=function(v){return String(v==null?"":v).replace(/[&<>"']/g,function(m){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m];})};
   const fmtBytes=function(n){
@@ -754,7 +756,7 @@ const hd=({title:e,path:t,maxHeight:n,previewWidth:r=640,previewQuality:i=58})=>
     if(spinner)setLoading(true);
     try{
       const [st,sc]=await Promise.all([Vt("/api/v1/diagnostics/status?lang="+encodeURIComponent(e)),Vt("/api/v1/diagnostics/scans")]);
-      setData(st);setScans(sc);setError(null);
+      setData(st);setScans(sc);setError(null);setPol(function(prev){if(policyEditingRef.current&&prev)return prev;return (st&&st.auto_clean)||prev||{enabled:true,threshold_percent:85,keep_recent:10};});
     }catch(err){setError(err instanceof Po?err.message:String(err));}
     finally{if(spinner)setLoading(false);}
   };
@@ -763,7 +765,9 @@ const hd=({title:e,path:t,maxHeight:n,previewWidth:r=640,previewQuality:i=58})=>
     const onNativeChange=function(ev){
       const t=ev.target;if(!t||!t.getAttribute)return;
       const id=t.getAttribute("data-scan-id");
-      if(id){setSelected(function(prev){return t.checked?(prev.indexOf(id)>=0?prev:prev.concat([id])):prev.filter(function(x){return x!==id})});}
+      if(id){setSelected(function(prev){return t.checked?(prev.indexOf(id)>=0?prev:prev.concat([id])):prev.filter(function(x){return x!==id})});return;}
+      const pe=t.getAttribute("data-policy-enabled"),pt=t.getAttribute("data-policy-threshold"),pk=t.getAttribute("data-policy-keep");
+      if(pe!==null||pt!==null||pk!==null){policyEditingRef.current=true;setPol(function(prev){const cur=prev||{enabled:true,threshold_percent:85,keep_recent:10};const next=Object.assign({},cur);if(pe!==null)next.enabled=!!t.checked;if(pt!==null)next.threshold_percent=parseInt(t.value,10)||cur.threshold_percent;if(pk!==null)next.keep_recent=parseInt(t.value,10)||cur.keep_recent;return next;});}
     };
     root.addEventListener("change",onNativeChange);
     return function(){root.removeEventListener("change",onNativeChange)};
@@ -798,6 +802,12 @@ const hd=({title:e,path:t,maxHeight:n,previewWidth:r=640,previewQuality:i=58})=>
     else if(act==="clean"){doClean();}
     else if(act==="select-all"){setSelected(cleanables().map(function(s){return s.id}));}
     else if(act==="clear-all"){setSelected([]);}
+    else if(act==="save-policy"){
+      const cur=pol||{enabled:true,threshold_percent:85,keep_recent:10};
+      Vt("/api/v1/diagnostics/auto-clean",{method:"POST",body:JSON.stringify({enabled:!!cur.enabled,threshold_percent:parseInt(cur.threshold_percent,10)||85,keep_recent:parseInt(cur.keep_recent,10)||10})})
+        .then(function(res){policyEditingRef.current=false;setPol((res&&res.auto_clean)||cur);setNotice(TX.policySaved);return load(false);})
+        .catch(function(err){setError(err instanceof Po?err.message:String(err));});
+    }
   };
   const onChange=function(ev){
     const t=ev.target;
@@ -808,9 +818,12 @@ const hd=({title:e,path:t,maxHeight:n,previewWidth:r=640,previewQuality:i=58})=>
     }
   };
   let html="";
+  const authUrl=function(path){try{return Cf(Pg(path));}catch(err){return path;}};
+  const supportUrl=authUrl("/api/v1/diagnostics/support-bundle?lang="+encodeURIComponent(e));
+  const backupUrl=authUrl("/api/v1/diagnostics/backup/download");
   const header='<div class="fs-status-head"><div><div class="fs-status-kicker">FootScanner · Service</div><h2>'+esc(TX.title)+'</h2>'+
     (data?'<div class="fs-status-updated">'+esc(TX.updated)+': '+esc(fmtDate(data.generated_at))+'</div>':'')+'</div>'+
-    '<button type="button" class="fs-status-btn" data-fs-act="refresh" '+(loading?'disabled':'')+'>'+esc(loading?TX.loading:TX.refresh)+'</button></div>';
+    '<div class="fs-status-head-actions"><button type="button" class="fs-status-btn" data-fs-act="refresh" '+(loading?'disabled':'')+'>'+esc(loading?TX.loading:TX.refresh)+'</button><a class="fs-status-btn" href="'+esc(supportUrl)+'" target="_blank" rel="noreferrer">'+esc(TX.supportBundle)+'</a></div></div>';
   if(error)html+='<div class="fs-status-error"><b>'+esc(TX.error)+': </b>'+esc(error)+' <button type="button" class="fs-status-btn" data-fs-act="refresh">'+esc(TX.retry)+'</button></div>';
   if(notice)html+='<div class="fs-status-notice">'+esc(notice)+'</div>';
   if(!data){
@@ -835,6 +848,12 @@ const hd=({title:e,path:t,maxHeight:n,previewWidth:r=640,previewQuality:i=58})=>
     html+='<div class="fs-card"><div class="fs-card-label">'+esc(TX.power)+'</div>'+
       '<div class="fs-card-main '+(powerOk?'is-ok':'is-crit')+'">'+esc(powerOk?TX.powerOk:TX.powerIssue)+'</div>'+
       '<div class="fs-card-sub">'+esc(TX.coreVoltage)+': '+(power.core_voltage_v!=null?esc(String(power.core_voltage_v))+' V':'—')+' · throttled='+esc(power.throttled_hex||'0x0')+'</div></div>';
+    const cam=data.cameras||{};
+    const camOk=(Number(cam.detected)||0)>=(Number(cam.expected)||4);
+    const camLatest=(cam.recent_usb_events&&cam.recent_usb_events.length)?String(cam.recent_usb_events[cam.recent_usb_events.length-1]).slice(0,90):"";
+    html+='<div class="fs-card"><div class="fs-card-label">'+esc(TX.cameras)+'</div>'+
+      '<div class="fs-card-main '+(camOk?'is-ok':'is-crit')+'">'+(cam.detected!=null?esc(String(cam.detected)):'0')+' / '+esc(String(cam.expected!=null?cam.expected:4))+'</div>'+
+      '<div class="fs-card-sub">'+esc(TX.usbEvents)+': '+esc(String(cam.disconnect_count||0))+(camLatest?' · '+esc(camLatest):' · '+esc(TX.noUsbEvents))+'</div></div>';
     html+='<div class="fs-card"><div class="fs-card-label">'+esc(TX.system)+'</div>'+
       '<div class="fs-card-main fs-card-main-sm">'+esc(fmtUptime(sys.uptime_seconds))+'</div>'+
       '<div class="fs-card-sub">'+esc(sys.model||"")+'<br>'+esc(sys.kernel||"")+' · load '+(Array.isArray(sys.load)?esc(sys.load.join(" / ")):"—")+'</div></div>';
@@ -849,7 +868,7 @@ const hd=({title:e,path:t,maxHeight:n,previewWidth:r=640,previewQuality:i=58})=>
     if(necW+scanW>100){const scale=100/(necW+scanW);necW*=scale;scanW*=scale;freeW=0;}
     const scanList=scans&&Array.isArray(scans.scans)?scans.scans:[];
     html+='<div class="fs-sd-panel"><div class="fs-sd-head"><div><div class="fs-card-label">'+esc(TX.sdTitle)+'</div>'+
-      '<div class="fs-sd-sub">'+esc(fmtBytes(st.used_bytes))+' / '+esc(fmtBytes(total))+' · '+esc(TX.sdUsed)+' '+esc(String(st.used_percent||0))+'% · '+esc(fmtBytes(freeBytes))+' '+esc(TX.sdFree)+'</div></div>'+
+      '<div class="fs-sd-sub">'+esc(fmtBytes(st.used_bytes))+' / '+esc(fmtBytes(total))+' · '+esc(TX.sdUsed)+' '+esc(String(st.used_percent||0))+'% · '+esc(fmtBytes(freeBytes))+' '+esc(TX.sdFree)+(st.read_only?' · <b class="fs-warn-text">'+esc(TX.readOnly)+'</b>':'')+(Number(st.fs_error_count||0)>0?' · <b class="fs-warn-text">'+esc(TX.fsErrors)+': '+esc(String(st.fs_error_count))+'</b>':'')+'</div></div>'+
       '<div class="fs-sd-wear">'+esc(TX.sdWear)+': '+(st.sd_wear&&st.sd_wear.percent_used!=null?esc(String(st.sd_wear.percent_used))+'%':esc(TX.sdWearNone))+'</div></div>'+
       '<div class="fs-sd-bar" role="img" aria-label="SD card usage">'+
       '<span class="fs-sd-seg fs-sd-necessary" style="width:'+necW.toFixed(2)+'%"></span>'+
@@ -862,7 +881,14 @@ const hd=({title:e,path:t,maxHeight:n,previewWidth:r=640,previewQuality:i=58})=>
       '</div>'+
       '<div class="fs-sd-foot"><div class="fs-sd-meta">'+esc(TX.scansCount)+': '+esc(String(scanList.length||st.scan_dir_count||0))+' · '+esc(fmtBytes(scanBytes))+
       (scans&&scans.count!=null?' · '+esc(String(scans.count))+' '+esc(TX.filesShort):'')+'</div>'+
-      '<button type="button" class="fs-clean-btn" data-fs-act="open-clean" title="'+esc(TX.cleanHint)+'">'+esc(TX.clean)+'</button></div></div>';
+      '<div class="fs-sd-actions"><a class="fs-status-btn" href="'+esc(backupUrl)+'" target="_blank" rel="noreferrer">'+esc(TX.backup)+'</a><button type="button" class="fs-clean-btn" data-fs-act="open-clean" title="'+esc(TX.cleanHint)+'">'+esc(TX.clean)+'</button></div></div></div>';
+    const policy=pol||data.auto_clean||{enabled:true,threshold_percent:85,keep_recent:10};
+    html+='<div class="fs-policy-panel"><div class="fs-policy-head"><div><div class="fs-card-label">'+esc(TX.autoClean)+'</div>'+
+      '<label class="fs-policy-check"><input type="checkbox" data-policy-enabled="1" '+(policy.enabled?'checked':'')+'> '+esc(TX.autoCleanEnabled)+'</label></div>'+
+      '<button type="button" class="fs-status-btn" data-fs-act="save-policy">'+esc(TX.savePolicy)+'</button></div>'+
+      '<div class="fs-policy-row"><label>'+esc(TX.threshold)+' <input type="number" min="50" max="98" step="1" data-policy-threshold="1" value="'+esc(String(policy.threshold_percent!=null?policy.threshold_percent:85))+'"></label>'+
+      '<label>'+esc(TX.keepRecent)+' <input type="number" min="1" max="100" step="1" data-policy-keep="1" value="'+esc(String(policy.keep_recent!=null?policy.keep_recent:10))+'"></label>'+
+      '<span class="fs-policy-state">'+esc(TX.lastClean)+': '+(policy.last_auto_clean_at?esc(fmtDate(policy.last_auto_clean_at))+' · '+esc(fmtBytes(policy.last_freed_bytes||0))+' · '+esc(String(policy.last_removed_count||0))+' '+esc(TX.filesShort):esc(TX.never))+'</span></div></div>';
     // network/info strip
     html+='<div class="fs-status-info"><div><span>'+esc(TX.wifiClient)+'</span><b>'+esc(net.client_ssid||TX.notConnected)+'</b>'+(net.client_ip?'<small>'+esc(net.client_ip)+'</small>':'')+'</div>'+
       '<div><span>'+esc(TX.hotspot)+'</span><b>'+esc(net.hotspot_ssid||TX.noHotspot)+'</b></div>'+
