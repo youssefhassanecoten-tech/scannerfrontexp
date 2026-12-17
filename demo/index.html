@@ -295,6 +295,11 @@
   .fat-card>span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:42px;padding:7px 8px;border:1px solid var(--border);border-radius:12px;background:var(--panel);font-size:11.5px;font-weight:700;line-height:1.25;color:var(--text);transition:border-color .12s,background .12s;}
   .fat-card input:checked+span{border-color:var(--accent);background:var(--focus);color:var(--accent);box-shadow:0 0 0 1px var(--accent);}
   .metric-box:focus-within{border-color:var(--accent);box-shadow:0 0 0 2px var(--focus);}
+  #openBtn{position:relative;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;}
+  #openBtn>.hold-fill{position:absolute;left:0;top:0;bottom:0;width:var(--hold,0%);background:rgba(255,255,255,.28);pointer-events:none;z-index:0;}
+  #openBtn>span:not(.hold-fill){position:relative;z-index:1;}
+  #openBtn.holding{filter:brightness(1.04);}
+  #openBtn.holding>.hold-fill{transition:none;}
 </style>
 <link rel="icon" href="../favicon.ico" />
 <script id="fs-gh-portal-shim">
@@ -619,7 +624,7 @@
       <div id="termsMsg" class="msg"><span class="en">Please accept the terms to continue.</span><span class="ru">Пожалуйста, примите условия, чтобы продолжить.</span></div>
 
       <div class="consent-actions">
-        <a class="btn is-disabled" id="openBtn" href="#" onclick="return openScanner(event)"><span class="en">Open the scanner</span><span class="ru">Открыть сканер</span></a>
+        <a class="btn is-disabled" id="openBtn" href="#" draggable="false" onclick="return openScanner(event)"><span class="hold-fill" aria-hidden="true"></span><span class="en">Open the scanner</span><span class="ru">Открыть сканер</span></a>
         <p class="small"><span class="en">If the button does nothing, open <b>footscanner.local/index.html</b> (or <b>10.42.0.1/index.html</b>) in your browser.</span><span class="ru">Если кнопка не работает, откройте <b>footscanner.local/index.html</b> (или <b>10.42.0.1/index.html</b>) в браузере.</span></p>
         <button type="button" class="ctrl backlink" onclick="return showStep(1, event)"><span class="en">← Back</span><span class="ru">← Назад</span></button>
       </div>
@@ -967,6 +972,71 @@ function fsReadIntake() {
     guardian_consent: !!(guardian && guardian.checked)
   };
 }
+
+/* Technician quick-scan shortcut: hold "Open the scanner" for 7 seconds to
+   bypass the questionnaire and jump straight to the scanner home page. */
+(function () {
+  var btn = document.getElementById("openBtn");
+  if (!btn) return;
+  var HOLD_MS = 7000, holdTimer = null, raf = null, startTs = 0, held = false;
+  function stopHold() {
+    if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+    if (raf) { cancelAnimationFrame(raf); raf = null; }
+    btn.classList.remove("holding");
+    btn.style.removeProperty("--hold");
+  }
+  function startHold(ev) {
+    if (ev && ev.type === "pointerdown" && ev.pointerType === "mouse" && ev.button !== 0) return;
+    if (holdTimer) return;
+    held = false;
+    startTs = Date.now();
+    btn.classList.add("holding");
+    btn.style.setProperty("--hold", "0%");
+    (function tick() {
+      if (!btn.classList.contains("holding")) return;
+      var pct = Math.min(100, (Date.now() - startTs) / HOLD_MS * 100);
+      btn.style.setProperty("--hold", pct.toFixed(1) + "%");
+      if (pct < 100) raf = requestAnimationFrame(tick);
+    })();
+    holdTimer = setTimeout(function () {
+      held = true;
+      holdTimer = null;
+      btn.classList.remove("holding");
+      btn.style.removeProperty("--hold");
+      try { if (navigator.vibrate) navigator.vibrate(30); } catch (e) {}
+      var target = (typeof fsAppUrl === "function") ? fsAppUrl() : "/index.html";
+      window.location.href = target;
+    }, HOLD_MS);
+  }
+  function releaseHold(ev) {
+    if (held) return;
+    try {
+      if (ev && ev.pointerId !== undefined && btn.hasPointerCapture && btn.hasPointerCapture(ev.pointerId)) btn.releasePointerCapture(ev.pointerId);
+    } catch (e) {}
+    stopHold();
+  }
+  if (window.PointerEvent) {
+    btn.addEventListener("pointerdown", function (ev) {
+      if (ev.pointerType === "mouse" && ev.button !== 0) return;
+      try { btn.setPointerCapture(ev.pointerId); } catch (e) {}
+      startHold(ev);
+    });
+    btn.addEventListener("pointerup", releaseHold);
+    btn.addEventListener("pointercancel", releaseHold);
+    btn.addEventListener("pointerleave", releaseHold);
+  } else {
+    btn.addEventListener("touchstart", startHold, { passive: true });
+    btn.addEventListener("touchend", releaseHold);
+    btn.addEventListener("touchcancel", releaseHold);
+    btn.addEventListener("mousedown", startHold);
+    btn.addEventListener("mouseup", releaseHold);
+    btn.addEventListener("mouseleave", releaseHold);
+  }
+  btn.addEventListener("contextmenu", function (ev) { ev.preventDefault(); });
+  btn.addEventListener("click", function (ev) {
+    if (held) { ev.preventDefault(); ev.stopImmediatePropagation(); held = false; return false; }
+  }, true);
+})();
 
 function submitIntake() {
   try {
