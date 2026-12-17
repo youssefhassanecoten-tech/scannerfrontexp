@@ -634,13 +634,6 @@
 
 <script>
 (function () {
-  try {
-    fetch("/api/v1/scan/authorize", { cache: "no-store" }).catch(function () {});
-  } catch (e) {}
-})();
-</script>
-<script>
-(function () {
   var root = document.documentElement;
   var langEn = document.getElementById("langEn");
   var langRu = document.getElementById("langRu");
